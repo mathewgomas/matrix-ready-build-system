@@ -1,0 +1,30 @@
+datasource db {
+  provider = "postgres User {  provider = "postgresql"
+  id               String   @id @default(uuid())
+  email            String   @unique
+  emailVerifiedAt  DateTime?
+
+  passwordHash     String?
+
+  provider         AuthProvider @default(LOCAL)
+  providerUserId   String?
+
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([provider, providerUserId])
+}
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum AuthProvider {
+  LOCAL
+  GOOGLE
+  GITHUB
+}
+
+
+
