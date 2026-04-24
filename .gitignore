@@ -1,5 +1,41 @@
-node_modules
-# Keep environment variables out of version control
-.env
+# ========================
+# Python
+# ========================
+__pycache__/
+*.py[cod]
+*.pyo
 
-/src/generated/prisma
+# ========================
+# Django
+# ========================
+db.sqlite3
+*.log
+
+# ========================
+# Virtual Environments
+# ========================
+.env
+.env.*
+venv/
+.venv/
+
+# ========================
+# Editors / OS
+# ========================
+*.swp
+*.swo
+.DS_Store
+
+# ========================
+# Local Data / Dev Artifacts
+# ========================
+dev.db
+projects/
+
+# ========================
+# Alembic (if unused)
+# ========================
+alembic/
+alembic.ini
+
+node_modules
