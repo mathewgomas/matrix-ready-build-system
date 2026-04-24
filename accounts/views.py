@@ -3,13 +3,21 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
 
+from rest_framework_simplejwt.views import TokenObtainPairView
+from .jwt import CustomTokenObtainPairSerializer
+
 from .serializers import RegisterSerializer
-from .permissions import IsAdminUser
+from .permissions import HasPermission
+
+
+# ✅ JWT login with RBAC embedded
+class CustomTokenObtainPairView(TokenObtainPairView):
+    serializer_class = CustomTokenObtainPairSerializer
 
 
 # ✅ Admin‑only endpoint
 class AdminOnlyView(APIView):
-    permission_classes = [IsAdminUser]
+    permission_classes = [HasPermission("admin.access")]
 
     def get(self, request):
         return Response({
@@ -45,4 +53,3 @@ class RegisterView(generics.CreateAPIView):
             {"message": "User registered successfully"},
             status=status.HTTP_201_CREATED,
         )
-        
