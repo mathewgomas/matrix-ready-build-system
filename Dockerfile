@@ -17,4 +17,4 @@ RUN pip install --no-cache-dir --timeout=120 -r requirements.txt
 
 # App code
 COPY . /app
-CMD ["gunicorn", "backend.backend.wsgi:application", "--bind", "0.0.0.0:8000"]
+CMD ["gunicorn", "backend.backend.wsgi:application", "--bind", "0.0.0.0:8000"]# test
