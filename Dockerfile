@@ -1,22 +1,20 @@
-FROM python:3.12-slim
+FROM python:3.12
 
-ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
-
-# Install only runtime deps (NO compilers)
-RUN apt-get update && apt-get install -y \
-    libpq-dev \
-    netcat-openbsd \
-    && rm -rf /var/lib/apt/lists/*
-
 WORKDIR /app
 
+# System deps: SSL + Postgres
+RUN apt-get update && apt-get install -y \
+    ca-certificates \
+    gcc \
+    libpq-dev \
+ && update-ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+
+# Python deps (baked into image – NO runtime installs)
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir --timeout=120 -r requirements.txt
 
-COPY . .
-
-COPY entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh
-
-ENTRYPOINT ["/entrypoint.sh"]
+# App code
+COPY . /app
+CMD ["gunicorn", "backend.backend.wsgi:application", "--bind", "0.0.0.0:8000"]
