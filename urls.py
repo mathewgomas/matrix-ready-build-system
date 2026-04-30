@@ -1,14 +1,8 @@
 from django.contrib import admin
-from django.urls import path
+from django.urls import path, include
 
-from accounts.views import (
-    CustomTokenObtainPairView,
-    AdminOnlyView,
-    ProfileView,
-)
-
+from accounts.views import CustomTokenObtainPairView
 from rest_framework_simplejwt.views import TokenRefreshView
-
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -17,7 +11,6 @@ urlpatterns = [
     path("auth/login/", CustomTokenObtainPairView.as_view(), name="jwt_login"),
     path("auth/refresh/", TokenRefreshView.as_view(), name="jwt_refresh"),
 
-    # ✅ RBAC-protected endpoints
-    path("admin-only/", AdminOnlyView.as_view(), name="admin_only"),
-    path("profile/", ProfileView.as_view(), name="profile"),
+    # ✅ CONTROL-PLANE INTERNAL APIs
+    path("internal/", include("control_api.urls")),
 ]

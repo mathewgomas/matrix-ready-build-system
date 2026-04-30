@@ -1,3 +1,4 @@
+import os
 """
 Django settings for backend project.
 
@@ -31,17 +32,20 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
-    'django.contrib.admin',
-    'django.contrib.auth',
-    'django.contrib.contenttypes',
-    'django.contrib.sessions',
-    'django.contrib.messages',
-    'django.contrib.staticfiles',
+    # Django apps
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
 
-  # Local apps
-    'accounts',
-    'rbac',
-
+    # Local apps (control plane)
+    "accounts",
+    "rbac",
+    "audits",
+    "workflows",
+    "control_api",
 ]
 
 MIDDLEWARE = [
@@ -120,3 +124,6 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+
+# Internal control-plane API
+CONTROL_API_TOKEN = os.environ.get("CONTROL_API_TOKEN")
