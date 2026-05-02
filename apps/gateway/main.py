@@ -1,27 +1,31 @@
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI
 
-from gateway.routes.auth import router as auth_router
-from gateway.permissions import require_role
+from apps.gateway.routes.auth import router as auth_router
+from packages.rbac.permissions import ADMIN_ACCESS
+from packages.rbac.decorators_fastapi import require_permissions
+
 
 # ✅ STEP 1: create app FIRST
 app = FastAPI()
+
 
 # ✅ STEP 2: root route
 @app.get("/")
 def root():
     return {"message": "Gateway is running 🚀"}
 
-# ✅ STEP 3: include routers
+
+# ✅ STEP 3: include auth routes
 app.include_router(auth_router, prefix="/auth", tags=["auth"])
 
 
-# ✅ STEP 4: protected route (AFTER app exists)
+# ✅ STEP 4: permission-protected route
 @app.get("/protected-resource")
-async def protected_resource(
-    user=Depends(require_role("admin")),
-):
+@require_permissions(ADMIN_ACCESS)
+async def protected_resource(current_user):
     return {
         "message": "Admin access granted",
-        "user": user["sub"],
-        "role": user["role"],
+        "user": current_user["sub"],
+        "permissions": current_user["permissions"],
     }
+

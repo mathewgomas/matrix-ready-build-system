@@ -25,14 +25,7 @@ SECRET_KEY = 'django-insecure-js5mf%&a!w6z_71z5*hvvdncxd_y6t%-6b2@f7=ze^pw=z$jyg
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
-
-ALLOWED_HOSTS = []
-
-
-# Application definition
-
 INSTALLED_APPS = [
-    # Django apps
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -40,13 +33,10 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
 
-    # Local apps (control plane)
+    # Local apps
     "accounts",
-    "rbac",
-    "audits",
-    "workflows",
-    "control_api",
 ]
+AUTH_USER_MODEL = "accounts.User"
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
