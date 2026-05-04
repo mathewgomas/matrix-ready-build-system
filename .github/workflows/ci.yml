@@ -7,7 +7,8 @@ on:
     branches: [main]
 
 jobs:
-  build:
+  frontend:
+    name: Frontend Build
     runs-on: ubuntu-latest
 
     steps:
@@ -21,5 +22,60 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build
+      - name: Build frontend
         run: npm run build
+
+  backend:
+    name: Backend (Django + FastAPI Docker)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Create .env for CI
+        run: |
+          echo "DJANGO_SECRET_KEY=ci-secret-key" > .env
+          echo "JWT_ALGORITHM=HS256" >> .env
+
+      - name: Build Docker images
+        run: docker compose build
+
+      - name: Start containers
+        run: docker compose up -d
+
+      - name: Wait for services
+        run: sleep 20
+
+      - name: Create Django superuser (CI)
+        run: |
+          docker compose exec -T django python manage.py shell << 'EOF'
+          from django.contrib.auth.models import User
+          User.objects.create_superuser(
+              username="ciuser",
+              password="cipassword",
+              email="ci@example.com"
+          )
+          EOF
+
+      - name: JWT smoke test
+        run: |
+          TOKEN=$(curl -s -X POST http://127.0.0.1:8000/api/token/ \
+            -H "Content-Type: application/json" \
+            -d '{"username":"ciuser","password":"cipassword"}' | jq -r .access)
+
+          if [ "$TOKEN" = "null" ] || [ -z "$TOKEN" ]; then
+            echo "JWT token not issued"
+            exit 1
+          fi
+
+      - name: Django → FastAPI integration test
+        run: |
+          curl --fail http://127.0.0.1:8000/api/process/ \
+            -H "Authorization: Bearer $TOKEN"
+
+      - name: Shutdown containers
+        if: always()
+        run: docker compose down --remove-orphans
