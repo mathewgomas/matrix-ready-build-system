@@ -1,12 +1,25 @@
 # Contributing Guide
 
-Thank you for contributing to this repository!  
-This project uses **Conventional Commits**, **scoped commits**, and **semantic-release** to automate versioning and changelog generation.
+# Contributing
 
-Please read this guide carefully before contributing.
+## Commit History
 
----
+This repository follows **Conventional Commits**.
 
-## 1. Commit Message Format
+During the initial bootstrap phase, commits related to CI, release automation,
+and infrastructure setup were created and intentionally preserved for traceability.
 
-All commits **must** follow this format:
+All subsequent commits represent functional or documentation changes.
+
+## Commit Format
+
+Use:
+- `feat(scope): description`
+- `fix(scope): description`
+- `docs(changelog): description`
+- `chore(release): …` (automation only)
+
+## Releases
+
+Releases are automated via semantic-release.
+Canonical release notes are published via GitHub Releases.
