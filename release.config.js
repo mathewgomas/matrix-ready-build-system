@@ -1,8 +1,8 @@
 export default {
   branches: [
-    'main',
-    { name: 'develop', prerelease: 'beta' },
-    { name: 'next', prerelease: 'alpha' }
+    "main",
+    { name: "develop", prerelease: "beta" },
+    { name: "next", prerelease: "alpha" }
   ],
 
   plugins: [
@@ -10,69 +10,62 @@ export default {
      * 1. Decide version bump
      */
     [
-      '@semantic-release/commit-analyzer',
+      "@semantic-release/commit-analyzer",
       {
-        preset: 'conventionalcommits',
+        preset: "conventionalcommits",
         releaseRules: [
-          { type: 'feat', release: 'minor' },
-          { type: 'fix', release: 'patch' },
-          { type: 'perf', release: 'patch' },
+          { type: "feat", release: "minor" },
+          { type: "fix", release: "patch" },
+          { type: "perf", release: "patch" },
 
-          { type: 'refactor', release: false },
-          { type: 'chore', release: false },
-          { type: 'docs', release: false },
-          { type: 'test', release: false },
-          { type: 'ci', release: false },
-          { type: 'style', release: false }
+          { type: "refactor", release: false },
+          { type: "chore", release: false },
+          { type: "docs", release: false },
+          { type: "test", release: false },
+          { type: "ci", release: false },
+          { type: "style", release: false }
         ]
       }
     ],
 
     /**
-     * 2. Generate release notes sections
+     * 2. Generate release notes
      */
     [
-      '@semantic-release/release-notes-generator',
+      "@semantic-release/release-notes-generator",
       {
-        preset: 'conventionalcommits',
-        presetConfig: {
-          types: [
-            { type: 'feat', section: '🚀 Features' },
-            { type: 'fix', section: '🐛 Bug Fixes' },
-            { type: 'perf', section: '⚡ Performance' },
-
-            { type: 'refactor', section: '🧰 Maintenance' },
-            { type: 'chore', section: '🧰 Maintenance' },
-            { type: 'ci', section: '🧰 Maintenance' },
-
-            { type: 'docs', hidden: true },
-            { type: 'test', hidden: true },
-            { type: 'style', hidden: true }
-          ]
-        }
+        preset: "conventionalcommits"
       }
     ],
 
     /**
-     * 3. Write CHANGELOG.md
-     */
-    '@semantic-release/changelog',
-
-    /**
-     * 4. Commit CHANGELOG.md back to the repo
+     * 3. Update CHANGELOG.md
      */
     [
-      '@semantic-release/git',
+      "@semantic-release/changelog",
       {
-        assets: ['CHANGELOG.md'],
+        changelogFile: "CHANGELOG.md"
+      }
+    ],
+
+    /**
+     * 4. Commit release artifacts back to the repo
+     */
+    [
+      "@semantic-release/git",
+      {
+        assets: [
+          "CHANGELOG.md",
+          "package.json"
+        ],
         message:
-          'chore(release): ${nextRelease.version} [skip ci]\n\n${nextRelease.notes}'
+          "chore(release): ${nextRelease.version} [skip ci]\n\n${nextRelease.notes}"
       }
     ],
 
     /**
-     * 5. Publish GitHub Release
+     * 5. Create GitHub Release
      */
-    '@semantic-release/github'
+    "@semantic-release/github"
   ]
 };

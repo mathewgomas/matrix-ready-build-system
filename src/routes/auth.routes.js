@@ -1,9 +1,30 @@
+import { verifyOrigin } from "../middleware/verifyOrigin.js";
 import { Router } from "express";
-import { register, login } from "../controllers/auth.controller.js";
+import {
+  login,
+  callback,
+  logout,
+} from "../controllers/auth.controller.js";
 
 const router = Router();
 
-router.post("/register", register);
-router.post("/login", login);
+/**
+ * Start Microsoft Entra login
+ * GET /auth/login
+ */
+router.get("/login", login);
+
+/**
+ * Entra redirect callback
+ * GET /auth/callback
+ */
+router.get("/callback", callback);
+
+/**
+ * Logout
+ * POST /auth/logout
+ */
+router.post("/logout", verifyOrigin, logout);
 
 export default router;
+

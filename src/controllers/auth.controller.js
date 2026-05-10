@@ -1,89 +1,66 @@
-import bcrypt from "bcrypt";
-import prisma from "../db/prisma.client.js";
-import { signToken } from "../utils/jwt.js";
-
-const cookieOptions = {
-  httpOnly: true,
-  secure: process.env.NODE_ENV === "production",
-  sameSite: "strict",
-  maxAge: 7 * 24 * 60 * 60 * 1000,
-};
-
-export async function register(req, res) {
-  try {
-    const { email, password, name } = req.body;
-
-    if (!email || !password) {
-      return res.status(400).json({ message: "Email and password required" });
-    }
-
-    const existingUser = await prisma.user.findUnique({
-      where: { email },
-    });
-
-    if (existingUser) {
-      return res.status(409).json({ message: "User already exists" });
-    }
-
-    const hashedPassword = await bcrypt.hash(password, 10);
-
-    const user = await prisma.user.create({
-      data: {
-        email,
-        name,
-        password: hashedPassword,
-      },
-    });
-
-    const token = signToken({ userId: user.id });
-
-    return res
-      .cookie("token", token, cookieOptions)
-      .status(201)
-      .json({
-        user: {
-          id: user.id,
-          email: user.email,
-          name: user.name,
-        },
-      });
-  } catch (err) {
-    console.error("REGISTER ERROR:", err);
-    return res.status(500).json({ message: "Registration failed" });
-  }
-}
+import prisma from "../db/prisma.js";
+import { getClient } from "../auth/entra.js";
 
 export async function login(req, res) {
-  try {
-    const { email, password } = req.body;
+  const client = getClient();
 
-    const user = await prisma.user.findUnique({
-      where: { email },
-    });
+  const authUrl = client.authorizationUrl({
+    scope: "openid profile email",
+    response_mode: "query",
+  });
 
-    if (!user) {
-      return res.status(401).json({ message: "Invalid credentials" });
-    }
+  res.redirect(authUrl);
+}
 
-    const isValid = await bcrypt.compare(password, user.password);
+export async function callback(req, res) {
+  const client = getClient();
 
-    if (!isValid) {
-      return res.status(401).json({ message: "Invalid credentials" });
-    }
+  // ✅ Everything below runs ONLY on /auth/callback
+  const params = client.callbackParams(req);
 
-    const token = signToken({ userId: user.id });
+  const tokenSet = await client.callback(
+    process.env.OIDC_REDIRECT_URI,
+    params
+  );
 
-    return res
-      .cookie("token", token, cookieOptions)
-      .json({
-        user: {
-          id: user.id,
-          email: user.email,
-          name: user.name,
-        },
-      });
-  } catch (err) {
-    console.error("LOGIN ERROR:", err);
-    return res.status(500).json({ message: "Login failed" });
-  }
+  const claims = tokenSet.claims();
+
+  // ✅ SAFE Entra group handling (NO NETWORK)
+  const groups = Array.isArray(claims.groups) ? claims.groups : [];
+
+  const isAdmin = groups.includes(
+    process.env.ENTRA_ADMIN_GROUP_ID
+  );
+
+  const role = isAdmin ? "ADMIN" : "USER";
+
+  const user = await prisma.user.upsert({
+    where: { externalId: claims.oid },
+    update: {
+      email: claims.preferred_username,
+      name: claims.name,
+      role,
+    },
+    create: {
+      externalId: claims.oid,
+      tenantId: claims.tid,
+      email: claims.preferred_username,
+      name: claims.name,
+      role,
+    },
+  });
+
+  req.session.user = {
+    id: user.id,
+    role: user.role,
+  };
+
+  res.redirect("/");
+}
+
+export function logout(req, res) {
+  req.session.destroy(() => {
+    res.clearCookie("sid");
+    res.status(204).end();
+  });
 }

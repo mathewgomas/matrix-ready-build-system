@@ -1,30 +1,32 @@
 datasource db {
-  provider = "postgres User {  provider = "postgresql"
-  id               String   @id @default(uuid())
-  email            String   @unique
-  emailVerifiedAt  DateTime?
-
-  passwordHash     String?
-
-  provider         AuthProvider @default(LOCAL)
-  providerUserId   String?
-
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
-
-  @@index([provider, providerUserId])
-}
+  provider = "postgresql"
 }
 
 generator client {
   provider = "prisma-client-js"
 }
 
-enum AuthProvider {
-  LOCAL
-  GOOGLE
-  GITHUB
+model User {
+  id String @id @default(uuid())
+
+  // Microsoft Entra identity
+  externalId String @unique // Entra "oid"
+  tenantId   String // Entra "tid"
+
+  email String
+  name  String?
+
+  role Role @default(USER)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId])
 }
 
-
-
+enum Role {
+  USER
+  SUPPORT
+  ADMIN
+  SUPER_ADMIN
+}

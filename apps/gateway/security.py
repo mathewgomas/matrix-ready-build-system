@@ -1,22 +1,27 @@
-import jwt
+import os
 from jwt import ExpiredSignatureError, InvalidTokenError
 from fastapi import HTTPException, status
-import os
+from apps.gateway.security.jwt import verify_token
 
-SECRET_KEY = os.environ.get("SECRET_KEY", "your-secret-key-change-in-production")
+payload = verify_token(token)
+
+SECRET_KEY = os.environ.get("SECRET_KEY")
 ALGORITHM = "HS256"
 
+if not SECRET_KEY:
+    raise RuntimeError("SECRET_KEY is not set")
 
 def verify_token(token: str) -> dict:
     try:
-        payload = jwt.decode(
-            token,
-            SECRET_KEY,
-            algorithms=[ALGORITHM],
+            options={
+                "verify_signature": True,
+                "verify_exp": True,
+            }
         )
 
-        # Optional: ensure expected claim exists
-        if "user_id" not in payload:
+        # Required claim validation
+        user_id = payload.get("user_id")
+        if not user_id:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Invalid token payload",

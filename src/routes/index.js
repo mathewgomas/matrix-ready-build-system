@@ -4,7 +4,8 @@ import authRoutes from "./auth.routes.js";
 
 const router = Router();
 
-router.use("/api/users", userRoutes);
-router.use("/api/auth", authRoutes);
+// ✅ NO /api here — server.js already provides it
+router.use("/users", userRoutes);
+router.use("/auth", authRoutes);
 
 export default router;

@@ -16,6 +16,7 @@ db.sqlite3
 # ========================
 .env
 .env.*
+.envrc
 venv/
 .venv/
 env/
@@ -41,3 +42,4 @@ alembic/
 alembic.ini
 
 node_modules
+.env
