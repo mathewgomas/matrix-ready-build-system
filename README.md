@@ -73,5 +73,11 @@ export default defineConfig([
     },
   },
 ])
-```
+## Project Status
+
+Initial CI, release automation, and infrastructure setup were completed
+during early bootstrap and are preserved in commit history for traceability.
+
+Ongoing work reflects functional development.
+
 # -matrix-ready-build-system
