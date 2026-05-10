@@ -49,14 +49,15 @@ export default {
     ],
 
     /**
-     * 4. Commit release artifacts back to the repo
+     * 4. Commit release artifacts
      */
     [
       "@semantic-release/git",
       {
         assets: [
           "CHANGELOG.md",
-          "package.json"
+          "package.json",
+          "package-lock.json"
         ],
         message:
           "chore(release): ${nextRelease.version} [skip ci]\n\n${nextRelease.notes}"
@@ -69,3 +70,4 @@ export default {
     "@semantic-release/github"
   ]
 };
+
