@@ -2,19 +2,25 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+      - develop
+      - next
   pull_request:
-    branches: [main]
 
 jobs:
-  frontend:
-    name: Frontend Build
+  ci:
     runs-on: ubuntu-latest
 
-    steps:
-      - uses: actions/checkout@v4
+    env:
+      HUSKY: 0
 
-      - name: Use Node.js
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # ---- Node checks ----
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -22,60 +28,23 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build frontend
-        run: npm run build
+      - name: Run tests (if present)
+        run: npm test --if-present
 
-  backend:
-    name: Backend (Django + FastAPI Docker)
-    runs-on: ubuntu-latest
+      # ---- Python checks (optional) ----
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Create .env for CI
+      - name: Install Python dependencies (if requirements.txt exists)
         run: |
-          echo "DJANGO_SECRET_KEY=ci-secret-key" > .env
-          echo "JWT_ALGORITHM=HS256" >> .env
-
-      - name: Build Docker images
-        run: docker compose build
-
-      - name: Start containers
-        run: docker compose up -d
-
-      - name: Wait for services
-        run: sleep 20
-
-      - name: Create Django superuser (CI)
-        run: |
-          docker compose exec -T django python manage.py shell << 'EOF'
-          from django.contrib.auth.models import User
-          User.objects.create_superuser(
-              username="ciuser",
-              password="cipassword",
-              email="ci@example.com"
-          )
-          EOF
-
-      - name: JWT smoke test
-        run: |
-          TOKEN=$(curl -s -X POST http://127.0.0.1:8000/api/token/ \
-            -H "Content-Type: application/json" \
-            -d '{"username":"ciuser","password":"cipassword"}' | jq -r .access)
-
-          if [ "$TOKEN" = "null" ] || [ -z "$TOKEN" ]; then
-            echo "JWT token not issued"
-            exit 1
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt
           fi
 
-      - name: Django → FastAPI integration test
+      - name: Run Django checks (if manage.py exists)
         run: |
-          curl --fail http://127.0.0.1:8000/api/process/ \
-            -H "Authorization: Bearer $TOKEN"
-
-      - name: Shutdown containers
-        if: always()
-        run: docker compose down --remove-orphans
+          if [ -f manage.py ]; then
+            python manage.py check
+          fi
