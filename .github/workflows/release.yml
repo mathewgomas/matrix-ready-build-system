@@ -1,5 +1,3 @@
-name: Release
-
 on:
   push:
     branches:
@@ -37,3 +35,35 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npx semantic-release
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract released version
+        id: version
+        run: |
+          VERSION=$(git describe --tags --abbrev=0 | sed 's/^v//')
+          MAJOR=$(echo "$VERSION" | cut -d. -f1)
+          MINOR=$(echo "$VERSION" | cut -d. -f2)
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "major=$MAJOR" >> $GITHUB_OUTPUT
+          echo "minor=$MAJOR.$MINOR" >> $GITHUB_OUTPUT
+
+      - name: Build Docker image with SemVer tags
+        run: |
+          IMAGE=ghcr.io/${{ github.repository }}
+          docker build \
+            -t $IMAGE:${{ steps.version.outputs.version }} \
+            -t $IMAGE:${{ steps.version.outputs.minor }} \
+            -t $IMAGE:${{ steps.version.outputs.major }} \
+            -t $IMAGE:latest \
+            .
+
+      - name: Push Docker images
+        run: |
+          IMAGE=ghcr.io/${{ github.repository }}
+          docker push --all-tags $IMAGE
