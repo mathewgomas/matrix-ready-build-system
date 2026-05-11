@@ -3,6 +3,7 @@ export function requireAuth(req, res, next) {
     console.warn("[AUDIT] Unauthorized access attempt", {
       path: req.originalUrl,
       ip: req.ip,
+      method: req.method, // ✅ NEW FIELD (this is the change)
     });
 
     return res.status(401).json({
