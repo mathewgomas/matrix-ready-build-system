@@ -56,7 +56,7 @@ jobs:
           MAJOR=$(echo $VERSION | cut -d. -f1)
           MINOR=$(echo $VERSION | cut -d. -f2)
 
-          docker build \
+          backend
             -t $IMAGE:$VERSION \
             -t $IMAGE:$MINOR \
             -t $IMAGE:$MAJOR \
