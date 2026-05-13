@@ -4,8 +4,6 @@ from jose import jwt, JWTError
 
 from apps.gateway.security.jwt import verify_token
 
-payload = verify_token(token)
-
 app = FastAPI()
 
 # ✅ Security scheme
@@ -26,6 +24,10 @@ def verify_jwt(
 
     token = credentials.credentials
     try:
+        payload = jwt.decode(
+            token,
+            SECRET_KEY,
+            algorithms=[ALGORITHM],
             options={
                 "verify_aud": False,
                 "verify_iss": False,
