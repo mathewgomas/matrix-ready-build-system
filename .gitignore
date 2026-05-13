@@ -1,0 +1,46 @@
+# ========================
+# Python
+# ========================
+__pycache__/
+*.py[cod]
+*.pyo
+
+# ========================
+# Django
+# ========================
+db.sqlite3
+*.log
+
+# ========================
+# Virtual Environments
+# ========================
+.env
+.env.*
+.envrc
+venv/
+.venv/
+env/
+ENV/
+backend-py
+# ========================
+# Editors / OS
+# ========================
+*.swp
+*.swo
+.DS_Store
+
+# ========================
+# Local Data / Dev Artifacts
+# ========================
+dev.db
+projects/
+
+# ========================
+# Alembic (if unused)
+# ========================
+alembic/
+alembic.ini
+
+node_modules
+.env
+.vscode/
