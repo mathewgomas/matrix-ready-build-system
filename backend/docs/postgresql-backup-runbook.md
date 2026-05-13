@@ -1,0 +1,1 @@
+Scope: Daily automated PostgreSQL backups using Docker Compose in WSL, with restore verification, retention, encryption, OneDrive sync, alerts, health reports, and metrics.
