@@ -1,0 +1,50 @@
+name: Backend
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+      - next
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+
+    env:
+      HUSKY: 0
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # ---- Node backend checks (if applicable) ----
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Run Node backend checks (if present)
+        run: npm test --if-present
+
+      # ---- Python/Django checks (if applicable) ----
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies (if requirements.txt exists)
+        run: |
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          fi
+
+      - name: Run Django checks (if manage.py exists)
+        run: |
+          if [ -f manage.py ]; then
+            python manage.py check
+          fi

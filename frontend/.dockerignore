@@ -1,0 +1,22 @@
+# Node dependencies
+node_modules
+.next
+
+# Build output
+dist
+
+# Git
+.git
+.gitignore
+.nx
+.tmp
+
+# Docs
+README.md
+
+# Ignore local Docker artifacts (but NOT configs)
+Dockerfile
+docker-compose.yml
+npm-debug.log
+.env
+.env*
