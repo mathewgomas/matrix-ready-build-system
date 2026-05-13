@@ -1,9 +1,7 @@
 import os
+import jwt
 from jwt import ExpiredSignatureError, InvalidTokenError
 from fastapi import HTTPException, status
-from apps.gateway.security.jwt import verify_token
-
-payload = verify_token(token)
 
 SECRET_KEY = os.environ.get("SECRET_KEY")
 ALGORITHM = "HS256"
@@ -13,10 +11,14 @@ if not SECRET_KEY:
 
 def verify_token(token: str) -> dict:
     try:
+        payload = jwt.decode(
+            token,
+            SECRET_KEY,
+            algorithms=[ALGORITHM],
             options={
                 "verify_signature": True,
                 "verify_exp": True,
-            }
+            },
         )
 
         # Required claim validation
