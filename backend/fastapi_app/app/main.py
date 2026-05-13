@@ -1,47 +1,38 @@
 from fastapi import FastAPI, Depends, HTTPException
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from jose import jwt, JWTError
+import logging
 
 from apps.gateway.security.jwt import verify_token
 
-payload = verify_token(token)
+logger = logging.getLogger(__name__)
 
 app = FastAPI()
 
 # ✅ Security scheme
 security = HTTPBearer()
 
-# ✅ MUST match Django settings.py EXACTLY
-SECRET_KEY = 'django-insecure-js5mf%&a!w6z_71z5*hvvdncxd_y6t%-6b2@f7=ze^pw=z$jyg'
-ALGORITHM = "HS256"
-
 
 def verify_jwt(
     credentials: HTTPAuthorizationCredentials = Depends(security),
 ):
-    print("=== FASTAPI AUTH DEBUG ===")
-    print("scheme:", credentials.scheme)
-    print("token (raw):", repr(credentials.credentials))
-    print("token length:", len(credentials.credentials))
-
     token = credentials.credentials
-    try:
-            options={
-                "verify_aud": False,
-                "verify_iss": False,
-            },
-        )
-        print("JWT OK payload:", payload)
-        return payload
 
-    except JWTError as e:
-        print("JWT ERROR:", str(e))
-        raise HTTPException(status_code=401, detail="Invalid or expired token")
+    if not token:
+        raise HTTPException(status_code=401, detail="Missing token")
+
+    logger.debug("JWT verification attempt")
+
+    # ✅ Use centralized validation
+    payload = verify_token(token)
+
+    logger.debug("JWT verified successfully")
+
+    return payload
 
 
 @app.post("/process/")
 async def process_data(payload: dict, user=Depends(verify_jwt)):
     return {
-        "user_id": user.get("user_id"),
+        "user_id": user.get("sub"),  # ✅ use standard JWT field
         "result": payload.get("text", "").upper(),
     }
