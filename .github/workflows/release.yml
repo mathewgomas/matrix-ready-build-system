@@ -1,14 +1,20 @@
+name: Release
+
 on:
   push:
-    branches: [main]
+    branches:
+      - main
 
 permissions:
   contents: write
+  issues: write
+  pull-requests: write
   packages: write
 
 jobs:
   release:
     runs-on: ubuntu-latest
+
     outputs:
       version: ${{ steps.version.outputs.version }}
 
@@ -47,21 +53,22 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-       - name: Build & push Docker image
-  run: |
-    IMAGE=ghcr.io/${{ github.repository }}
-    VERSION=${{ needs.release.outputs.version }}
-    SHA=$(git rev-parse --short HEAD)
+      - name: Build & push Docker image
+        run: |
+          IMAGE=ghcr.io/${{ github.repository }}
+          VERSION=${{ needs.release.outputs.version }}
+          SHA=$(git rev-parse --short HEAD)
 
-    MAJOR=$(echo $VERSION | cut -d. -f1)
-    MINOR=$(echo $VERSION | cut -d. -f2)
+          MAJOR=$(echo $VERSION | cut -d. -f1)
+          MINOR=$(echo $VERSION | cut -d. -f2)
 
-    docker build \
-      -t $IMAGE:$VERSION \
-      -t $IMAGE:$MINOR \
-      -t $IMAGE:$MAJOR \
-      -t $IMAGE:$SHA \
-      -t $IMAGE:latest \
-      backend
+          docker build \
+            -t $IMAGE:$VERSION \
+            -t $IMAGE:$MINOR \
+            -t $IMAGE:$MAJOR \
+            -t $IMAGE:$SHA \
+            -t $IMAGE:latest \
+            backend
 
-    docker push --all-tags $IMAGE
+          docker push --all-tags $IMAGE
+
