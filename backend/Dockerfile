@@ -1,22 +1,16 @@
-FROM node:22-slim
-
-# ---- OCI image metadata (static) ----
-LABEL org.opencontainers.image.title="matrix-ready-build-system"
-LABEL org.opencontainers.image.description="Backend service for Matrix Ready Build System"
-LABEL org.opencontainers.image.source="https://github.com/mathewgomas-alfred/matrix-ready-build-system"
-LABEL org.opencontainers.image.licenses="MIT"
+FROM python:3.12-slim
 
 WORKDIR /app
 
-ENV CI=true
-ENV HUSKY=0
+# Install dependencies
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
 
-# Install production deps WITHOUT running prepare/postinstall
-COPY package.json package-lock.json ./
-RUN npm ci --omit=dev --ignore-scripts
-
-# Copy source
+# Copy application code
 COPY . .
 
-EXPOSE 3000
-CMD ["node", "src/index.js"]
+# Expose FastAPI port
+EXPOSE 8000
+
+# Start FastAPI server
+CMD ["uvicorn", "fastapi_app.app.main:app", "--host", "0.0.0.0", "--port", "8000"]
