@@ -1,9 +1,12 @@
+# Docker
+*.tar
 # ========================
 # Python
 # ========================
 __pycache__/
 *.py[cod]
 *.pyo
+*.pyc
 
 # ========================
 # Django
@@ -44,3 +47,5 @@ alembic.ini
 node_modules
 .env
 .vscode/
+node_modules/
+dist/
