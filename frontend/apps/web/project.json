@@ -1,10 +1,10 @@
 {
-  "name": "vite-react-app",
+  "name": "web",
   "targets": {
     "serve": {
       "executor": "@nx/vite:dev-server",
       "options": {
-        "buildTarget": "vite-react-app:build"
+        "buildTarget": "web:build"
       }
     },
     "build": {
@@ -12,3 +12,4 @@
     }
   }
 }
+
