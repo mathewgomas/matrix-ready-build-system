@@ -1,65 +1,65 @@
 import { useState } from "react";
-import { login, getProfile } from "./api/auth";
+import { Routes, Route, useNavigate } from "react-router-dom";
 
-function App() {
+import { login } from "./api/auth";
+import ProtectedRoute from "./components/ProtectedRoute";
+
+// ✅ Login Page
+function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+
+  const navigate = useNavigate();
 
   const handleLogin = async () => {
     try {
       const res = await login({ email, password });
-
-      console.log("Login response:", res.data);
-
-      // ✅ Save token
       localStorage.setItem("token", res.data.token);
-
-      alert("Login successful ✅");
-    } catch (err) {
-      console.error(err);
+      navigate("/dashboard");
+    } catch {
       alert("Login failed ❌");
     }
   };
 
-  const handleProfile = async () => {
-    try {
-      const res = await getProfile();
-
-      console.log("Profile:", res.data);
-      alert("Check console ✅");
-    } catch (err) {
-      console.error(err);
-      alert("Access denied ❌");
-    }
-  };
-
   return (
-    <div style={{ padding: "20px" }}>
-      <h2>Auth Test</h2>
+    <div className="flex items-center justify-center min-h-screen">
+      <div className="w-full max-w-sm p-6 border rounded-lg shadow">
+        <div>
+          <h2>Login</h2>
+        </div>
 
-      <input
-        type="email"
-        placeholder="Email"
-        onChange={(e) => setEmail(e.target.value)}
-      />
+        <input
+          type="email"
+          placeholder="Email"
+          className="w-full mt-4 px-4 py-2 border rounded"
+          onChange={(e) => setEmail(e.target.value)}
+        />
 
-      <br /><br />
+        <input
+          type="password"
+          placeholder="Password"
+          className="w-full mt-4 px-4 py-2 border rounded"
+          onChange={(e) => setPassword(e.target.value)}
+        />
 
-      <input
-        type="password"
-        placeholder="Password"
-        onChange={(e) => setPassword(e.target.value)}
-      />
+        <button
+          onClick={handleLogin}
+          className="w-full mt-4 py-2 bg-blue-500 text-white rounded"
+        >
+          Login
+        </button>
+      </div>
+    </div>
+  );
+} // ✅ THIS WAS MISSING
 
-      <br /><br />
-
-      <button onClick={handleLogin}>Login</button>
-
-      <br /><br />
-
-      <button onClick={handleProfile}>Get Profile</button>
+function App() {
+  return (
+    <div>
+      Hello
     </div>
   );
 }
 
 export default App;
+
