@@ -1,32 +1,13 @@
-datasource db {
-  provider = "postgresql"
-}
-
 generator client {
   provider = "prisma-client-js"
 }
 
-model User {
-  id String @id @default(uuid())
-
-  // Microsoft Entra identity
-  externalId String @unique // Entra "oid"
-  tenantId   String // Entra "tid"
-
-  email String
-  name  String?
-
-  role Role @default(USER)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([tenantId])
+datasource db {
+  provider = "postgresql"
 }
 
-enum Role {
-  USER
-  SUPPORT
-  ADMIN
-  SUPER_ADMIN
+model User {
+  id    Int     @id @default(autoincrement())
+  email String  @unique
+  name  String?
 }

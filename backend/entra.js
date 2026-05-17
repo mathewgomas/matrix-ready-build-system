@@ -1,16 +1,4 @@
-import "dotenv/config";
-import * as openidClient from "openid-client";
-
-/**
- * Network hardening for OAuth token exchange
- */
-openidClient.custom.setHttpOptionsDefaults({
-  timeout: 30000,
-  http2: false,   // already correct
-  family: 4       // ✅ FORCE IPv4 SOCKETS (this fixes ETIMEDOUT)
-});
-
-const { Issuer } = openidClient;
+import "dotenv/config"
 
 // Required environment variables
 const TENANT_ID = process.env.AZURE_TENANT_ID;
