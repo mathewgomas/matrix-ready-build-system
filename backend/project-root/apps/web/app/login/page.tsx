@@ -1,21 +1,60 @@
 "use client";
 
-import { useState } from "react";
-import { login } from "@/lib/api";
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { login, getProfile } from "@/lib/api";
+import { useAuthStore } from "@/lib/store/auth";
 
 export default function LoginPage() {
+  // ✅ Form state
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  async function handleLogin() {
-    const data = await login(email, password);
+  // ✅ Loading state
+  const [loading, setLoading] = useState(false);
 
-    if (data.token) {
-      localStorage.setItem("token", data.token);
-      alert("✅ Logged in!");
-    } else {
-      alert("❌ Login failed");
+  // ✅ Router
+  const router = useRouter();
+
+  // ✅ Zustand store
+  const { setAuth } = useAuthStore();
+
+  // ✅ Redirect if already logged in
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+
+    if (token) {
+      router.push("/");
     }
+  }, []);
+
+  // ✅ Handle login
+  async function handleLogin() {
+    setLoading(true);
+
+    try {
+      const data = await login(email, password);
+
+      if (data.token) {
+        // ✅ Save token
+        localStorage.setItem("token", data.token);
+
+        // ✅ Fetch user info
+        const user = await getProfile(data.token);
+
+        // ✅ Save in Zustand
+        setAuth(data.token, user);
+
+        // ✅ Redirect to home
+        router.push("/");
+      } else {
+        alert(data.error || "❌ Login failed");
+      }
+    } catch (err) {
+      alert("❌ Network error");
+    }
+
+    setLoading(false);
   }
 
   return (
@@ -24,6 +63,7 @@ export default function LoginPage() {
 
       <input
         placeholder="Email"
+        value={email}
         onChange={(e) => setEmail(e.target.value)}
       />
       <br />
@@ -31,11 +71,15 @@ export default function LoginPage() {
       <input
         type="password"
         placeholder="Password"
+        value={password}
         onChange={(e) => setPassword(e.target.value)}
       />
       <br />
 
-      <button onClick={handleLogin}>Login</button>
+      <button onClick={handleLogin} disabled={loading}>
+        {loading ? "Logging in..." : "Login"}
+      </button>
     </div>
   );
 }
+``
