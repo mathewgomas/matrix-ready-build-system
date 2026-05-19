@@ -55,9 +55,10 @@ function Login() {
 
 function App() {
   return (
-    <div>
-      Hello
-    </div>
+    <Routes>
+      <Route path="/" element={<Login />} />
+      <Route path="/dashboard" element={<ProtectedRoute><h1>Dashboard</h1></ProtectedRoute>} />
+    </Routes>
   );
 }
 

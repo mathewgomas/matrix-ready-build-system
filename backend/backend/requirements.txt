@@ -1,5 +1,0 @@
-Django>=5.2,<6.0
-djangorestframework
-djangorestframework-simplejwt
-requests
-python-dotenv
