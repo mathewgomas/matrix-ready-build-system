@@ -6,7 +6,6 @@ on:
 
 jobs:
   build:
-    name: Build (PR)
     runs-on: ubuntu-latest
 
     defaults:
@@ -16,23 +15,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Install dependencies
-        run: npm ci
+      - run: npm ci
 
-      - name: Build app
-        run: npm run build --if-present
+      - run: npm run build --if-present
 
   docker:
-    name: Docker (PR)
     runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v4
 
-      - name: Docker build (backend)
-        run: docker build -t vite-react-app:ci backend/project-root
+      - run: docker build -t app ./backend/project-root
