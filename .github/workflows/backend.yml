@@ -19,20 +19,21 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # ---- Node backend checks (if applicable) ----
+      # ---- Node backend ----
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Install Node dependencies
-        - run: npm ci
-          working-directory: backend/project-root
+        run: npm ci
+        working-directory: backend/project-root
 
-      - name: Run Node backend checks (if present)
+      - name: Run Node backend checks
         run: npm test --if-present
+        working-directory: backend/project-root
 
-      # ---- Python/Django checks (if applicable) ----
+      # ---- Python/Django (optional) ----
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
