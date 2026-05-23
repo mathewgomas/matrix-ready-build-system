@@ -15,6 +15,10 @@ jobs:
   release:
     runs-on: ubuntu-latest
 
+    defaults:
+      run:
+        working-directory: backend/project-root
+
     outputs:
       version: ${{ steps.version.outputs.version }}
 
@@ -27,7 +31,8 @@ jobs:
         with:
           node-version: 22
 
-      - run: npm ci
+      - name: Install dependencies
+        run: npm ci
 
       - name: Run semantic-release
         env:
@@ -68,7 +73,6 @@ jobs:
             -t $IMAGE:$MAJOR \
             -t $IMAGE:$SHA \
             -t $IMAGE:latest \
-            backend
+            backend/project-root
 
           docker push --all-tags $IMAGE
-
