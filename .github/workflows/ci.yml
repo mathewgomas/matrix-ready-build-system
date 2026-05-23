@@ -9,6 +9,10 @@ jobs:
     name: Build (PR)
     runs-on: ubuntu-latest
 
+    defaults:
+      run:
+        working-directory: backend/project-root
+
     steps:
       - uses: actions/checkout@v4
 
@@ -18,12 +22,10 @@ jobs:
           node-version: 22
 
       - name: Install dependencies
-        working-directory: backend
         run: npm ci
 
-      - name: Build Vite app
-        working-directory: backend
-        run: npm run build
+      - name: Build app
+        run: npm run build --if-present
 
   docker:
     name: Docker (PR)
@@ -33,4 +35,4 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Docker build (backend)
-        run: docker build -t vite-react-app:ci backend
+        run: docker build -t vite-react-app:ci backend/project-root
