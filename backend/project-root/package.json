@@ -9,6 +9,8 @@
   "type": "module",
   "devDependencies": {
     "concurrently": "^8.2.0"
+  },
+  "dependencies": {
+    "express": "^5.2.1"
   }
 }
-
