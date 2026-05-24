@@ -77,6 +77,22 @@ app.put("/api/users/:id", (req, res) => {
   res.json(user);
 });
 
+// ✅ Delete user
+app.delete("/api/users/:id", (req, res) => {
+  const index = users.findIndex(u => u.id == req.params.id);
+
+  // If user not found
+  if (index === -1) {
+    return res.status(404).json({ error: "User not found" });
+  }
+
+  // Remove user
+  users.splice(index, 1);
+
+  // Return success message
+  res.json({ message: "User deleted successfully" });
+});
+
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, "0.0.0.0", () => {
