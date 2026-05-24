@@ -1,8 +1,9 @@
 import express from "express";
 
 const app = express();
+app.use(express.json());
 
-// ✅ Health check (Render uses this)
+// ✅ Health check
 app.get("/health", (req, res) => {
   res.status(200).json({ status: "ok" });
 });
