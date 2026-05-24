@@ -39,7 +39,28 @@ app.get("/api/users/:id", (req, res) => {
 
   res.json(user);
 });
+// ✅ Create a new user
+app.post("/api/users", (req, res) => {
+  // Get data from request
+  const { name } = req.body;
 
+  // Validate input
+  if (!name) {
+    return res.status(400).json({ error: "Name is required" });
+  }
+
+  // Create new user
+  const newUser = {
+    id: users.length + 1,
+    name
+  };
+
+  // Add to "database"
+  users.push(newUser);
+
+  // Return response
+  res.status(201).json(newUser);
+});
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, "0.0.0.0", () => {
