@@ -1,12 +1,13 @@
 import express from "express";
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
 
 const app = express();
 app.use(express.json());
 
-// ✅ Fake database
+// ✅ Fake database (temporary)
 let users = [
-  { id: 1, name: "Mathew" },
-  { id: 2, name: "John" }
+  { id: 1, name: "Mathew", email: "mathew@test.com", password: "123456" }
 ];
 
 // ✅ Health check
@@ -19,82 +20,90 @@ app.get("/", (req, res) => {
   res.send("Backend is running 🚀");
 });
 
-// ✅ Hello API
-app.get("/api/hello", (req, res) => {
-  res.json({ message: "Hello from API 🚀" });
-});
-
 // ✅ Get all users
 app.get("/api/users", (req, res) => {
   res.json(users);
 });
 
-// ✅ Get user by ID
-app.get("/api/users/:id", (req, res) => {
-  const user = users.find(u => u.id == req.params.id);
 
-  if (!user) {
-    return res.status(404).json({ error: "User not found" });
+// ✅ REGISTER
+app.post("/api/auth/register", async (req, res) => {
+  const { name, email, password } = req.body;
+
+  if (!name || !email || !password) {
+    return res.status(400).json({ error: "All fields required" });
   }
 
-  res.json(user);
-});
+  const existing = users.find(u => u.email === email);
 
-// ✅ Create user
-app.post("/api/users", (req, res) => {
-  const { name } = req.body;
-
-  if (!name) {
-    return res.status(400).json({ error: "Name is required" });
+  if (existing) {
+    return res.status(400).json({ error: "Email already exists" });
   }
+
+  const hashed = await bcrypt.hash(password, 10);
 
   const newUser = {
     id: users.length + 1,
-    name
+    name,
+    email,
+    password: hashed
   };
 
   users.push(newUser);
 
-  res.status(201).json(newUser);
+  res.status(201).json({ message: "User registered ✅" });
 });
 
-// ✅ Update user
-app.put("/api/users/:id", (req, res) => {
-  const { name } = req.body;
 
-  const user = users.find(u => u.id == req.params.id);
+// ✅ LOGIN
+app.post("/api/auth/login", async (req, res) => {
+  const { email, password } = req.body;
+
+  const user = users.find(u => u.email === email);
 
   if (!user) {
-    return res.status(404).json({ error: "User not found" });
+    return res.status(400).json({ error: "Invalid credentials" });
   }
 
-  if (!name) {
-    return res.status(400).json({ error: "Name is required" });
+  const valid = await bcrypt.compare(password, user.password);
+
+  if (!valid) {
+    return res.status(400).json({ error: "Invalid credentials" });
   }
 
-  user.name = name;
+  const token = jwt.sign(
+    { userId: user.id },
+    "secret123",   // use ENV later
+    { expiresIn: "1d" }
+  );
 
-  res.json(user);
+  res.json({ token });
 });
 
-// ✅ Delete user
-app.delete("/api/users/:id", (req, res) => {
-  const index = users.findIndex(u => u.id == req.params.id);
 
-  // If user not found
-  if (index === -1) {
-    return res.status(404).json({ error: "User not found" });
+// ✅ Protected route
+function auth(req, res, next) {
+  const header = req.headers.authorization;
+
+  if (!header) return res.status(401).json({ error: "No token" });
+
+  const token = header.split(" ")[1];
+
+  try {
+    jwt.verify(token, "secret123");
+    next();
+  } catch {
+    res.status(401).json({ error: "Invalid token" });
   }
+}
 
-  // Remove user
-  users.splice(index, 1);
-
-  // Return success message
-  res.json({ message: "User deleted successfully" });
+app.get("/api/profile", auth, (req, res) => {
+  res.json({ message: "Protected route ✅" });
 });
+
 
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, "0.0.0.0", () => {
   console.log(`✅ Server running on port ${PORT}`);
-});
+})
