@@ -40,7 +40,7 @@ app.get("/api/users/:id", (req, res) => {
   res.json(user);
 });
 
-// ✅ Create a new user
+// ✅ Create user
 app.post("/api/users", (req, res) => {
   const { name } = req.body;
 
@@ -58,9 +58,27 @@ app.post("/api/users", (req, res) => {
   res.status(201).json(newUser);
 });
 
+// ✅ Update user
+app.put("/api/users/:id", (req, res) => {
+  const { name } = req.body;
+
+  const user = users.find(u => u.id == req.params.id);
+
+  if (!user) {
+    return res.status(404).json({ error: "User not found" });
+  }
+
+  if (!name) {
+    return res.status(400).json({ error: "Name is required" });
+  }
+
+  user.name = name;
+
+  res.json(user);
+});
+
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, "0.0.0.0", () => {
   console.log(`✅ Server running on port ${PORT}`);
 });
-
