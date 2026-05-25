@@ -1,9 +1,13 @@
 import express from "express";
+import cors from "cors";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
 const app = express();
+
+app.use(cors());
 app.use(express.json());
+
 
 // ✅ Fake database (temporary)
 let users = [
