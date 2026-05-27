@@ -26,7 +26,7 @@ export default function LoginPage() {
     if (token) {
       router.push("/");
     }
-  }, []);
+  }, [router]);
 
   // ✅ Handle login
   async function handleLogin() {
