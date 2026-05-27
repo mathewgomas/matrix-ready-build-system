@@ -21,6 +21,8 @@ export default function LoginPage() {
 
   // ✅ Redirect if already logged in
   useEffect(() => {
+    if (typeof window === "undefined") return;
+
     const token = localStorage.getItem("token");
 
     if (token) {
