@@ -1,0 +1,20 @@
+# dependencies
+node_modules
+.pnpm
+.pnp.*
+
+# build output
+.next
+dist
+build
+
+# env files
+.env
+.env.local
+
+# logs
+*.log
+
+# misc
+.DS_Store
+/src/generated/prisma
