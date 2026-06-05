@@ -8,8 +8,7 @@ import prisma from "./lib/prisma.js";
 import metricsRouter from "./routes/metrics.js";
 import { logRequest } from "./lib/logRequest.js";
 
-const express = require("express");
-const app = express();
+const app = express(); // ✅ FIXED (removed require)
 
 app.use(cors({
   origin: ["http://localhost:3000"],
@@ -18,7 +17,7 @@ app.use(cors({
 
 app.use(express.json());
 
-// ✅ ADD HERE
+// ✅ HEALTH (KEEP ONLY ONE)
 app.get("/health", (req, res) => {
   res.status(200).send("OK");
 });
@@ -170,18 +169,13 @@ app.get("/", (req, res) => {
   res.send("🚀 API is running");
 });
 
-const PORT = 4000;
-
-/**
- * ✅ START SERVER
- */
 const PORT = process.env.PORT || 4000;
 
 async function startServer() {
   try {
     console.log("🚀 Starting server...");
 
-    await init(); // DB connection
+    await init();
 
     app.listen(PORT, "0.0.0.0", () => {
       console.log(`✅ API running on port ${PORT}`);
