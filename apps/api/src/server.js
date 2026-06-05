@@ -172,9 +172,9 @@ const PORT = 4000;
 async function startServer() {
   await init();
 
-  app.listen(PORT, () => {
-    console.log(`✅ API running on http://localhost:${PORT}`);
-  });
+  app.listen(PORT, "0.0.0.0", () => {
+  console.log(`✅ API running on port ${PORT}`);
+});
 }
 // ✅ GOOGLE USER SYNC
 app.post("/users/sync", async (req, res) => {
