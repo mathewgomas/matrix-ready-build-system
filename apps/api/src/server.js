@@ -1,19 +1,18 @@
 import "dotenv/config";
 import express from "express";
-import cors from "cors";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
 import prisma from "./lib/prisma.js";
 import metricsRouter from "./routes/metrics.js";
 import { logRequest } from "./lib/logRequest.js";
+import cors from "cors";
 
-const app = express(); // ✅ FIXED (removed require)
-
+const app = express();
 
 app.use(cors({
-  origin: "*",
-  methods: ["GET", "POST", "PUT", "DELETE"],
+  origin: "*", 
+  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"]
 }));
 
