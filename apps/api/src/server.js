@@ -10,9 +10,14 @@ import { logRequest } from "./lib/logRequest.js";
 
 const app = express(); // ✅ FIXED (removed require)
 
+
 app.use(cors({
-  origin: "*"
+  origin: "*",
+  methods: ["GET", "POST", "PUT", "DELETE"],
+  allowedHeaders: ["Content-Type", "Authorization"]
 }));
+
+app.options("*", cors());
 
 app.use(express.json());
 
