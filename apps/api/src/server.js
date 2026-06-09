@@ -11,8 +11,7 @@ import { logRequest } from "./lib/logRequest.js";
 const app = express(); // ✅ FIXED (removed require)
 
 app.use(cors({
-  origin: ["http://localhost:3000"],
-  credentials: true
+  origin: "*"
 }));
 
 app.use(express.json());
