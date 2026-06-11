@@ -59,8 +59,11 @@ const handler = NextAuth({
 
   callbacks: {
     async jwt({ token, user, account }) {
-      // ✅ Google sync
-      if (account?.provider === "google" && user?.email) {
+      
+
+// ✅ Google sync
+if (account?.provider === "google" && user?.email) {
+
         try {
           await fetch(
             `${process.env.NEXT_PUBLIC_API_URL}/users/sync`,
@@ -80,8 +83,10 @@ const handler = NextAuth({
         }
       }
 
-      // ✅ credentials login token
-      if (user && (user as any).token) {
+      
+// ✅ credentials token
+if (user && (user as any).token) {
+
         token.apiToken = (user as any).token;
       }
 
