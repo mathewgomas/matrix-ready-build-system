@@ -3,21 +3,18 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-
   "pnpm": {
-  "overrides": {
-    "@typescript-eslint/visitor-keys@8.60.0": "8.59.4",
-    "@typescript-eslint/visitor-keys": "8.59.4",
-    "@typescript-eslint/parser@8.60.0": "8.59.4",
-    "typescript-eslint@8.60.0": "8.59.4"
-  }
-},
-
+    "overrides": {
+      "@typescript-eslint/visitor-keys@8.60.0": "8.59.4",
+      "@typescript-eslint/visitor-keys": "8.59.4",
+      "@typescript-eslint/parser@8.60.0": "8.59.4",
+      "typescript-eslint@8.60.0": "8.59.4"
+    }
+  },
   "scripts": {
-  "dev": "concurrently \"pnpm --filter web dev\" \"pnpm --filter api dev\"",
-  "build": "pnpm --filter web build"
-},
-
+    "dev": "concurrently \"pnpm --filter web dev\" \"pnpm --filter api dev\"",
+    "build": "pnpm --filter web build"
+  },
   "devDependencies": {
     "concurrently": "^8.2.0"
   },
@@ -25,6 +22,7 @@
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "express": "^5.2.1",
-    "jsonwebtoken": "^9.0.3"
+    "jsonwebtoken": "^9.0.3",
+    "razorpay": "^2.9.6"
   }
 }

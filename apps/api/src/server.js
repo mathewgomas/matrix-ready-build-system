@@ -2,16 +2,18 @@ import "dotenv/config";
 import express from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import cors from "cors";
 
 import prisma from "./lib/prisma.js";
 import metricsRouter from "./routes/metrics.js";
+import paymentRouter from "./routes/payment.js";
 import { logRequest } from "./lib/logRequest.js";
-import cors from "cors";
 
 const app = express();
 
+// ✅ CORS
 app.use(cors({
-  origin: "*", 
+  origin: "*",
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"]
 }));
@@ -20,7 +22,10 @@ app.options("*", cors());
 
 app.use(express.json());
 
-// ✅ HEALTH (KEEP ONLY ONE)
+// ✅ REGISTER PAYMENT ROUTE
+app.use("/api/payment", paymentRouter);
+
+// ✅ HEALTH
 app.get("/health", (req, res) => {
   res.status(200).send("OK");
 });
