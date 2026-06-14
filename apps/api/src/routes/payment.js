@@ -6,13 +6,26 @@ import prisma from "../lib/prisma.js";
 const router = express.Router();
 
 // ✅ Initialize Razorpay
-const razorpay = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID,
-  key_secret: process.env.RAZORPAY_KEY_SECRET,
-});
+let razorpay;
+
+if (process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET) {
+  razorpay = new Razorpay({
+    key_id: process.env.RAZORPAY_KEY_ID,
+    key_secret: process.env.RAZORPAY_KEY_SECRET,
+  });
+  console.log("✅ Razorpay initialized");
+} else {
+  console.warn("⚠️ Razorpay not configured");
+}
 
 // ✅ Create Order
 router.post("/create-order", async (req, res) => {
+  if (!razorpay) {
+    return res.status(500).json({
+      error: "Payment service not configured",
+    });
+  }
+
   try {
     const { amount } = req.body;
 
@@ -40,6 +53,14 @@ router.post("/create-order", async (req, res) => {
 
 // ✅ Verify Payment
 router.post("/verify-payment", async (req, res) => {
+
+  // ✅ Prevent crash if env missing
+  if (!process.env.RAZORPAY_KEY_SECRET) {
+    return res.status(500).json({
+      error: "Payment verification not configured",
+    });
+  }
+
   try {
     const frontendUrl =
       process.env.FRONTEND_URL || "http://localhost:3000";
@@ -70,18 +91,24 @@ router.post("/verify-payment", async (req, res) => {
 const email = "test@mail.com";
 
 // ✅ Upgrade user to PRO
-await prisma.user.update({
-  where: { email },
-  data: { plan: "PRO" },
-});
-    // ✅ SUCCESS
+
+await prisma.user.updateMany({
+      where: { email },
+      data: { plan: "PRO" },
+    });
+
     res.json({
       success: true,
       redirect: `${frontendUrl}/dashboard`,
     });
 
   } catch (err) {
-    res.status(500).json({ error: "Verification failed" });
+    console.error("Verification error:", err);
+
+    res.status(500).json({
+      success: false,
+      error: "Verification failed",
+    });
   }
 });
 
