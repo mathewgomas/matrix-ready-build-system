@@ -8,10 +8,27 @@ datasource db {
 }
 
 model User {
-  id       String @id @default(uuid())
-  email    String @unique
+  id       String    @id @default(uuid())
+  email    String    @unique
   password String
   name     String
+
+  plan     String    @default("FREE")
+  usage    Int       @default(0)
+
+  payments Payment[]
+}
+
+model Payment {
+  id        String   @id @default(cuid())
+  userId    String
+  amount    Int
+  status    String
+  orderId   String
+  paymentId String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
 }
 
 model RequestLog {

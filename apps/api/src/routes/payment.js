@@ -1,6 +1,7 @@
 import express from "express";
 import Razorpay from "razorpay";
 import crypto from "crypto";
+import { requireAuth } from "../lib/auth.js";
 import prisma from "../lib/prisma.js";
 
 const router = express.Router();
@@ -27,16 +28,13 @@ router.post("/create-order", async (req, res) => {
   }
 
   try {
-    const { amount } = req.body;
-
-    if (!amount || amount < 100) {
-      return res.status(400).json({ error: "Invalid amount" });
-    }
+    const amount = 100000; // ✅ fixed ₹1000 plan
 
     const order = await razorpay.orders.create({
       amount,
       currency: "INR",
       receipt: "receipt_" + Date.now(),
+      notes: { plan: "PRO" },
     });
 
     res.json({
@@ -46,13 +44,16 @@ router.post("/create-order", async (req, res) => {
     });
 
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Order creation failed" });
+    console.error("Order creation error:", err);
+
+    res.status(500).json({
+      error: "Order creation failed",
+    });
   }
 });
 
 // ✅ Verify Payment
-router.post("/verify-payment", async (req, res) => {
+router.post("/verify-payment", requireAuth, async (req, res) => {
 
   // ✅ Prevent crash if env missing
   if (!process.env.RAZORPAY_KEY_SECRET) {
@@ -87,15 +88,25 @@ router.post("/verify-payment", async (req, res) => {
         redirect: `${frontendUrl}/pricing`,
       });
     }
-// ✅ TEMP: Replace with logged-in user later
-const email = "test@mail.com";
+	  // ✅ TEMP: Replace later with real logged-in user
+const userId = req.user.id;
 
-// ✅ Upgrade user to PRO
+// ✅ Save payment
+await prisma.payment.create({
+  data: {
+    userId: userId,
+    amount: 100000,
+    status: "SUCCESS",
+    orderId: razorpay_order_id,
+    paymentId: razorpay_payment_id,
+  },
+});
 
-await prisma.user.updateMany({
-      where: { email },
-      data: { plan: "PRO" },
-    });
+// ✅ Upgrade user
+await prisma.user.update({
+  where: { id: userId },
+  data: { plan: "PRO" },
+});
 
     res.json({
       success: true,

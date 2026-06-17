@@ -1,35 +1,34 @@
-import { Request, Response } from "express";
-import { prisma } from "../prisma"; // adjust if your path differs
+import prisma from "../lib/prisma.js";
 
-// GET profile
-export const getProfile = async (req: Request, res: Response) => {
+// ✅ GET profile
+export const getProfile = async (req, res) => {
   try {
-    const userId = req.user?.id; // depends on your auth middleware
-
+    // ✅ TEMP: simulate logged-in user
     const user = await prisma.user.findUnique({
-      where: { id: userId },
+      where: { email: "free@demo.com" },
     });
 
     res.json(user);
   } catch (error) {
+    console.error(error);
     res.status(500).json({ error: "Failed to fetch profile" });
   }
 };
 
-// UPDATE profile
-export const updateProfile = async (req: Request, res: Response) => {
+// ✅ UPDATE profile
+export const updateProfile = async (req, res) => {
   try {
-    const userId = req.user?.id;
-
-    const { name, bio } = req.body;
+    const { name } = req.body;
 
     const updatedUser = await prisma.user.update({
-      where: { id: userId },
-      data: { name, bio },
+      where: { email: "free@demo.com" },
+      data: { name },
     });
 
     res.json(updatedUser);
   } catch (error) {
+    console.error(error);
     res.status(500).json({ error: "Update failed" });
   }
 };
+

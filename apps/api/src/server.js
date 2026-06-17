@@ -7,8 +7,9 @@ import cors from "cors";
 import prisma from "./lib/prisma.js";
 import metricsRouter from "./routes/metrics.js";
 import paymentRouter from "./routes/payment.js";
+import userRouter from "./routes/user.routes.ts"; // ✅ ADD THIS
 import { logRequest } from "./lib/logRequest.js";
-
+import authRouter from "./routes/auth.routes.js";
 const app = express();
 
 // ✅ CORS
@@ -22,8 +23,11 @@ app.options("*", cors());
 
 app.use(express.json());
 
-// ✅ REGISTER PAYMENT ROUTE
+// ✅ REGISTER ROUTES
 app.use("/api/payment", paymentRouter);
+app.use("/api/metrics", metricsRouter); // (add if not already)
+app.use("/api/user", userRouter);       // ✅ NEW
+app.use("/api/auth", authRouter);
 
 // ✅ HEALTH
 app.get("/health", (req, res) => {
@@ -149,7 +153,27 @@ app.get("/profile", authMiddleware, async (req, res) => {
     name: user.name,
   });
 });
+app.get("/api/user/me", async (req, res) => {
+  try {
+    // ✅ TEMP: just return the first user
+    const user = await prisma.user.findFirst();
 
+    if (!user) {
+      return res.status(404).json({
+        error: "No user found",
+      });
+    }
+
+    res.json(user);
+
+  } catch (err) {
+    console.error("User fetch error:", err);
+
+    res.status(500).json({
+      error: "Failed to fetch user",
+    });
+  }
+});
 /**
  * ✅ TEST LOG
  */

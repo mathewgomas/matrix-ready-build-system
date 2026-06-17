@@ -7,29 +7,91 @@ const API = process.env.NEXT_PUBLIC_API_URL;
 export default function DashboardPage() {
   const [data, setData] = useState<any>(null);
   const [chart, setChart] = useState<any[]>([]);
+  const [user, setUser] = useState<any>(null);
+  const [razorpayReady, setRazorpayReady] = useState(false); // ✅ FIXED
+const getToken = () => {
+  if (typeof window !== "undefined") {
+    return localStorage.getItem("token");
+  }
+  return null;
+};
 
   useEffect(() => {
+  const token = getToken();
+
+  if (!token) {
+    window.location.href = "/login";
+    return;
+  }
+
   // ✅ Load Razorpay script
   const script = document.createElement("script");
   script.src = "https://checkout.razorpay.com/v1/checkout.js";
   script.async = true;
+
+  script.onload = () => {
+    console.log("✅ Razorpay loaded");
+    setRazorpayReady(true);
+  };
+
+  script.onerror = () => {
+    console.error("❌ Razorpay failed to load");
+  };
+
   document.body.appendChild(script);
 
-  async function load() {
+  // ✅ Fetch user
+  async function loadUser() {
     try {
-      const [s, t] = await Promise.all([
-        fetch(`${API}/api/metrics/summary`).then(r => r.json()),
-        fetch(`${API}/api/metrics/timeseries`).then(r => r.json()),
-      ]);
-      setData(s);
-      setChart(t);
+      const res = await fetch(`${API}/api/user/me`, {
+        headers: { Authorization: `Bearer ${getToken()}` },
+      });
+      const data = await res.json();
+      setUser(data);
     } catch (e) {
-      console.error(e);
+      console.error("User fetch failed", e);
     }
   }
 
+  // ✅ Load dashboard data
+  async function load() {
+    try {
+      const token = getToken();
+      const resSummary = await fetch(`${API}/api/metrics/summary`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+    // ✅ HANDLE FREE USER ERROR
+    if (resSummary.status === 403) {
+      console.log("🚫 Access denied (FREE user)");
+
+      setData(null);     // stop dashboard stats
+      setChart([]);      // clear chart
+      return;            // stop further calls
+    }
+
+    // ✅ If allowed → continue
+    const summary = await resSummary.json();
+
+    const timeseries = await fetch(`${API}/api/metrics/timeseries`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }).then(r => r.json());
+
+    setData(summary);
+    setChart(timeseries);
+
+  } catch (err) {
+    console.error("Metrics load error:", err);
+  }
+}
+
+  loadUser();
   load();
+
   const id = setInterval(load, 30000);
+
   return () => clearInterval(id);
 }, []);
 
@@ -38,9 +100,14 @@ const handlePayment = async () => {
     // ✅ Step 1: Call backend
     const res = await fetch(`${API}/api/payment/create-order`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ amount: 1000 * 100 }),
-    });
+      headers: {
+  "Content-Type": "application/json",
+  Authorization: `Bearer ${getToken()}` // ✅ ADD
+},
+      body: JSON.stringify({
+  amount: 1000 * 100,
+}),
+});
 
     // ✅ Check backend response
     if (!res.ok) {
@@ -68,7 +135,10 @@ const handlePayment = async () => {
         try {
           const verify = await fetch(`${API}/api/payment/verify-payment`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+  "Content-Type": "application/json",
+  Authorization: `Bearer ${getToken()}` // ✅ ADD
+},
             body: JSON.stringify(response),
           });
 
@@ -108,59 +178,79 @@ const handlePayment = async () => {
     alert("Payment initialization failed");
   }
 };
-
-  if (!data) return <p className="p-6 text-gray-500">Loading dashboard...</p>;
-
+// ✅ FIXED LOADING CHECK
+  if (!user) {
+  return <p className="p-6 text-gray-500">Loading dashboard...</p>;
+}
+// ✅ MAIN RETURN
   return (
-    <div className="p-6 bg-gray-50 min-h-screen space-y-6">
-      <div className="flex items-center justify-between">
-  <h1 className="text-2xl font-bold text-gray-900">
-    Model Integration Dashboard
-  </h1>
+  <div className="p-6 bg-gray-50 min-h-screen space-y-6">
 
-  <div className="flex gap-3 items-center">
-    <button
-      onClick={handlePayment}
-      className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm"
-    >
-      Upgrade to Pro 🚀
-    </button>
+    {/* ✅ Header */}
+    <div className="flex items-center justify-between">
+      <h1 className="text-2xl font-bold text-gray-900">
+        Model Integration Dashboard
+      </h1>
 
-    <span className="text-xs text-gray-400">
-      Auto-refreshes every 30s
-    </span>
-  </div>
-</div>
+      <div className="flex gap-3 items-center">
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <Card label="Total Requests" value={data.total} color="blue" />
-        <Card label="Tokens Used" value={data.tokens?.toLocaleString()} color="purple" />
-        <Card label="Avg Latency" value={data.avgMs + "ms"} color="amber" />
-        <Card label="Success Rate" value={data.successRate + "%"} color="green" />
-      </div>
+        {user?.plan === "PRO" && (
+          <span className="bg-green-100 text-green-700 px-2 py-1 rounded text-xs">
+            ✅ PRO USER
+          </span>
+        )}
 
-      <div className="bg-white p-4 rounded-xl border border-gray-200">
-        <h2 className="text-sm font-semibold text-gray-600 mb-4">Request Timeline</h2>
-        <ResponsiveContainer width="100%" height={250}>
-          <LineChart data={chart}>
-            <XAxis dataKey="time" tick={{ fontSize: 11 }} />
-            <YAxis tick={{ fontSize: 11 }} />
-            <Tooltip />
-            <Line type="monotone" dataKey="requests" stroke="#3b82f6" strokeWidth={2} dot={false} />
-          </LineChart>
-        </ResponsiveContainer>
-      </div>
+        {user?.plan !== "PRO" && (
+          <button
+            disabled={!razorpayReady}
+            onClick={handlePayment}
+            className="px-4 py-2 rounded-lg text-sm bg-blue-600 text-white"
+          >
+            Upgrade to Pro 🚀
+          </button>
+        )}
 
-      <div className="bg-white p-4 rounded-xl border border-gray-200">
-        <h2 className="text-sm font-semibold text-gray-600 mb-2">API Status</h2>
-        <p className="text-sm text-gray-500">
-          Connected to <span className="font-mono text-xs bg-gray-100 px-1 rounded">{API}</span>
-        </p>
+        <button
+          onClick={() => {
+            localStorage.removeItem("token");
+            window.location.href = "/login";
+          }}
+          className="bg-red-500 text-white px-3 py-1 rounded text-xs"
+        >
+          Logout
+        </button>
+
+        <span className="text-xs text-gray-400">
+          Auto-refreshes every 30s
+        </span>
+
       </div>
     </div>
-  );
-}
 
+    {/* ✅ Upgrade message */}
+    {user?.plan !== "PRO" && (
+      <div className="bg-yellow-100 border border-yellow-300 text-yellow-800 p-4 rounded-lg">
+        🚀 Upgrade to PRO to unlock analytics
+      </div>
+    )}
+
+    {/* ✅ API Status */}
+    <div className="bg-white p-4 rounded-xl border border-gray-200">
+      <h2 className="text-sm font-semibold text-gray-600 mb-2">
+        API Status
+      </h2>
+      <p className="text-sm text-gray-500">
+        Connected to{" "}
+        <span className="font-mono text-xs bg-gray-100 px-1 rounded">
+          {API}
+        </span>
+      </p>
+    </div>
+
+  </div>
+);
+
+}  
 function Card({ label, value, color }: { label: string; value: any; color: string }) {
   const colors: any = {
     blue: "text-blue-600",

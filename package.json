@@ -12,9 +12,14 @@
     }
   },
   "scripts": {
-    "dev": "concurrently \"pnpm --filter web dev\" \"pnpm --filter api dev\"",
-    "build": "pnpm --filter web build"
-  },
+  "dev": "concurrently \"pnpm --filter web dev\" \"pnpm --filter api dev\"",
+  "build": "pnpm --filter web build",
+
+  "db:migrate": "pnpm --filter api exec prisma migrate dev",
+  "db:deploy": "pnpm --filter api exec prisma migrate deploy",
+  "db:studio": "pnpm --filter api exec prisma studio",
+  "db:generate": "pnpm --filter api exec prisma generate"
+},
   "devDependencies": {
     "concurrently": "^8.2.0"
   },

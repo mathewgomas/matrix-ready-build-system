@@ -1,15 +1,32 @@
+import { requireAuth } from "../lib/auth.js";
+import prisma from "../lib/prisma.js";
+
 import { logRequest } from "../lib/logRequest.js";
 import express from "express";
-import prisma from "../lib/prisma.js";
 
 const router = express.Router();
 
 // ✅ SUMMARY
-router.get("/summary", async (req, res) => {
+router.get("/summary", requireAuth, async (req, res) => {
   const start = Date.now();
-  const since = new Date(Date.now() - 86400000);
 
   try {
+    const user = await prisma.user.findUnique({
+      where: { id: req.user.id },
+    });
+
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    if (user.plan !== "PRO") {
+      return res.status(403).json({
+        error: "Upgrade to PRO to access analytics 🚀",
+      });
+    }
+
+    const since = new Date(Date.now() - 86400000);
+
     const logs = await prisma.requestLog.findMany({
       where: { createdAt: { gte: since } },
     });
@@ -52,7 +69,7 @@ router.get("/summary", async (req, res) => {
       latencyMs: Date.now() - start,
     });
 
-    res.json({
+    return res.json({
       total,
       tokens,
       avgMs,
@@ -68,7 +85,7 @@ router.get("/summary", async (req, res) => {
       latencyMs: Date.now() - start,
     });
 
-    res.status(500).json({ error: "Failed summary" });
+    return res.status(500).json({ error: "Failed summary" });
   }
 });
 
@@ -121,10 +138,20 @@ router.get("/model-share", async (req, res) => {
 });
 
 // ✅ TIMESERIES
-router.get("/timeseries", async (req, res) => {
+router.get("/timeseries", requireAuth, async (req, res) => {
   const start = Date.now();
 
   try {
+    const user = await prisma.user.findUnique({
+      where: { id: req.user.id },
+    });
+
+    if (user.plan !== "PRO") {
+      return res.status(403).json({
+        error: "Upgrade to PRO to access analytics 🚀",
+      });
+    }
+
     const logs = await prisma.requestLog.findMany({
       orderBy: { createdAt: "asc" },
       take: 20,
@@ -145,19 +172,13 @@ router.get("/timeseries", async (req, res) => {
       latencyMs: Date.now() - start,
     });
 
-    res.json(data);
-
+    return res.json(data); // ✅ send response
   } catch (err) {
-    await logRequest({
-      model: "metrics",
-      method: "GET",
-      path: "/api/metrics/timeseries",
-      status: 500,
-      latencyMs: Date.now() - start,
-    });
-
     console.error(err);
-    res.status(500).json({ error: "Failed timeseries" });
+
+    return res.status(500).json({
+      error: "Failed to load timeseries data",
+    });
   }
 });
 
