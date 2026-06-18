@@ -209,7 +209,7 @@ async function startServer() {
 
     await init();
 
-    app.listen(PORT, "0.0.0.0", () => {
+    app.listen(PORT, () => {
       console.log(`✅ API running on port ${PORT}`);
     });
 
