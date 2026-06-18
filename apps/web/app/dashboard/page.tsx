@@ -5,16 +5,23 @@ import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from "rec
 const API = process.env.NEXT_PUBLIC_API_URL;
 
 export default function DashboardPage() {
+
+  // ✅ THIS FIXES YOUR LIVE CRASH
+  if (typeof window === "undefined") {
+    return null;
+  }
+
   const [data, setData] = useState<any>(null);
   const [chart, setChart] = useState<any[]>([]);
   const [user, setUser] = useState<any>(null);
-  const [razorpayReady, setRazorpayReady] = useState(false); // ✅ FIXED
-const getToken = () => {
-  if (typeof window !== "undefined") {
-    return localStorage.getItem("token");
-  }
-  return null;
-};
+  const [razorpayReady, setRazorpayReady] = useState(false);
+
+  const getToken = () => {
+    if (typeof window !== "undefined") {
+      return localStorage.getItem("token");
+    }
+    return null;
+  };
 
   useEffect(() => {
   const token = getToken();
