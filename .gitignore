@@ -18,3 +18,7 @@ build
 # misc
 .DS_Store
 /src/generated/prisma
+
+.env
+.env.local
+.env.*
