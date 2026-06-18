@@ -1,12 +1,19 @@
-"use client";
+export default function HomePage() {
+  return (
+    <div className="flex items-center justify-center h-screen">
+      <div className="text-center space-y-4">
+        <h1 className="text-2xl font-bold">🚀 MyApp</h1>
 
-import { useEffect } from "react";
+        <a href="/login" className="text-blue-600 underline">
+          Login
+        </a>
 
-export default function Page() {
-  useEffect(() => {
-    window.location.href = "/dashboard";
-  }, []);
+        <br />
 
-  return <p className="p-6">Redirecting...</p>;
+        <a href="/register" className="text-blue-600 underline">
+          Register
+        </a>
+      </div>
+    </div>
+  );
 }
-
