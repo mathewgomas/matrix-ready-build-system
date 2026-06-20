@@ -1,122 +1,110 @@
 "use client";
+import { toast } from "sonner";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 
 const API = process.env.NEXT_PUBLIC_API_URL;
 
 export default function DashboardPage() {
+	const router = useRouter();
 
-  // ✅ THIS FIXES YOUR LIVE CRASH
-  if (typeof window === "undefined") {
-    return null;
-  }
+// ✅ ADD HERE
+  console.log("✅ API:", API);
 
+  const [loading, setLoading] = useState(true);
   const [data, setData] = useState<any>(null);
   const [chart, setChart] = useState<any[]>([]);
   const [user, setUser] = useState<any>(null);
   const [razorpayReady, setRazorpayReady] = useState(false);
 
-  const getToken = () => {
-    if (typeof window !== "undefined") {
-      return localStorage.getItem("token");
-    }
-    return null;
-  };
-
-  useEffect(() => {
-  const token = getToken();
-
-  if (!token) {
-    window.location.href = "/login";
-    return;
-  }
-
-  // ✅ Load Razorpay script
-  const script = document.createElement("script");
-  script.src = "https://checkout.razorpay.com/v1/checkout.js";
-  script.async = true;
-
-  script.onload = () => {
-    console.log("✅ Razorpay loaded");
-    setRazorpayReady(true);
-  };
-
-  script.onerror = () => {
-    console.error("❌ Razorpay failed to load");
-  };
-
-  document.body.appendChild(script);
-
-  // ✅ Fetch user
-  async function loadUser() {
-    try {
-      const res = await fetch(`${API}/api/user/me`, {
-        headers: { Authorization: `Bearer ${getToken()}` },
-      });
-      const data = await res.json();
-      setUser(data);
-    } catch (e) {
-      console.error("User fetch failed", e);
-    }
-  }
-
-  // ✅ Load dashboard data
-  async function load() {
-    try {
-      const token = getToken();
-      const resSummary = await fetch(`${API}/api/metrics/summary`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-
-    // ✅ HANDLE FREE USER ERROR
-    if (resSummary.status === 403) {
-      console.log("🚫 Access denied (FREE user)");
-
-      setData(null);     // stop dashboard stats
-      setChart([]);      // clear chart
-      return;            // stop further calls
-    }
-
-    // ✅ If allowed → continue
-    const summary = await resSummary.json();
-
-    const timeseries = await fetch(`${API}/api/metrics/timeseries`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    }).then(r => r.json());
-
-    setData(summary);
-    setChart(timeseries);
-
-  } catch (err) {
-    console.error("Metrics load error:", err);
-  }
+function reloadDashboard() {
+  window.location.reload();
 }
 
-  loadUser();
-  load();
+  useEffect(() => {
+  const loadAll = async () => {
+    try {
 
-  const id = setInterval(load, 30000);
+      // ✅ Load Razorpay safely
+      if (!(window as any).Razorpay) {
+        const script = document.createElement("script");
+        script.src = "https://checkout.razorpay.com/v1/checkout.js";
+        script.onload = () => {
+          console.log("✅ Razorpay loaded");
+          setRazorpayReady(true);
+        };
+        script.onerror = () => {
+          console.error("❌ Razorpay failed");
+        };
+        document.body.appendChild(script);
+      } else {
+        setRazorpayReady(true);
+      }
 
-  return () => clearInterval(id);
-}, []);
+      // ✅ USER
+      const userRes = await fetch(`${API}/api/user/me`, {
+      credentials: "include", // ✅ VERY IMPORTANT
+      });
+
+      if (userRes.status === 401) {
+        localStorage.removeItem("token");
+        router.replace("/login");
+        return;
+      }
+
+      const userData = await userRes.json();
+      setUser(userData);
+
+      // ✅ SUMMARY
+      const resSummary = await fetch(`${API}/api/metrics/summary`, {
+      credentials: "include",
+      });
+
+      if (resSummary.status === 403) {
+        setData(null);
+        setChart([]);
+        return;
+      }
+
+      const summary = await resSummary.json();
+
+      // ✅ TIMESERIES
+      const chartData = await fetch(`${API}/api/metrics/timeseries`, {
+      credentials: "include",
+      }).then(r => r.json());
+
+      setData(summary);
+      setChart(chartData);
+
+    } catch (err) {
+      console.error("Dashboard error:", err);
+    } finally {
+      setLoading(false);
+    }
+    };
+
+  loadAll();
+
+  const interval = setInterval(loadAll, 30000);
+  return () => clearInterval(interval);
+
+}, [router]);
 
 const handlePayment = async () => {
   try {
-    // ✅ Step 1: Call backend
-    const res = await fetch(`${API}/api/payment/create-order`, {
-      method: "POST",
-      headers: {
-  "Content-Type": "application/json",
-  Authorization: `Bearer ${getToken()}` // ✅ ADD
-},
-      body: JSON.stringify({
-  amount: 1000 * 100,
-}),
+
+  const res = await fetch(`${API}/api/payment/create-order`, {
+  method: "POST",
+  credentials: "include",
+  headers: {
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    amount: 1000 * 100,
+  }),
 });
 
-    // ✅ Check backend response
     if (!res.ok) {
       throw new Error("Backend error while creating order");
     }
@@ -141,32 +129,32 @@ const handlePayment = async () => {
       handler: async function (response: any) {
         try {
           const verify = await fetch(`${API}/api/payment/verify-payment`, {
-            method: "POST",
-            headers: {
-  "Content-Type": "application/json",
-  Authorization: `Bearer ${getToken()}` // ✅ ADD
-},
-            body: JSON.stringify(response),
-          });
+           method: "POST",
+           credentials: "include",
+           headers: {
+           "Content-Type": "application/json",
+           },
+           body: JSON.stringify(response),
+         });
 
           const data = await verify.json();
 
           if (data.success) {
-            alert("✅ Payment successful!");
+            toast.success("Payment successful!");
             window.location.href = data.redirect;
           } else {
-            alert("❌ Verification failed");
+            toast.error("Verification failed");
           }
 
         } catch (err) {
           console.error(err);
-          alert("Verification error");
+          toast.error("Verification error");
         }
       },
 
       modal: {
         ondismiss: () => {
-          alert("Payment cancelled");
+          toast("Payment cancelled");
         },
       },
     };
@@ -175,19 +163,42 @@ const handlePayment = async () => {
     const rzp = new (window as any).Razorpay(options);
 
     rzp.on("payment.failed", () => {
-      alert("❌ Payment failed");
+      toast.error("Payment failed");
     });
 
     rzp.open();
 
   } catch (err) {
     console.error(err);
-    alert("Payment initialization failed");
+    toast.error("Payment initialization failed");
   }
 };
 // ✅ FIXED LOADING CHECK
-  if (!user) {
-  return <p className="p-6 text-gray-500">Loading dashboard...</p>;
+  if (loading) {
+  return (
+    <div className="p-6 space-y-4 animate-pulse">
+      <div className="h-6 w-48 bg-gray-200 rounded"></div>
+      <div className="h-32 bg-gray-200 rounded"></div>
+      <div className="h-32 bg-gray-200 rounded"></div>
+    </div>
+  );
+}
+
+if (!user) {
+  return (
+    <div className="p-6 text-center space-y-3">
+      <p className="text-red-500">
+        Failed to load dashboard
+      </p>
+
+      <button
+        onClick={reloadDashboard}
+        className="bg-blue-600 text-white px-4 py-2 rounded"
+      >
+        Retry 🔄
+      </button>
+    </div>
+  );
 }
 // ✅ MAIN RETURN
   return (
@@ -219,8 +230,6 @@ const handlePayment = async () => {
 
         <button
           onClick={() => {
-            localStorage.removeItem("token");
-            window.location.href = "/login";
           }}
           className="bg-red-500 text-white px-3 py-1 rounded text-xs"
         >

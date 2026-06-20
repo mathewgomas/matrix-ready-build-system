@@ -1,9 +1,42 @@
-import { Router } from "express";
-import prisma from "../lib/prisma.js";
+import express from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import prisma from "../lib/prisma.js";
+import { login, register, logout } from "../controllers/authController.js";
 
-const router = Router();
+const router = express.Router();
+
+// ✅ REGISTER
+router.post("/register", async (req, res) => {
+  const { email, password } = req.body;
+
+  try {
+    const existingUser = await prisma.user.findUnique({
+      where: { email },
+    });
+
+    if (existingUser) {
+      return res.status(400).json({ error: "User already exists" });
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const user = await prisma.user.create({
+      data: {
+        email,
+        password: hashedPassword,
+      },
+    });
+
+    res.json({ message: "User registered successfully", user });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({
+  error: "Registration failed",
+  details: err.message
+});
+  }
+});
 
 // ✅ SIGNUP
 router.post("/signup", async (req, res) => {
@@ -44,6 +77,7 @@ router.post("/signup", async (req, res) => {
 
 // ✅ LOGIN
 router.post("/login", async (req, res) => {
+router.post("/logout", logout);	
   try {
     const { email, password } = req.body;
 
@@ -64,17 +98,28 @@ router.post("/login", async (req, res) => {
     }
 
     // ✅ Create JWT token
-    const token = jwt.sign(
-      { userId: user.id },
-      process.env.JWT_SECRET || "secret",
-      { expiresIn: "7d" }
-    );
+const token = jwt.sign(
+  { userId: user.id },
+  process.env.JWT_SECRET || "secret",
+  { expiresIn: "7d" }
+);
 
-    res.json({
-      message: "Login successful ✅",
-      token,
-      user,
-    });
+// ✅ Set cookie ✅
+res.cookie("token", token, {
+  httpOnly: true,
+  secure: false, // ✅ set true in production (HTTPS)
+  sameSite: "lax",
+  maxAge: 7 * 24 * 60 * 60 * 1000,
+});
+
+// ✅ remove password
+const { password: _, ...safeUser } = user;
+
+// ✅ send ONLY user (no token)
+res.json({
+  message: "Login successful ✅",
+  user: safeUser,
+});
 
   } catch (err) {
     console.error(err);

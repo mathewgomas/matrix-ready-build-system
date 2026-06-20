@@ -11,6 +11,8 @@ build
 # env files
 .env
 .env.local
+.env.*
+!.env.example
 
 # logs
 *.log
@@ -19,6 +21,13 @@ build
 .DS_Store
 /src/generated/prisma
 
-.env
-.env.local
-.env.*
+# ✅ IMPORTANT: SQLite / Prisma
+*.db
+*.db-journal
+
+# Prisma
+prisma/dev.db
+apps/api/prisma/dev.db
+
+# OS
+Thumbs.db

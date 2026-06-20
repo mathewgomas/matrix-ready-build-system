@@ -1,33 +1,32 @@
 import "dotenv/config";
 import express from "express";
-import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
 import cors from "cors";
+import cookieParser from "cookie-parser";
 
 import prisma from "./lib/prisma.js";
 import metricsRouter from "./routes/metrics.js";
 import paymentRouter from "./routes/payment.js";
-import userRouter from "./routes/user.routes.ts"; // ✅ ADD THIS
-import { logRequest } from "./lib/logRequest.js";
+import userRouter from "./routes/user.routes.js";
 import authRouter from "./routes/auth.routes.js";
+
 const app = express();
 
-// ✅ CORS
+console.log("✅ DATABASE_URL:", process.env.DATABASE_URL);
+
+// ✅ FIXED CORS (IMPORTANT 🔥)
 app.use(cors({
-  origin: "*",
-  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization"]
+  origin: "http://localhost:3000",
+  credentials: true,
 }));
 
-app.options("*", cors());
-
 app.use(express.json());
+app.use(cookieParser());
 
-// ✅ REGISTER ROUTES
-app.use("/api/payment", paymentRouter);
-app.use("/api/metrics", metricsRouter); // (add if not already)
-app.use("/api/user", userRouter);       // ✅ NEW
+// ✅ ROUTES
 app.use("/api/auth", authRouter);
+app.use("/api/user", userRouter);
+app.use("/api/payment", paymentRouter);
+app.use("/api/metrics", metricsRouter);
 
 // ✅ HEALTH
 app.get("/health", (req, res) => {
@@ -38,19 +37,14 @@ app.get("/health", (req, res) => {
  * ✅ DB INIT WITH RETRY
  */
 async function init() {
-  for (let i = 0; i < 5; i++) {
-    try {
-      console.log("Connecting to DB... attempt", i + 1);
-      await prisma.$connect();
-      console.log("✅ DB connected");
-      return;
-    } catch (err) {
-      console.log("Retrying DB...");
-      await new Promise(r => setTimeout(r, 3000));
-    }
+  try {
+    console.log("Connecting to DB...");
+    await prisma.$connect();
+    console.log("✅ DB connected");
+  } catch (err) {
+    console.error("❌ DB connection failed:", err);
+    process.exit(1);
   }
-
-  throw new Error("DB failed after retries");
 }
 
 /**

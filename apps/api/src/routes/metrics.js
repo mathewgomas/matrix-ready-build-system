@@ -1,4 +1,5 @@
-import { requireAuth } from "../lib/auth.js";
+import { protect } from "../middleware/authMiddleware.js";
+import { requirePro } from "../middleware/requirePro.js";
 import prisma from "../lib/prisma.js";
 
 import { logRequest } from "../lib/logRequest.js";
@@ -7,23 +8,10 @@ import express from "express";
 const router = express.Router();
 
 // ✅ SUMMARY
-router.get("/summary", requireAuth, async (req, res) => {
+router.get("/summary", protect, requirePro, async (req, res) => {
   const start = Date.now();
 
   try {
-    const user = await prisma.user.findUnique({
-      where: { id: req.user.id },
-    });
-
-    if (!user) {
-      return res.status(404).json({ error: "User not found" });
-    }
-
-    if (user.plan !== "PRO") {
-      return res.status(403).json({
-        error: "Upgrade to PRO to access analytics 🚀",
-      });
-    }
 
     const since = new Date(Date.now() - 86400000);
 
@@ -90,7 +78,7 @@ router.get("/summary", requireAuth, async (req, res) => {
 });
 
 // ✅ RECENT
-router.get("/recent", async (req, res) => {
+router.get("/recent", protect, async (req, res) => {
   const start = Date.now();
 
   try {
@@ -123,7 +111,7 @@ router.get("/recent", async (req, res) => {
 });
 
 // ✅ MODEL SHARE
-router.get("/model-share", async (req, res) => {
+router.get("/model-share", protect, async (req, res) => {
   try {
     const rows = await prisma.requestLog.groupBy({
       by: ["model"],
@@ -138,19 +126,10 @@ router.get("/model-share", async (req, res) => {
 });
 
 // ✅ TIMESERIES
-router.get("/timeseries", requireAuth, async (req, res) => {
+router.get("/timeseries", protect, requirePro, async (req, res) => {
   const start = Date.now();
 
   try {
-    const user = await prisma.user.findUnique({
-      where: { id: req.user.id },
-    });
-
-    if (user.plan !== "PRO") {
-      return res.status(403).json({
-        error: "Upgrade to PRO to access analytics 🚀",
-      });
-    }
 
     const logs = await prisma.requestLog.findMany({
       orderBy: { createdAt: "asc" },
