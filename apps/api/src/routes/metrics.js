@@ -30,12 +30,29 @@ router.get("/summary", protect, requirePro, async (req, res) => {
         latencyMs: Date.now() - start,
       });
 
-      return res.json({
-        total: 0,
-        tokens: 0,
-        avgMs: 0,
-        successRate: "100.0",
-      });
+      // ✅ BUSINESS METRICS
+const totalUsers = await prisma.user.count();
+
+const totalOrders = await prisma.payment.count();
+
+const revenueAgg = await prisma.payment.aggregate({
+  _sum: { amount: true },
+});
+
+const revenue = revenueAgg._sum.amount || 0;
+
+return res.json({
+  // ✅ AI metrics
+  total,
+  tokens,
+  avgMs,
+  successRate: ((ok / total) * 100).toFixed(1),
+
+  // ✅ business metrics
+  users: totalUsers,
+  orders: totalOrders,
+  revenue,
+});
     }
 
     const tokens = logs.reduce(

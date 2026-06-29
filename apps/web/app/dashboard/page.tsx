@@ -1,4 +1,6 @@
 "use client";
+
+import { Rocket } from "lucide-react";
 import { toast } from "sonner";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -23,74 +25,73 @@ function reloadDashboard() {
 }
 
   useEffect(() => {
-  const loadAll = async () => {
+  const loadDashboard = async () => {
     try {
-
-      // ✅ Load Razorpay safely
-      if (!(window as any).Razorpay) {
-        const script = document.createElement("script");
-        script.src = "https://checkout.razorpay.com/v1/checkout.js";
-        script.onload = () => {
-          console.log("✅ Razorpay loaded");
-          setRazorpayReady(true);
-        };
-        script.onerror = () => {
-          console.error("❌ Razorpay failed");
-        };
-        document.body.appendChild(script);
-      } else {
-        setRazorpayReady(true);
-      }
-
-      // ✅ USER
       const userRes = await fetch(`${API}/api/user/me`, {
-      credentials: "include", // ✅ VERY IMPORTANT
+        credentials: "include",
       });
 
       if (userRes.status === 401) {
-        localStorage.removeItem("token");
-        router.replace("/login");
+        setUser(null);
         return;
       }
 
       const userData = await userRes.json();
       setUser(userData);
 
-      // ✅ SUMMARY
-      const resSummary = await fetch(`${API}/api/metrics/summary`, {
-      credentials: "include",
+      const summaryRes = await fetch(`${API}/api/metrics/summary`, {
+        credentials: "include",
       });
 
-      if (resSummary.status === 403) {
-        setData(null);
-        setChart([]);
-        return;
-      }
-
-      const summary = await resSummary.json();
-
-      // ✅ TIMESERIES
-      const chartData = await fetch(`${API}/api/metrics/timeseries`, {
-      credentials: "include",
-      }).then(r => r.json());
-
+      const summary = await summaryRes.json();
       setData(summary);
+
+      const chartRes = await fetch(`${API}/api/metrics/timeseries`, {
+        credentials: "include",
+      });
+
+      const chartData = await chartRes.json();
       setChart(chartData);
 
     } catch (err) {
-      console.error("Dashboard error:", err);
+      console.error(err);
+      setUser(null);
     } finally {
       setLoading(false);
     }
-    };
+  };
 
-  loadAll();
+  loadDashboard();
 
-  const interval = setInterval(loadAll, 30000);
+  const interval = setInterval(loadDashboard, 30000);
   return () => clearInterval(interval);
 
-}, [router]);
+}, []);
 
+      // ✅ Load Razorpay safely
+      useEffect(() => {
+  if (typeof window === "undefined") return;
+
+  if (!(window as any).Razorpay) {
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+
+    script.onload = () => {
+      console.log("✅ Razorpay loaded");
+      setRazorpayReady(true);
+    };
+
+    script.onerror = () => {
+      console.error("❌ Razorpay failed");
+    };
+
+    document.body.appendChild(script);
+  } else {
+    setRazorpayReady(true);
+  }
+}, []);
+
+      // ✅ USER
 const handlePayment = async () => {
   try {
 
@@ -174,7 +175,7 @@ const handlePayment = async () => {
   }
 };
 // ✅ FIXED LOADING CHECK
-  if (loading) {
+if (loading) {
   return (
     <div className="p-6 space-y-4 animate-pulse">
       <div className="h-6 w-48 bg-gray-200 rounded"></div>
@@ -184,57 +185,47 @@ const handlePayment = async () => {
   );
 }
 
-if (!user) {
-  return (
-    <div className="p-6 text-center space-y-3">
-      <p className="text-red-500">
-        Failed to load dashboard
-      </p>
-
-      <button
-        onClick={reloadDashboard}
-        className="bg-blue-600 text-white px-4 py-2 rounded"
-      >
-        Retry 🔄
-      </button>
-    </div>
-  );
+if (!loading && !user) {
+  return null; // ✅ FIX: DO NOT render fallback UI
 }
 // ✅ MAIN RETURN
   return (
   <div className="p-6 bg-gray-50 min-h-screen space-y-6">
 
     {/* ✅ Header */}
-    <div className="flex items-center justify-between">
+    <div className="flex items-center justify-between flex-wrap gap-4">
       <h1 className="text-2xl font-bold text-gray-900">
         Model Integration Dashboard
       </h1>
 
-      <div className="flex gap-3 items-center">
+      <div className="flex gap-3 items-center flex-wrap">
 
         {user?.plan === "PRO" && (
-          <span className="bg-green-100 text-green-700 px-2 py-1 rounded text-xs">
+          <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-semibold">
+
             ✅ PRO USER
           </span>
         )}
 
-        {user?.plan !== "PRO" && (
-          <button
-            disabled={!razorpayReady}
-            onClick={handlePayment}
-            className="px-4 py-2 rounded-lg text-sm bg-blue-600 text-white"
-          >
-            Upgrade to Pro 🚀
-          </button>
-        )}
-
+	{user?.plan !== "PRO" && (
+  <button
+    disabled={!razorpayReady}
+    onClick={handlePayment}
+    className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm bg-blue-600 text-white hover:bg-blue-700 hover:scale-105 transition-all disabled:opacity-50"
+  >
+    <Rocket size={16} />
+    Upgrade to Pro
+  </button>
+)}
         <button
-          onClick={() => {
-          }}
-          className="bg-red-500 text-white px-3 py-1 rounded text-xs"
-        >
-          Logout
-        </button>
+  onClick={() => {
+    document.cookie = "token=; Max-Age=0; path=/";
+    window.location.href = "/login";
+  }}
+  className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 hover-scale"
+>
+  Logout
+</button>
 
         <span className="text-xs text-gray-400">
           Auto-refreshes every 30s
@@ -242,25 +233,48 @@ if (!user) {
 
       </div>
     </div>
+{/* ✅ Business Metrics */}
+<div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+  <Card label="Users" value={data?.users ?? 0} color="blue" />
+  <Card label="Orders" value={data?.orders ?? 0} color="purple" />
+  <Card label="Revenue" value={`₹${data?.revenue ?? 0}`} color="green" />
+</div>
 
+{/* ✅ AI Metrics */}
+<div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+  <Card label="Requests" value={data?.total} color="blue" />
+  <Card label="Tokens" value={data?.tokens} color="purple" />
+  <Card label="Avg Latency" value={`${data?.avgMs} ms`} color="amber" />
+  <Card label="Success %" value={`${data?.successRate}%`} color="green" />
+</div>
     {/* ✅ Upgrade message */}
     {user?.plan !== "PRO" && (
-      <div className="bg-yellow-100 border border-yellow-300 text-yellow-800 p-4 rounded-lg">
-        🚀 Upgrade to PRO to unlock analytics
-      </div>
-    )}
+  <div className="bg-yellow-100 border border-yellow-300 text-yellow-800 p-4 rounded-lg flex items-center justify-between">
 
-    {/* ✅ API Status */}
-    <div className="bg-white p-4 rounded-xl border border-gray-200">
+    <span>
+      🚀 Upgrade to PRO to unlock analytics
+    </span>
+
+    <button
+      onClick={handlePayment}
+      className="ml-4 text-sm bg-yellow-500 text-white px-3 py-1 rounded hover:bg-yellow-600 hover-scale"
+    >
+      Upgrade
+    </button>
+
+  </div>
+)}
+  {/* ✅ API Status */}
+    <div className="bg-white p-4 rounded-xl border border-gray-200 hover-scale hover:shadow-md">
       <h2 className="text-sm font-semibold text-gray-600 mb-2">
         API Status
       </h2>
-      <p className="text-sm text-gray-500">
-        Connected to{" "}
-        <span className="font-mono text-xs bg-gray-100 px-1 rounded">
-          {API}
-        </span>
-      </p>
+      <p className="text-sm text-gray-500 flex items-center gap-2">
+  Connected to
+  <span className="font-mono text-xs bg-gray-100 px-2 py-1 rounded">
+    {API}
+  </span>
+</p>
     </div>
 
   </div>

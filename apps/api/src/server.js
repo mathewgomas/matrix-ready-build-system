@@ -1,9 +1,17 @@
-import "dotenv/config";
+import dotenv from "dotenv";
+import path from "path";
+
+dotenv.config({ path: path.resolve("../../.env") });
+
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 
+import bcrypt from "bcryptjs";      
+import jwt from "jsonwebtoken";      
+
 import prisma from "./lib/prisma.js";
+import dashboardRouter from "./routes/dashboard.routes.js";
 import metricsRouter from "./routes/metrics.js";
 import paymentRouter from "./routes/payment.js";
 import userRouter from "./routes/user.routes.js";
@@ -27,6 +35,7 @@ app.use("/api/auth", authRouter);
 app.use("/api/user", userRouter);
 app.use("/api/payment", paymentRouter);
 app.use("/api/metrics", metricsRouter);
+app.use("/api/dashboard", dashboardRouter);
 
 // ✅ HEALTH
 app.get("/health", (req, res) => {
@@ -88,15 +97,20 @@ app.post("/login", async (req, res) => {
       where: { email },
     });
 
+    console.log("USER FROM DB:", user); // ✅ add this
+
     if (!user) {
       return res.status(400).json({ error: "User not found" });
     }
 
     const isValid = await bcrypt.compare(password, user.password);
+    console.log("PASSWORD MATCH:", isValid); // ✅ add this
 
     if (!isValid) {
       return res.status(400).json({ error: "Invalid password" });
     }
+
+    console.log("JWT_SECRET:", process.env.JWT_SECRET); // ✅ add this
 
     const token = jwt.sign(
       { userId: user.id },
@@ -104,9 +118,12 @@ app.post("/login", async (req, res) => {
       { expiresIn: "1d" }
     );
 
+    console.log("TOKEN CREATED ✅"); // ✅ add this
+
     res.json({ token });
 
   } catch (err) {
+    console.error("LOGIN ERROR:", err); // ✅ VERY IMPORTANT
     res.status(500).json({ error: err.message });
   }
 });
@@ -117,19 +134,35 @@ app.post("/login", async (req, res) => {
 function authMiddleware(req, res, next) {
   const authHeader = req.headers.authorization;
 
+  // ✅ Step 1: Check header exists
   if (!authHeader) {
     return res.status(401).json({ error: "No token" });
   }
 
+  // ✅ Step 2: Check correct format
+  if (!authHeader.startsWith("Bearer ")) {
+    return res.status(401).json({ error: "Invalid format (use Bearer token)" });
+  }
+
+  // ✅ Step 3: Extract token
+  const token = authHeader.split(" ")[1];
+
+  if (!token) {
+    return res.status(401).json({ error: "Token missing" });
+  }
+
   try {
-    const token = authHeader.split(" ")[1];
+    // ✅ Step 4: Verify token
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
+    // ✅ Step 5: Attach user
     req.user = decoded;
+
     next();
 
-  } catch {
-    res.status(403).json({ error: "Invalid token" });
+  } catch (err) {
+    console.error(err);
+    return res.status(403).json({ error: "Invalid or expired token" });
   }
 }
 

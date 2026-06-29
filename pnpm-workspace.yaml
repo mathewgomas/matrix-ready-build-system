@@ -3,6 +3,11 @@ packages:
 allowBuilds:
   '@prisma/client': true
   '@prisma/engines': true
-  bcrypt: set this to true or false
+  bcrypt: true
   prisma: true
-  sharp: set this to true or false
+  sharp: true
+minimumReleaseAgeExclude:
+  - postcss@8.5.10
+  - form-data@4.0.6
+overrides:
+  postcss@<8.5.10: ^8.5.10
