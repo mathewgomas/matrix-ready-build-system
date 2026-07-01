@@ -3,10 +3,12 @@
 import { Rocket } from "lucide-react";
 import { toast } from "sonner";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
 const API = process.env.NEXT_PUBLIC_API_URL;
 
 export default function DashboardPage() {
+  const router = useRouter();
 
 // ✅ ADD HERE
   console.log("✅ API:", API);
@@ -41,13 +43,13 @@ interface ChartPoint {
   const loadDashboard = async () => {
     try {
       const userRes = await fetch(`${API}/api/user/me`, {
-        credentials: "include",
-      });
+  credentials: "include",
+});
 
-      if (userRes.status === 401) {
-        setUser(null);
-        return;
-      }
+if (userRes.status === 401) {
+  router.push("/login");
+  return;
+}
 
       const userData = await userRes.json();
       setUser(userData);
