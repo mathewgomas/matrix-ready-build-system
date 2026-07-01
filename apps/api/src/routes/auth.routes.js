@@ -77,7 +77,6 @@ router.post("/signup", async (req, res) => {
 
 // ✅ LOGIN
 router.post("/login", async (req, res) => {
-router.post("/logout", logout);	
   try {
     const { email, password } = req.body;
 
@@ -128,5 +127,6 @@ res.json({
   }
 });
 
+router.post("/logout", logout);
 export default router;
 

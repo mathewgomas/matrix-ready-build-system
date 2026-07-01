@@ -1,11 +1,13 @@
+import Navbar from "@/components/Navbar";
+
 export default function SettingsPage() {
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold">Settings</h1>
+    <>
+      <Navbar />
 
-      <p className="mt-2 text-gray-600">
-        Account settings page
-      </p>
-    </div>
+      <div className="p-6">
+        <h1 className="text-2xl font-bold">Settings</h1>
+      </div>
+    </>
   );
 }

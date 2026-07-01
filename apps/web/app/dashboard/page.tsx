@@ -4,6 +4,7 @@ import { Rocket } from "lucide-react";
 import { toast } from "sonner";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Navbar from "@/components/Navbar";
 
 const API = process.env.NEXT_PUBLIC_API_URL;
 
@@ -207,7 +208,10 @@ if (!loading && !user) {
 }
 // ✅ MAIN RETURN
   return (
-  <div className="p-6 bg-gray-50 min-h-screen space-y-6">
+  <>
+    <Navbar />
+
+    <div className="p-6 bg-gray-50 min-h-screen space-y-6">
 
     {/* ✅ Header */}
     <div className="flex items-center justify-between flex-wrap gap-4">
@@ -295,6 +299,7 @@ if (!loading && !user) {
     </div>
 
   </div>
+  </>
 );
 
 }  
