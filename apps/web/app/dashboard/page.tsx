@@ -3,26 +3,39 @@
 import { Rocket } from "lucide-react";
 import { toast } from "sonner";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 
 const API = process.env.NEXT_PUBLIC_API_URL;
 
 export default function DashboardPage() {
-	const router = useRouter();
 
 // ✅ ADD HERE
   console.log("✅ API:", API);
-
-  const [loading, setLoading] = useState(true);
-  const [data, setData] = useState<any>(null);
-  const [chart, setChart] = useState<any[]>([]);
-  const [user, setUser] = useState<any>(null);
-  const [razorpayReady, setRazorpayReady] = useState(false);
-
-function reloadDashboard() {
-  window.location.reload();
+ interface DashboardData {
+  total: number;
+  tokens: number;
+  avgMs: number;
+  successRate: string;
+  users: number;
+  orders: number;
+  revenue: number;
 }
+interface User {
+  id: number;
+  email: string;
+  name?: string;
+  plan: "FREE" | "PRO";
+}
+interface ChartPoint {
+  time: string;
+  requests: number;
+  tokens: number;
+  latency: number;
+}
+  const [data, setData] = useState<DashboardData | null>(null);
+  const [user, setUser] = useState<User | null>(null);
+  const [chart, setChart] = useState<ChartPoint[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [razorpayReady, setRazorpayReady] = useState(false);
 
   useEffect(() => {
   const loadDashboard = async () => {

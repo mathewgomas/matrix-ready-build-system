@@ -38,7 +38,7 @@ export default function LoginPage() {
       // ✅ redirect after login
       window.location.href = "/dashboard";
 
-    } catch (err) {
+    } catch {
       setError("Server error, try again");
     } finally {
       setLoading(false);
