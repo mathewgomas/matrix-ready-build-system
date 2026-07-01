@@ -1,16 +1,16 @@
 import prisma from "../lib/prisma.js";
 
-// ✅ GET PROFILE (no DB call needed now)
+// ✅ GET PROFILE
 export const getProfile = async (req, res) => {
   try {
-    // req.user already comes from auth middleware
     res.json(req.user);
   } catch (err) {
+    console.error(err);
     res.status(500).json({ error: "Failed to fetch profile" });
   }
 };
 
-// ✅ UPDATE PROFILE (DB needed)
+// ✅ UPDATE PROFILE
 export const updateProfile = async (req, res) => {
   try {
     const { name } = req.body;
@@ -23,9 +23,9 @@ export const updateProfile = async (req, res) => {
     });
 
     res.json(updatedUser);
-
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Failed to update profile" });
   }
 };
+

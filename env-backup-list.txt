@@ -1,0 +1,12 @@
+./backend/project-root/apps/api/prisma/.env
+./backend/project-root/apps/api/.env
+./backend/project-root/apps/web/.env
+./backend/project-root/.env
+./backend/apps/api/.env
+./backend/.env
+./apps/api/.env
+./fullstack-monorepo-public/apps/api/project-root/apps/api/.env
+./fullstack-monorepo-public/apps/api/project-root/apps/web/.env
+./fullstack-monorepo-public/apps/api/project-root/.env
+./fullstack-monorepo-public/apps/api/.env
+./.env

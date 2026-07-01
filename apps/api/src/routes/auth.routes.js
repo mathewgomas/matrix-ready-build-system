@@ -2,7 +2,7 @@ import express from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import prisma from "../lib/prisma.js";
-import { login, register, logout } from "../controllers/authController.js";
+import { logout } from "../controllers/authController.js";
 
 const router = express.Router();
 
@@ -113,7 +113,8 @@ res.cookie("token", token, {
 });
 
 // ✅ remove password
-const { password: _, ...safeUser } = user;
+const { password: userPassword, ...safeUser } = user;
+void userPassword;
 
 // ✅ send ONLY user (no token)
 res.json({

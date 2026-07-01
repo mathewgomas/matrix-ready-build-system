@@ -24,7 +24,7 @@ export const requireAuth = (req, res, next) => {
 
     next();
 
-  } catch (err) {
+  } catch {
     return res.status(401).json({ error: "Invalid token" });
   }
 };

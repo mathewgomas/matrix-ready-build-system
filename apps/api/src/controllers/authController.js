@@ -19,7 +19,7 @@ export const register = async (req, res) => {
     });
 
     res.json({ user });
-  } catch (err) {
+  } catch {
     res.status(500).json({ error: "Register failed" });
   }
 };
@@ -49,13 +49,13 @@ export const login = async (req, res) => {
     );
 
     res.json({ token, user });
-  } catch (err) {
+  } catch {
     res.status(500).json({ error: "Login failed" });
   }
 };
 export const logout = (req, res) => {
   res.clearCookie("token", {
-    httpOnly: true,
+	  httpOnly: true,
     sameSite: "lax",
   });
 

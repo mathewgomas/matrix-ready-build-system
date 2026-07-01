@@ -87,8 +87,10 @@ function reloadDashboard() {
 
     document.body.appendChild(script);
   } else {
+  queueMicrotask(() => {
     setRazorpayReady(true);
-  }
+  });
+}
 }, []);
 
       // ✅ USER

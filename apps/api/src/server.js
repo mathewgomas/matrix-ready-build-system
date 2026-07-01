@@ -11,6 +11,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";      
 
 import prisma from "./lib/prisma.js";
+import { logRequest } from "./lib/logRequest.js";
 import dashboardRouter from "./routes/dashboard.routes.js";
 import metricsRouter from "./routes/metrics.js";
 import paymentRouter from "./routes/payment.js";

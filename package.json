@@ -13,15 +13,20 @@
     }
   },
   "scripts": {
-    "dev": "concurrently \"pnpm --filter web dev\" \"pnpm --filter api dev\"",
+  "dev:clean": "fuser -k 3000/tcp 4000/tcp 2>/dev/null || true",
+  "dev:start": "pnpm dev:clean && pnpm dev",
+  "lint": "pnpm --filter web lint && pnpm --filter api lint",
+  "dev": "concurrently \"pnpm --filter web dev\" \"pnpm --filter api dev\"",
     "build": "pnpm --filter web build",
     "db:migrate": "pnpm --filter api exec prisma migrate dev",
     "db:deploy": "pnpm --filter api exec prisma migrate deploy",
     "db:studio": "pnpm --filter api exec prisma studio",
-    "db:generate": "pnpm --filter api exec prisma generate"
+    "db:generate": "pnpm --filter api exec prisma generate",
+    "prepare": "husky"
   },
   "devDependencies": {
     "concurrently": "^8.2.0",
+    "husky": "^9.1.7",
     "prisma": "^5.22.0"
   },
   "dependencies": {

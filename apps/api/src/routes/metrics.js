@@ -81,7 +81,7 @@ return res.json({
       successRate: ((ok / total) * 100).toFixed(1),
     });
 
-  } catch (err) {
+  } catch {
     await logRequest({
       model: "metrics",
       method: "GET",

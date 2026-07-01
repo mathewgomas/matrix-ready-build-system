@@ -31,3 +31,5 @@ apps/api/prisma/dev.db
 
 # OS
 Thumbs.db
+backend/
+fullstack-monorepo-public/

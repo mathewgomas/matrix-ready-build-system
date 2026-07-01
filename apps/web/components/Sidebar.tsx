@@ -21,7 +21,6 @@ export default function Sidebar() {
 
   return (
     <div className="w-64 h-screen bg-gray-900 text-white flex flex-col p-5">
-
       <h2 className="text-xl font-bold mb-8">⚡ Matrix</h2>
 
       <nav className="space-y-2">
@@ -29,7 +28,15 @@ export default function Sidebar() {
           const Icon = item.icon;
 
           return (
-            {item.href}
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`flex items-center gap-3 px-3 py-2 rounded-lg transition ${
+                path === item.href
+                  ? "bg-blue-600 text-white"
+                  : "text-gray-300 hover:bg-gray-800"
+              }`}
+            >
               <Icon size={18} />
               <span>{item.name}</span>
             </Link>
