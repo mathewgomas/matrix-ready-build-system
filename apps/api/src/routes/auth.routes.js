@@ -77,6 +77,8 @@ router.post("/signup", async (req, res) => {
 
 // ✅ LOGIN
 router.post("/login", async (req, res) => {
+  console.log("🔐 Login attempt:", req.body.email);
+
   try {
     const { email, password } = req.body;
 
@@ -86,15 +88,23 @@ router.post("/login", async (req, res) => {
     });
 
     if (!user) {
-      return res.status(400).json({ error: "User not found" });
-    }
+  console.log("❌ User not found:", email);
+
+  return res.status(400).json({
+    error: "User not found",
+  });
+}
 
     // ✅ Check password
     const valid = await bcrypt.compare(password, user.password);
 
     if (!valid) {
-      return res.status(400).json({ error: "Invalid password" });
-    }
+  console.log("❌ Invalid password:", email);
+
+  return res.status(400).json({
+    error: "Invalid password",
+  });
+}
 
     // ✅ Create JWT token
 const token = jwt.sign(
@@ -116,13 +126,21 @@ const { password: userPassword, ...safeUser } = user;
 void userPassword;
 
 // ✅ send ONLY user (no token)
+
+console.log(
+  "✅ Login successful:",
+  user.email,
+  "| Plan:",
+  user.plan
+);
+
 res.json({
   message: "Login successful ✅",
   user: safeUser,
 });
 
   } catch (err) {
-    console.error(err);
+    console.error("🔥 Login error:", err);
     res.status(500).json({ error: "Login failed" });
   }
 });

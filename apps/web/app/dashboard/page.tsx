@@ -6,6 +6,15 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Navbar from "@/components/Navbar";
 
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+} from "recharts";
+
 const API = process.env.NEXT_PUBLIC_API_URL;
 
 export default function DashboardPage() {
@@ -55,19 +64,37 @@ if (userRes.status === 401) {
       const userData = await userRes.json();
       setUser(userData);
 
-      const summaryRes = await fetch(`${API}/api/metrics/summary`, {
-        credentials: "include",
-      });
+      const [summaryResult, chartResult] =
+  await Promise.allSettled([
+    fetch(`${API}/api/metrics/summary`, {
+      credentials: "include",
+    }),
+    fetch(`${API}/api/metrics/timeseries`, {
+      credentials: "include",
+    }),
+  ]);
 
-      const summary = await summaryRes.json();
-      setData(summary);
+if (
+  summaryResult.status === "fulfilled" &&
+  summaryResult.value.ok
+) {
+  const summary = await summaryResult.value.json();
+  setData(summary);
+} else {
+  console.error("Failed to load summary");
+  toast.error("Metrics unavailable");
+}
 
-      const chartRes = await fetch(`${API}/api/metrics/timeseries`, {
-        credentials: "include",
-      });
-
-      const chartData = await chartRes.json();
-      setChart(chartData);
+if (
+  chartResult.status === "fulfilled" &&
+  chartResult.value.ok
+) {
+  const chartData = await chartResult.value.json();
+  setChart(chartData);
+} else {
+  console.error("Failed to load chart");
+  toast.error("Chart unavailable");
+}
 
     } catch (err) {
       console.error(err);
@@ -79,10 +106,11 @@ if (userRes.status === 401) {
 
   loadDashboard();
 
-  const interval = setInterval(loadDashboard, 30000);
-  return () => clearInterval(interval);
+const interval = setInterval(loadDashboard, 30000);
 
-}, []);
+return () => clearInterval(interval);
+
+}, [router]);
 
       // ✅ Load Razorpay safely
       useEffect(() => {
@@ -256,17 +284,62 @@ if (!loading && !user) {
     </div>
 {/* ✅ Business Metrics */}
 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-  <Card label="Users" value={data?.users ?? 0} color="blue" />
-  <Card label="Orders" value={data?.orders ?? 0} color="purple" />
-  <Card label="Revenue" value={`₹${data?.revenue ?? 0}`} color="green" />
+  <Card
+    label="Users"
+    value={data?.users ?? "Unavailable"}
+    color="blue"
+  />
+
+  <Card
+    label="Orders"
+    value={data?.orders ?? "Unavailable"}
+    color="purple"
+  />
+
+  <Card
+    label="Revenue"
+    value={
+      data?.revenue != null
+        ? `₹${data.revenue}`
+        : "Unavailable"
+    }
+    color="green"
+  />
 </div>
 
 {/* ✅ AI Metrics */}
 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-  <Card label="Requests" value={data?.total} color="blue" />
-  <Card label="Tokens" value={data?.tokens} color="purple" />
-  <Card label="Avg Latency" value={`${data?.avgMs} ms`} color="amber" />
-  <Card label="Success %" value={`${data?.successRate}%`} color="green" />
+  <Card
+  label="Requests"
+  value={data?.total ?? "Unavailable"}
+  color="blue"
+/>
+
+<Card
+  label="Tokens"
+  value={data?.tokens ?? "Unavailable"}
+  color="purple"
+/>
+
+<Card
+  label="Avg Latency"
+  value={
+    data?.avgMs != null
+      ? `${data.avgMs} ms`
+      : "Unavailable"
+  }
+  color="amber"
+/>
+
+<Card
+  label="Success %"
+  value={
+    data?.successRate != null
+      ? `${data.successRate}%`
+      : "Unavailable"
+  }
+  color="green"
+/>
 </div>
     {/* ✅ Upgrade message */}
     {user?.plan !== "PRO" && (
@@ -286,34 +359,80 @@ if (!loading && !user) {
   </div>
 )}
   {/* ✅ API Status */}
-    <div className="bg-white p-4 rounded-xl border border-gray-200 hover-scale hover:shadow-md">
-      <h2 className="text-sm font-semibold text-gray-600 mb-2">
-        API Status
-      </h2>
-      <p className="text-sm text-gray-500 flex items-center gap-2">
-  Connected to
-  <span className="font-mono text-xs bg-gray-100 px-2 py-1 rounded">
-    {API}
-  </span>
-</p>
-    </div>
+<div className="bg-white p-4 rounded-xl border border-gray-200 hover-scale hover:shadow-md">
+  <h2 className="text-sm font-semibold text-gray-600 mb-2">
+    API Status
+  </h2>
 
+  <p className="text-sm text-gray-500 flex items-center gap-2">
+    Connected to
+    <span className="font-mono text-xs bg-gray-100 px-2 py-1 rounded">
+      {API}
+    </span>
+  </p>
+</div>
+
+{/* ✅ Request Activity */}
+<div className="bg-white p-4 rounded-xl border border-gray-200">
+  <h2 className="font-semibold mb-4">
+    Request Activity
+  </h2>
+
+  {chart?.length ? (
+  <div className="transition-opacity duration-500 opacity-100">
+    <ResponsiveContainer width="100%" height={300}>
+    <LineChart data={chart}>
+      <XAxis dataKey="time" />
+      <YAxis />
+      <Tooltip />
+
+      <Line
+  type="natural"
+  dataKey="requests"
+  stroke="#2563eb"
+  strokeWidth={2}
+  dot={false}
+  isAnimationActive={true}
+  animationDuration={1200}
+  animationBegin={200}
+/>
+    </LineChart>
+  </ResponsiveContainer>
   </div>
-  </>
-);
+) : (
+  <div className="py-12 text-center text-gray-500">
+    Chart data unavailable
+  </div>
+)}
+</div>
 
-}  
-function Card({ label, value, color }: { label: string; value: any; color: string }) {
-  const colors: any = {
+</div>
+</>
+  );
+}
+function Card({
+  label,
+  value,
+  color,
+}: {
+  label: string;
+  value: any;
+  color: string;
+}) {
+  const colors: Record<string, string> = {
     blue: "text-blue-600",
     purple: "text-purple-600",
     amber: "text-amber-600",
     green: "text-green-600",
   };
+
   return (
     <div className="bg-white rounded-xl border border-gray-200 p-5">
       <p className="text-xs text-gray-500 mb-1">{label}</p>
-      <p className={"text-2xl font-bold " + colors[color]}>{value ?? "—"}</p>
+
+      <p className={"text-2xl font-bold " + colors[color]}>
+        {value ?? "—"}
+      </p>
     </div>
   );
 }
