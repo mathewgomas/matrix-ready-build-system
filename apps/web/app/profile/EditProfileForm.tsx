@@ -1,41 +1,31 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useAuth } from "../context/AuthContext";
 
 export default function EditProfileForm() {
-  const { token, logout } = useAuth();
 
   const [user, setUser] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
 
-  // ✅ Redirect if not logged in
-  useEffect(() => {
-    if (!token) {
-      window.location.href = "/login";
-    }
-  }, [token]);
-
   // ✅ Fetch profile
   useEffect(() => {
-    if (!token) return;
-
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/profile`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
+  fetch(
+    `${process.env.NEXT_PUBLIC_API_URL}/api/user/me`,
+    {
+      credentials: "include",
+    }
+  )
+    .then((res) => res.json())
+    .then((data) => {
+      setUser(data);
+      setLoading(false);
     })
-      .then((res) => res.json())
-      .then((data) => {
-        setUser(data);
-        setLoading(false);
-      })
-      .catch(() => {
-        setMessage("Failed to load profile ❌");
-        setLoading(false);
-      });
-  }, [token]);
+    .catch(() => {
+      setMessage("Failed to load profile ❌");
+      setLoading(false);
+    });
+}, []);
 
   // ✅ Handle input change
   const handleChange = (e: any) => {
@@ -49,16 +39,19 @@ export default function EditProfileForm() {
   const handleSubmit = async (e: any) => {
     e.preventDefault();
 
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/profile`, {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({
-        name: user.name,
-      }),
-    });
+    const res = await fetch(
+  `${process.env.NEXT_PUBLIC_API_URL}/api/user/profile`,
+  {
+    method: "PUT",
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      name: user.name,
+    }),
+  }
+);
 
     if (res.ok) {
       setMessage("✅ Profile updated");
@@ -98,11 +91,21 @@ export default function EditProfileForm() {
 
       {/* ✅ Logout Button */}
       <button
-        onClick={logout}
-        className="bg-red-500 text-white px-4 py-2 rounded"
-      >
-        Logout
-      </button>
+  onClick={async () => {
+    await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/api/auth/logout`,
+      {
+        method: "POST",
+        credentials: "include",
+      }
+    );
+
+    window.location.href = "/login";
+  }}
+  className="bg-red-500 text-white px-4 py-2 rounded"
+>
+  Logout
+</button>
     </div>
   );
 }

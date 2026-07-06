@@ -17,6 +17,7 @@ import metricsRouter from "./routes/metrics.js";
 import paymentRouter from "./routes/payment.js";
 import userRouter from "./routes/user.routes.js";
 import authRouter from "./routes/auth.routes.js";
+import { protect } from "./middleware/authMiddleware.js";
 
 const app = express();
 
@@ -40,7 +41,10 @@ app.use("/api/dashboard", dashboardRouter);
 
 // ✅ HEALTH
 app.get("/health", (req, res) => {
-  res.status(200).send("OK");
+  return res.status(200).json({
+    success: true,
+    message: "API healthy",
+  });
 });
 
 /**
@@ -81,37 +85,49 @@ app.post("/register", async (req, res) => {
     res.json({ message: "User registered ✅" });
 
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Server error" });
-  }
-});
+      console.error(err);
 
-/**
- * ✅ LOGIN
- */
+      return res.status(400).json({
+        success: false,
+        message: "Server error",
+      });
+    }
+  });
+
+  /**
+   * ✅ LOGIN
+   */
 app.post("/login", async (req, res) => {
   try {
     const { email, password } = req.body;
-    console.log("LOGIN ATTEMPT:", { email, password });
+
+    console.log("LOGIN ATTEMPT:", {
+      email,
+    });
 
     const user = await prisma.user.findUnique({
       where: { email },
     });
 
-    console.log("USER FROM DB:", user); // ✅ add this
+    console.log("USER FROM DB:", user);
 
     if (!user) {
-      return res.status(400).json({ error: "User not found" });
+      return res.status(400).json({
+        success: false,
+        message: "User not found",
+      });
     }
 
     const isValid = await bcrypt.compare(password, user.password);
-    console.log("PASSWORD MATCH:", isValid); // ✅ add this
+
+    console.log("PASSWORD MATCH:", isValid);
 
     if (!isValid) {
-      return res.status(400).json({ error: "Invalid password" });
+      return res.status(400).json({
+        success: false,
+        message: "Invalid password",
+      });
     }
-
-    console.log("JWT_SECRET:", process.env.JWT_SECRET); // ✅ add this
 
     const token = jwt.sign(
       { userId: user.id },
@@ -119,60 +135,27 @@ app.post("/login", async (req, res) => {
       { expiresIn: "1d" }
     );
 
-    console.log("TOKEN CREATED ✅"); // ✅ add this
+    console.log("TOKEN CREATED ✅");
 
-    res.json({ token });
-
+    return res.json({
+      success: true,
+      token,
+    });
   } catch (err) {
-    console.error("LOGIN ERROR:", err); // ✅ VERY IMPORTANT
-    res.status(500).json({ error: err.message });
+    console.error("LOGIN ERROR:", err);
+
+    return res.status(500).json({
+      error: err.message,
+    });
   }
 });
 
 /**
- * ✅ AUTH MIDDLEWARE
- */
-function authMiddleware(req, res, next) {
-  const authHeader = req.headers.authorization;
-
-  // ✅ Step 1: Check header exists
-  if (!authHeader) {
-    return res.status(401).json({ error: "No token" });
-  }
-
-  // ✅ Step 2: Check correct format
-  if (!authHeader.startsWith("Bearer ")) {
-    return res.status(401).json({ error: "Invalid format (use Bearer token)" });
-  }
-
-  // ✅ Step 3: Extract token
-  const token = authHeader.split(" ")[1];
-
-  if (!token) {
-    return res.status(401).json({ error: "Token missing" });
-  }
-
-  try {
-    // ✅ Step 4: Verify token
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-    // ✅ Step 5: Attach user
-    req.user = decoded;
-
-    next();
-
-  } catch (err) {
-    console.error(err);
-    return res.status(403).json({ error: "Invalid or expired token" });
-  }
-}
-
-/**
  * ✅ PROFILE
  */
-app.get("/profile", authMiddleware, async (req, res) => {
+app.get("/profile", protect, async (req, res) => {
   const user = await prisma.user.findUnique({
-    where: { id: req.user.userId },
+    where: { id: req.user.id }
   });
 
   res.json({
@@ -181,19 +164,26 @@ app.get("/profile", authMiddleware, async (req, res) => {
     name: user.name,
   });
 });
-app.get("/api/user/me", async (req, res) => {
+app.get("/api/user/me", protect, async (req, res) => {
   try {
-    // ✅ TEMP: just return the first user
-    const user = await prisma.user.findFirst();
+    const user = await prisma.user.findUnique({
+      where: {
+        id: req.user.id,
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+      },
+    });
 
     if (!user) {
       return res.status(404).json({
-        error: "No user found",
+        error: "User not found",
       });
     }
 
     res.json(user);
-
   } catch (err) {
     console.error("User fetch error:", err);
 
@@ -223,10 +213,11 @@ app.get("/api/test-log", async (req, res) => {
   res.json({ message: "Logged ✅" });
 });
 
-app.use("/api/metrics", metricsRouter);
-
 app.get("/", (req, res) => {
-  res.send("🚀 API is running");
+  return res.json({
+    success: true,
+    message: "API is running",
+  });
 });
 
 const PORT = process.env.PORT || 4000;

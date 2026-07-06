@@ -5,13 +5,20 @@ const JWT_SECRET = process.env.JWT_SECRET;
 
 export const protect = async (req, res, next) => {
   try {
-    const authHeader = req.headers.authorization;
+    let token;
 
-    if (!authHeader) {
-      return res.status(401).json({ error: "No token" });
+    if (
+      req.headers.authorization &&
+      req.headers.authorization.startsWith("Bearer ")
+    ) {
+      token = req.headers.authorization.split(" ")[1];
+    } else if (req.cookies?.token) {
+      token = req.cookies.token;
     }
 
-    const token = authHeader.split(" ")[1];
+    if (!token) {
+      return res.status(401).json({ error: "No token" });
+    }
 
     const decoded = jwt.verify(token, JWT_SECRET);
 
@@ -26,8 +33,7 @@ export const protect = async (req, res, next) => {
     req.user = user;
 
     next();
-  } catch {
+  } catch (err) {
     return res.status(401).json({ error: "Invalid token" });
   }
 };
-

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import EditProfileForm from "./EditProfileForm";
 
 function getInitials(email: string) {
   return email ? email.slice(0, 2).toUpperCase() : "??";
@@ -74,6 +75,10 @@ export default function ProfilePage() {
           </div>
         </div>
 
+<div className="mt-6 border-t border-gray-100 pt-6">  
+<EditProfileForm user={user} />
+  </div>
+</>
         {/* ✅ FIXED LOGOUT */}
         <button
           onClick={() => {
