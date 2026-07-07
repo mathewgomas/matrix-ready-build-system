@@ -1,6 +1,6 @@
 import express from "express";
 import prisma from "../lib/prisma.js";
-import { getProfile, updateProfile } from "../controllers/user.controller.js";
+import { getProfile } from "../controllers/user.controller.js";
 import { protect } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
@@ -11,12 +11,21 @@ router.get("/profile", protect, getProfile);
 // ✅ UPDATE PROFILE
 router.put("/profile", protect, async (req, res) => {
   try {
-    console.log("USER:", req.user);
-    console.log("BODY:", req.body);
+    if (process.env.NODE_ENV === "development") {
+  console.log("USER:", req.user);
+  console.log("BODY:", req.body);
+}
 
     const { name } = req.body;
 
-    const user = await prisma.user.update({
+if (!name || !name.trim()) {
+  return res.status(400).json({
+    success: false,
+    message: "Name is required",
+  });
+}
+
+const user = await prisma.user.update({
   where: {
     id: req.user.id,
   },
@@ -33,19 +42,29 @@ router.put("/profile", protect, async (req, res) => {
   },
 });
 
-res.json(user);
+return res.json({
+  success: true,
+  message: "Profile updated successfully",
+  data: user,
+});
+
+  
   } catch (err) {
     console.error("🔥 Profile update error:", err);
 
-    res.status(500).json({
-      error: err.message,
+    return res.status(500).json({
+      success: false,
+      message: "Profile update failed",
     });
   }
 });
 
 // ✅ CURRENT USER
 router.get("/me", protect, (req, res) => {
-  res.json(req.user);
+  return res.json({
+    success: true,
+    data: req.user,
+  });
 });
 
 export default router;

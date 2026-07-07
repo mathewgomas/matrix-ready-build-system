@@ -30,10 +30,13 @@ export default function LoginPage() {
 
       const data = await res.json();
 
-      if (!res.ok) {
-        setError(data.error || "Invalid email or password");
-        return;
-      }
+if (!res.ok) {
+  setError(data.error || "Invalid email or password");
+  return;
+}
+
+console.log("LOGIN RESPONSE:", data);
+localStorage.setItem("token", data.token);
 
       // ✅ redirect after login
       window.location.href = "/dashboard";

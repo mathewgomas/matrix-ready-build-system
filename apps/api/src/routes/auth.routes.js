@@ -136,6 +136,7 @@ console.log(
 
 res.json({
   message: "Login successful ✅",
+  token,
   user: safeUser,
 });
 

@@ -21,8 +21,9 @@ export default function DashboardPage() {
   const router = useRouter();
 
 // ✅ ADD HERE
-  console.log("✅ API:", API);
- interface DashboardData {
+console.log("✅ API:", API);
+
+interface DashboardData {
   total: number;
   tokens: number;
   avgMs: number;
@@ -31,29 +32,42 @@ export default function DashboardPage() {
   orders: number;
   revenue: number;
 }
+
 interface User {
   id: number;
   email: string;
   name?: string;
   plan: "FREE" | "PRO";
 }
+
 interface ChartPoint {
   time: string;
   requests: number;
   tokens: number;
   latency: number;
 }
-  const [data, setData] = useState<DashboardData | null>(null);
-  const [user, setUser] = useState<User | null>(null);
-  const [chart, setChart] = useState<ChartPoint[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [razorpayReady, setRazorpayReady] = useState(false);
+
+// ✅ Dashboard State
+const [days, setDays] = useState(1);
+
+const [data, setData] = useState<DashboardData | null>(null);
+const [user, setUser] = useState<User | null>(null);
+const [chart, setChart] = useState<ChartPoint[]>([]);
+const [loading, setLoading] = useState(true);
+const [razorpayReady, setRazorpayReady] = useState(false);
 
   useEffect(() => {
   const loadDashboard = async () => {
-    try {
+  const token = localStorage.getItem("token");
+
+console.log("DASHBOARD TOKEN:", token);
+
+  try {
       const userRes = await fetch(`${API}/api/user/me`, {
   credentials: "include",
+  headers: {
+    Authorization: `Bearer ${token}`,
+  },
 });
 
 if (userRes.status === 401) {
@@ -62,15 +76,21 @@ if (userRes.status === 401) {
 }
 
       const userData = await userRes.json();
-      setUser(userData);
+      setUser(userData.data);
 
       const [summaryResult, chartResult] =
   await Promise.allSettled([
-    fetch(`${API}/api/metrics/summary`, {
+    fetch(`${API}/api/metrics/summary?days=${days}`, {
       credentials: "include",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
     }),
     fetch(`${API}/api/metrics/timeseries`, {
       credentials: "include",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
     }),
   ]);
 
@@ -79,7 +99,9 @@ if (
   summaryResult.value.ok
 ) {
   const summary = await summaryResult.value.json();
-  setData(summary);
+
+  setData(summary.data);
+
 } else {
   console.error("Failed to load summary");
   toast.error("Metrics unavailable");
@@ -90,7 +112,8 @@ if (
   chartResult.value.ok
 ) {
   const chartData = await chartResult.value.json();
-  setChart(chartData);
+setChart(chartData.data);
+
 } else {
   console.error("Failed to load chart");
   toast.error("Chart unavailable");
@@ -110,7 +133,7 @@ const interval = setInterval(loadDashboard, 30000);
 
 return () => clearInterval(interval);
 
-}, [router]);
+}, [router, days]);
 
       // ✅ Load Razorpay safely
       useEffect(() => {
@@ -118,7 +141,8 @@ return () => clearInterval(interval);
 
   if (!(window as any).Razorpay) {
     const script = document.createElement("script");
-    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.src =
+      "https://checkout.razorpay.com/v1/checkout.js";
 
     script.onload = () => {
       console.log("✅ Razorpay loaded");
@@ -131,10 +155,10 @@ return () => clearInterval(interval);
 
     document.body.appendChild(script);
   } else {
-  queueMicrotask(() => {
-    setRazorpayReady(true);
-  });
-}
+    queueMicrotask(() => {
+      setRazorpayReady(true);
+    });
+  }
 }, []);
 
       // ✅ USER
@@ -282,9 +306,26 @@ if (!loading && !user) {
 
       </div>
     </div>
+    {/* ✅ Date Filter */}
+<div className="mb-4">
+  <label className="mr-2 font-medium">
+    Date Range:
+  </label>
+
+  <select
+    value={days}
+    onChange={(e) => setDays(Number(e.target.value))}
+    className="border rounded px-3 py-2"
+  >
+    <option value={1}>Today</option>
+    <option value={7}>Last 7 Days</option>
+    <option value={30}>Last 30 Days</option>
+  </select>
+</div>
+
 {/* ✅ Business Metrics */}
-<div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-  <Card
+<div className="grid grid-cols-1 md:grid-cols-3 gap-4">  
+<Card
     label="Users"
     value={data?.users ?? "Unavailable"}
     color="blue"

@@ -4,7 +4,13 @@ import { useEffect, useState } from "react";
 
 export default function EditProfileForm() {
 
-  const [user, setUser] = useState<any>(null);
+	type User = {
+  id: string;
+  email: string;
+  name?: string;
+  plan?: string;
+};
+  const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
 
@@ -28,37 +34,45 @@ export default function EditProfileForm() {
 }, []);
 
   // ✅ Handle input change
-  const handleChange = (e: any) => {
-    setUser({
-      ...user,
-      [e.target.name]: e.target.value,
-    });
-  };
+  const handleChange = (
+  e: React.ChangeEvent<HTMLInputElement>
+) => {
+  if (!user) return;
+
+  setUser({
+    ...user,
+    [e.target.name]: e.target.value,
+  });
+};
 
   // ✅ Submit update
-  const handleSubmit = async (e: any) => {
-    e.preventDefault();
+  const handleSubmit = async (
+  e: React.FormEvent<HTMLFormElement>
+) => {
+  e.preventDefault();
 
-    const res = await fetch(
-  `${process.env.NEXT_PUBLIC_API_URL}/api/user/profile`,
-  {
-    method: "PUT",
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      name: user.name,
-    }),
-  }
-);
+  if (!user) return;
 
-    if (res.ok) {
-      setMessage("✅ Profile updated");
-    } else {
-      setMessage("❌ Update failed");
+  const res = await fetch(
+    `${process.env.NEXT_PUBLIC_API_URL}/api/user/profile`,
+    {
+      method: "PUT",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        name: user.name,
+      }),
     }
-  };
+  );
+
+  if (res.ok) {
+    setMessage("✅ Profile updated");
+  } else {
+    setMessage("❌ Update failed");
+  }
+};
 
   if (loading) return <p>Loading...</p>;
   if (!user) return <p>No user data</p>;
@@ -99,8 +113,6 @@ export default function EditProfileForm() {
         credentials: "include",
       }
     );
-
-    window.location.href = "/login";
   }}
   className="bg-red-500 text-white px-4 py-2 rounded"
 >

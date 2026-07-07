@@ -31,7 +31,7 @@ export default function ProfilePage() {
           `${process.env.NEXT_PUBLIC_API_URL}/api/user/me`,
           {
             headers: {
-              Authorization: `Bearer ${token}`,
+              credentials: "include"
             },
           }
         );
@@ -75,10 +75,9 @@ export default function ProfilePage() {
           </div>
         </div>
 
-<div className="mt-6 border-t border-gray-100 pt-6">  
-<EditProfileForm user={user} />
-  </div>
-</>
+        <div className="mt-6 border-t border-gray-100 pt-6">
+          <EditProfileForm />
+	</div>  
         {/* ✅ FIXED LOGOUT */}
         <button
           onClick={() => {
