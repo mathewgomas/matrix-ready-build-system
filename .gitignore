@@ -33,3 +33,26 @@ apps/api/prisma/dev.db
 Thumbs.db
 backend/
 fullstack-monorepo-public/
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+
+# Playwright
+test-results/
+playwright-report/
+
+# Screenshots
+*.png
+
+# Local scripts
+fix-json.sh
+
+# Node
+node_modules/
+
+# Logs
+*.log

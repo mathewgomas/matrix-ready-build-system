@@ -14,6 +14,7 @@ import prisma from "./lib/prisma.js";
 import { logRequest } from "./lib/logRequest.js";
 import dashboardRouter from "./routes/dashboard.routes.js";
 import metricsRouter from "./routes/metrics.js";
+import exportRoutes from "./routes/export.routes.js";
 import paymentRouter from "./routes/payment.js";
 import userRouter from "./routes/user.routes.js";
 import authRouter from "./routes/auth.routes.js";
@@ -37,6 +38,7 @@ app.use("/api/auth", authRouter);
 app.use("/api/user", userRouter);
 app.use("/api/payment", paymentRouter);
 app.use("/api/metrics", metricsRouter);
+app.use("/api/export", exportRoutes);
 app.use("/api/dashboard", dashboardRouter);
 
 // ✅ HEALTH

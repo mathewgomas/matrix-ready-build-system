@@ -3,9 +3,10 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "nodemon src/server.js",
-    "start": "node src/server.js",
-    "lint": "eslint src"
+  "dev": "nodemon src/server.js",
+  "start": "node src/server.js",
+  "lint": "eslint src",
+  "build": "echo \"API build completed\""
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",
