@@ -41,10 +41,6 @@ fullstack-monorepo-public/
 /playwright/.cache/
 /playwright/.auth/
 
-# Playwright
-test-results/
-playwright-report/
-
 # Screenshots
 *.png
 
