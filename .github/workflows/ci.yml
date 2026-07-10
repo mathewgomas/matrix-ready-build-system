@@ -4,18 +4,32 @@ on:
   push:
     branches:
       - main
+  pull_request:
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v3
+      - name: Checkout Repository
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - run: npm install -g pnpm
-      - run: pnpm install
-      - run: pnpm --filter web build
+      - name: Install pnpm
+        run: npm install -g pnpm
+
+      - name: Install Dependencies
+        run: pnpm install
+
+      - name: Validate JSON
+        run: pnpm validate:json
+
+      - name: Build Web
+        run: pnpm build:web
+
+      - name: Build API
+        run: pnpm build:api
