@@ -26,7 +26,10 @@ console.log("✅ DATABASE_URL:", process.env.DATABASE_URL);
 
 // ✅ FIXED CORS (IMPORTANT 🔥)
 app.use(cors({
-  origin: true,
+  origin: [
+    "http://localhost:3000",
+    "https://matrix-db.onrender.com",
+  ],
   credentials: true,
 }));
 
