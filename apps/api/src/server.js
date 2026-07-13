@@ -26,7 +26,7 @@ console.log("✅ DATABASE_URL:", process.env.DATABASE_URL);
 
 // ✅ FIXED CORS (IMPORTANT 🔥)
 app.use(cors({
-  origin: "http://localhost:3000",
+  origin: true,
   credentials: true,
 }));
 
