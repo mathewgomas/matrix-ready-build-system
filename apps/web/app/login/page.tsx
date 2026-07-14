@@ -36,7 +36,6 @@ if (!res.ok) {
 }
 
 console.log("LOGIN RESPONSE:", data);
-localStorage.setItem("token", data.token);
 
       // ✅ redirect after login
       window.location.href = "/dashboard";

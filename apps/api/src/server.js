@@ -135,17 +135,24 @@ app.post("/login", async (req, res) => {
     }
 
     const token = jwt.sign(
-      { userId: user.id },
-      process.env.JWT_SECRET,
-      { expiresIn: "1d" }
-    );
+  { userId: user.id },
+  process.env.JWT_SECRET,
+  { expiresIn: "1d" }
+);
 
-    console.log("TOKEN CREATED ✅");
+console.log("TOKEN CREATED ✅");
 
-    return res.json({
-      success: true,
-      token,
-    });
+// ✅ Set auth cookie
+res.cookie("token", token, {
+  httpOnly: true,
+  secure: true,
+  sameSite: "none",
+  maxAge: 24 * 60 * 60 * 1000,
+});
+
+return res.json({
+  success: true,
+});
   } catch (err) {
     console.error("LOGIN ERROR:", err);
 
