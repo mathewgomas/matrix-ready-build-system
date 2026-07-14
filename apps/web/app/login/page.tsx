@@ -40,9 +40,10 @@ console.log("LOGIN RESPONSE:", data);
       // ✅ redirect after login
       window.location.href = "/dashboard";
 
-    } catch {
-      setError("Server error, try again");
-    } finally {
+    } catch (err) {
+  console.error("Fetch failed:", err);
+  setError("Server error, try again");
+} finally {
       setLoading(false);
     }
   }
