@@ -58,16 +58,10 @@ const [razorpayReady, setRazorpayReady] = useState(false);
 
   useEffect(() => {
   const loadDashboard = async () => {
-  const token = localStorage.getItem("token");
-
-console.log("DASHBOARD TOKEN:", token);
 
   try {
       const userRes = await fetch(`${API}/api/user/me`, {
   credentials: "include",
-  headers: {
-    Authorization: `Bearer ${token}`,
-  },
 });
 
 if (userRes.status === 401) {
@@ -81,17 +75,11 @@ if (userRes.status === 401) {
       const [summaryResult, chartResult] =
   await Promise.allSettled([
     fetch(`${API}/api/metrics/summary?days=${days}`, {
-      credentials: "include",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    }),
+  credentials: "include",
+}),
     fetch(`${API}/api/metrics/timeseries`, {
-      credentials: "include",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    }),
+  credentials: "include",
+}),
   ]);
 
 if (
