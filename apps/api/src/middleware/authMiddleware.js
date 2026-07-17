@@ -28,8 +28,6 @@ export const protect = async (req, res, next) => {
     }
 
     const decoded = jwt.verify(token, JWT_SECRET);
-	  console.log("AUTH HEADER:", req.headers.authorization);
-console.log("RAW TOKEN:", token);
 
     const user = await prisma.user.findUnique({
   where: { id: decoded.userId },

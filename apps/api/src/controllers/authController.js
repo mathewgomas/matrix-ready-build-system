@@ -49,9 +49,14 @@ export const login = async (req, res) => {
     );
 
     res.json({ token, user });
-  } catch {
-    res.status(500).json({ error: "Login failed" });
-  }
+  } catch (error) {
+  console.error("LOGIN ERROR:", error);
+
+  res.status(500).json({
+    error: "Login failed",
+    ...(process.env.NODE_ENV !== "production" && { details: error.message }),
+  });
+}
 };
 export const logout = (req, res) => {
   res.clearCookie("token", {
