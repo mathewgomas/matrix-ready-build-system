@@ -100,7 +100,9 @@ if (
   chartResult.value.ok
 ) {
   const chartData = await chartResult.value.json();
-setChart(chartData.data);
+
+
+  setChart(chartData.data);
 
 } else {
   console.error("Failed to load chart");

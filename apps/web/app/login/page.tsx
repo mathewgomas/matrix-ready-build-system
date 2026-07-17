@@ -14,7 +14,7 @@ export default function LoginPage() {
 
     try {
       const res = await fetch(
-  `${process.env.NEXT_PUBLIC_API_URL}/login`,
+  `${process.env.NEXT_PUBLIC_API_URL}/api/auth/login`,
   {
     method: "POST",
     credentials: "include",
@@ -50,35 +50,37 @@ console.log("LOGIN RESPONSE:", data);
 
   return (
     <div className="min-h-screen flex items-center justify-center">
-      <div className="bg-white p-6 rounded shadow w-full max-w-sm">
-        <h2 className="text-xl font-bold mb-4">Login</h2>
+  <div className="bg-white p-6 rounded shadow w-full max-w-sm">
+    <h2 className="text-xl font-bold mb-4">Login</h2>
 
-        {error && <p className="text-red-500 mb-2">{error}</p>}
+    {error && <p className="text-red-500 mb-2">{error}</p>}
 
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className="w-full mb-3 p-2 border rounded"
-        />
+    <form onSubmit={handleLogin}>
+      <input
+        type="email"
+        placeholder="Email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        className="w-full mb-3 p-2 border rounded"
+      />
 
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="w-full mb-3 p-2 border rounded"
-        />
+      <input
+        type="password"
+        placeholder="Password"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+        className="w-full mb-3 p-2 border rounded"
+      />
 
-        <button
-          onClick={handleLogin}
-          disabled={loading}
-          className="w-full bg-blue-600 text-white p-2 rounded"
-        >
-          {loading ? "Logging in..." : "Login"}
-        </button>
-      </div>
-    </div>
+      <button
+        type="submit"
+        disabled={loading}
+        className="w-full bg-blue-600 text-white p-2 rounded"
+      >
+        {loading ? "Logging in..." : "Login"}
+      </button>
+    </form>
+  </div>
+</div>
   );
 }
