@@ -8,7 +8,6 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 
 import bcrypt from "bcryptjs";      
-import jwt from "jsonwebtoken";      
 
 import prisma from "./lib/prisma.js";
 import { logRequest } from "./lib/logRequest.js";
@@ -98,87 +97,6 @@ app.post("/register", async (req, res) => {
       });
     }
   });
-
-  /**
-   * ✅ LOGIN
-   */
-app.post("/login", async (req, res) => {
-  try {
-    const { email, password } = req.body;
-
-    console.log("LOGIN ATTEMPT:", {
-      email,
-    });
-
-    const user = await prisma.user.findUnique({
-      where: { email },
-    });
-
-    console.log("USER FROM DB:", user);
-
-    if (!user) {
-      return res.status(400).json({
-        success: false,
-        message: "User not found",
-      });
-    }
-
-    const isValid = await bcrypt.compare(password, user.password);
-
-    console.log("PASSWORD MATCH:", isValid);
-
-    if (!isValid) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid password",
-      });
-    }
-
-    const token = jwt.sign(
-  { userId: user.id },
-  process.env.JWT_SECRET,
-  { expiresIn: "1d" }
-);
-
-console.log("TOKEN CREATED ✅");
-
-// ✅ Set auth cookie
-res.cookie("token", token, {
-  httpOnly: true,
-  secure: process.env.NODE_ENV === "production",
-  sameSite:
-    process.env.NODE_ENV === "production"
-      ? "none"
-      : "lax",
-  maxAge: 24 * 60 * 60 * 1000,
-});
-
-return res.json({
-  success: true,
-});
-  } catch (err) {
-    console.error("LOGIN ERROR:", err);
-
-    return res.status(500).json({
-      error: err.message,
-    });
-  }
-});
-
-/**
- * ✅ PROFILE
- */
-app.get("/profile", protect, async (req, res) => {
-  const user = await prisma.user.findUnique({
-    where: { id: req.user.id }
-  });
-
-  res.json({
-    id: user.id,
-    email: user.email,
-    name: user.name,
-  });
-});
 app.get("/api/user/me", protect, async (req, res) => {
   try {
     const user = await prisma.user.findUnique({
