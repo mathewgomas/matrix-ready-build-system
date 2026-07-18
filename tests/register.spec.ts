@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+test.use({ storageState: { cookies: [], origins: [] } });
 
 test("user can register", async ({ page }) => {
   await page.goto("http://localhost:3000/register");

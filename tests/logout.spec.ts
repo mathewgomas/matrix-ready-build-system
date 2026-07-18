@@ -1,19 +1,10 @@
-import { test } from "@playwright/test";
+import { test, expect } from "@playwright/test";
 
-test("debug login", async ({ page }) => {
-  page.on("response", async (response) => {
-    if (response.url().includes("login")) {
-      console.log("STATUS:", response.status());
-      console.log(await response.text());
-    }
-  });
+test("user can log out", async ({ page }) => {
+  await page.goto("/dashboard");
+  await expect(page).not.toHaveURL(/\/login/);
 
-  await page.goto("http://localhost:3000/login");
+  await page.click("text=Logout");
 
-  await page.fill('input[type="email"]', "test@mail.com");
-  await page.fill('input[type="password"]', "x");
-
-  await page.click('button[type="submit"]');
-
-  await page.waitForTimeout(5000);
+  await expect(page).toHaveURL(/\/login/);
 });
