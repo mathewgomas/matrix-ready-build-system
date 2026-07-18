@@ -2,27 +2,25 @@
   "name": "project-root",
   "private": true,
   "version": "1.0.0",
-
+  "packageManager": "pnpm@11.1.2",
   "scripts": {
     "dev:clean": "fuser -k 3000/tcp 4000/tcp 2>/dev/null || true",
     "dev:start": "pnpm dev:clean && pnpm dev",
     "lint": "pnpm --filter web lint && pnpm --filter api lint",
     "dev": "concurrently \"pnpm --filter web dev\" \"pnpm --filter api dev\"",
-
+    "build": "turbo run build",
     "build:web": "pnpm --filter web build",
     "build:api": "pnpm --filter api build",
-    "build": "pnpm validate:json && pnpm build:web && pnpm build:api",
-
     "validate:json": "bash validate-json.sh",
-
     "db:migrate": "pnpm --filter api exec prisma migrate dev",
     "db:deploy": "pnpm --filter api exec prisma migrate deploy",
     "db:studio": "pnpm --filter api exec prisma studio",
     "db:generate": "pnpm --filter api exec prisma generate",
-
+    "test": "pnpm -r run test",
+    "test:e2e": "playwright test",
+    "test:all": "pnpm -r run test && playwright test",
     "prepare": "husky"
   },
-
   "devDependencies": {
     "@playwright/test": "^1.61.1",
     "@types/express": "^5.0.6",
@@ -30,6 +28,7 @@
     "concurrently": "^8.2.0",
     "husky": "^9.1.7",
     "prisma": "^5.22.0",
+    "turbo": "^2.10.4",
     "typescript": "^6.0.3"
   },
   "dependencies": {

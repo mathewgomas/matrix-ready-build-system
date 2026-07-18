@@ -3,11 +3,14 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-  "dev": "nodemon src/server.js",
-  "start": "node src/server.js",
+  "dev": "tsx watch src/server.js",
+  "start": "node --enable-source-maps dist/server.js",
   "lint": "eslint src",
-  "build": "echo \"API build completed\""
-  },
+  "build": "tsc -p tsconfig.json",
+  "test": "vitest run",
+  "test:watch": "vitest",
+  "test:coverage": "vitest run --coverage"
+},
   "dependencies": {
     "@prisma/client": "^5.22.0",
     "bcrypt": "^6.0.0",
@@ -22,9 +25,12 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@vitest/coverage-v8": "^4.1.10",
     "eslint": "^9.39.4",
     "globals": "^17.7.0",
     "nodemon": "^3.1.14",
-    "prisma": "^5.22.0"
+    "prisma": "^5.22.0",
+    "tsx": "^4.23.0",
+    "vitest": "^4.1.10"
   }
 }
