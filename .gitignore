@@ -7,6 +7,7 @@ node_modules
 .next
 dist
 build
+apps/api/dist/
 
 # env files
 .env
@@ -35,7 +36,7 @@ backend/
 fullstack-monorepo-public/
 
 # Playwright
-/test-results/
+test-results/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
@@ -52,3 +53,6 @@ node_modules/
 
 # Logs
 *.log
+.turbo/
+apps/api/tests/**/*.js
+apps/api/tests/**/*.js.map
