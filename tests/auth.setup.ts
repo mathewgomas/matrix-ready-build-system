@@ -13,5 +13,12 @@ setup("authenticate", async ({ page }) => {
   if (!res.ok()) {
     throw new Error(`Auth setup failed: ${res.status()} ${await res.text()}`);
   }
+  const { token } = await res.json();
+
+  // Visit the app so we have an origin to attach localStorage to,
+  // matching what the real login flow does client-side.
+  await page.goto("/login");
+  await page.evaluate((t) => localStorage.setItem("token", t), token);
+
   await page.context().storageState({ path: authFile });
 });
