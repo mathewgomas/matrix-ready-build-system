@@ -7,12 +7,11 @@ test("user can login", async ({ page }) => {
   await page.fill('input[type="email"]', "free@demo.com");
   await page.fill('input[type="password"]', "123456");
 
-  page.on("response", async (response) => {
-    if (response.url().includes("/api/auth/login")) {
-      console.log("STATUS:", response.status());
-      console.log("BODY:", await response.text());
-    }
-  });
+  page.on("response", (response) => {
+  if (response.url().includes("/api/auth/login")) {
+    console.log("STATUS:", response.status());
+  }
+});
 
   await page.click('button[type="submit"]');
 
