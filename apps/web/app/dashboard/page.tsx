@@ -20,7 +20,6 @@ const API = process.env.NEXT_PUBLIC_API_URL;
 export default function DashboardPage() {
   const router = useRouter();
 
-// ✅ ADD HERE
 console.log("✅ API:", API);
 
 interface DashboardData {
@@ -283,6 +282,7 @@ if (!loading && !user) {
         <button
   onClick={() => {
     document.cookie = "token=; Max-Age=0; path=/";
+    localStorage.removeItem("token");
     window.location.href = "/login";
   }}
   className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 hover-scale"
