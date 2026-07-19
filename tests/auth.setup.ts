@@ -1,8 +1,8 @@
 import { test as setup } from "@playwright/test";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
-const TEST_EMAIL = process.env.TEST_USER_EMAIL || "test@mail.com";
-const TEST_PASSWORD = process.env.TEST_USER_PASSWORD || "x";
+const TEST_EMAIL = process.env.TEST_USER_EMAIL || "free@demo.com";
+const TEST_PASSWORD = process.env.TEST_USER_PASSWORD || "123456";
 
 const authFile = "playwright/.auth/user.json";
 
