@@ -1,18 +1,21 @@
+import bcrypt from "bcryptjs";
 import prisma from "../apps/api/src/lib/prisma.js";
 
 async function main() {
+  const hashedPassword = await bcrypt.hash("123456", 10);
+
   await prisma.user.createMany({
     data: [
       {
         email: "free@demo.com",
-        password: "123456", // ✅ REQUIRED
-        name: "Free User",  // ✅ REQUIRED
+        password: hashedPassword,
+        name: "Free User",
         plan: "FREE",
       },
       {
         email: "pro@demo.com",
-        password: "123456", // ✅ REQUIRED
-        name: "Pro User",   // ✅ REQUIRED
+        password: hashedPassword,
+        name: "Pro User",
         plan: "PRO",
       },
     ],
