@@ -3,19 +3,28 @@ import { defineConfig, devices } from "@playwright/test";
 export default defineConfig({
   webServer: [
     {
-      command: "pnpm --filter api dev",
-      url: "http://localhost:4000",
-      reuseExistingServer: !process.env.CI,
-      timeout: 120 * 1000,
+  command: "pnpm --filter api dev",
+  url: "http://localhost:4000",
+  reuseExistingServer: !process.env.CI,
+  timeout: 120 * 1000,
+  env: {
+    ...process.env,
+    JWT_SECRET: process.env.JWT_SECRET || "ci_test_secret",
+    DATABASE_URL: process.env.DATABASE_URL,
+    NODE_ENV: "test",
+  },
+},
+      {
+    command: "pnpm --filter web dev",
+    url: "http://localhost:3000",
+    reuseExistingServer: !process.env.CI,
+    timeout: 120 * 1000,
+    env: {
+      ...process.env,
     },
-    {
-      command: "pnpm --filter web dev",
-      url: "http://localhost:3000",
-      reuseExistingServer: !process.env.CI,
-      timeout: 120 * 1000,
-    },
-  ],
-  testDir: "./tests",
+  },
+],
+testDir: "./tests",
   reporter: "html",
   use: {
     baseURL: "http://localhost:3000",
