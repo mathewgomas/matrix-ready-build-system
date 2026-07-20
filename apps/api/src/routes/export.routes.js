@@ -21,10 +21,7 @@ router.get("/csv", protect, async (req, res) => {
 
     const revenue = revenueAgg._sum.amount || 0;
 
-    const csv = [
-      "Users,Orders,Revenue",
-      `${users},${orders},${revenue}`,
-    ].join("\n");
+    const csv = ["Users,Orders,Revenue", `${users},${orders},${revenue}`].join("\n");
 
     res.header("Content-Type", "text/csv");
     res.attachment("metrics.csv");

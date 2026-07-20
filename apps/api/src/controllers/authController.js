@@ -42,25 +42,21 @@ export const login = async (req, res) => {
       return res.status(401).json({ error: "Invalid password" });
     }
 
-    const token = jwt.sign(
-      { userId: user.id },
-      JWT_SECRET,
-      { expiresIn: "7d" }
-    );
+    const token = jwt.sign({ userId: user.id }, JWT_SECRET, { expiresIn: "7d" });
 
     res.json({ token, user });
   } catch (error) {
-  console.error("LOGIN ERROR:", error);
+    console.error("LOGIN ERROR:", error);
 
-  res.status(500).json({
-    error: "Login failed",
-    ...(process.env.NODE_ENV !== "production" && { details: error.message }),
-  });
-}
+    res.status(500).json({
+      error: "Login failed",
+      ...(process.env.NODE_ENV !== "production" && { details: error.message }),
+    });
+  }
 };
 export const logout = (req, res) => {
   res.clearCookie("token", {
-	  httpOnly: true,
+    httpOnly: true,
     sameSite: "lax",
   });
 

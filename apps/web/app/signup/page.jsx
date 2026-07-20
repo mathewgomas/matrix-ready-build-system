@@ -33,7 +33,6 @@ export default function SignupPage() {
       setTimeout(() => {
         window.location.href = "/login";
       }, 1000);
-
     } catch (err) {
       console.error(err);
       setMessage("Network error ❌");
@@ -45,18 +44,10 @@ export default function SignupPage() {
       <h2>Signup</h2>
 
       <form onSubmit={handleSignup}>
-        <input
-          placeholder="Name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
+        <input placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} />
         <br />
 
-        <input
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
+        <input placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
         <br />
 
         <input

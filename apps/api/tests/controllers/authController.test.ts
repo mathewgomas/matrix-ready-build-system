@@ -1,10 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import {
-  login,
-  register,
-} from "../../src/controllers/authController.js";
+import { login, register } from "../../src/controllers/authController.js";
 import prisma from "../../src/lib/prisma.js";
 
 vi.mock("jsonwebtoken", () => ({
@@ -16,9 +13,9 @@ vi.mock("jsonwebtoken", () => ({
 vi.mock("../../src/lib/prisma.js", () => ({
   default: {
     user: {
-  findUnique: vi.fn(),
-  create: vi.fn(),
-},
+      findUnique: vi.fn(),
+      create: vi.fn(),
+    },
   },
 }));
 
@@ -30,41 +27,41 @@ vi.mock("bcryptjs", () => ({
 }));
 
 describe("login", () => {
-	it("returns token for valid credentials", async () => {
-  (prisma.user.findUnique as any).mockResolvedValue({
-    id: 1,
-    email: "test@example.com",
-    password: "hashed-password",
-  });
-
-  (bcrypt.compare as any).mockResolvedValue(true);
-
-  (jwt.sign as any).mockReturnValue("fake-jwt-token");
-
-  const req = {
-    body: {
-      email: "test@example.com",
-      password: "password123",
-    },
-  };
-
-  const res = {
-    json: vi.fn(),
-  };
-
-  await login(req as any, res as any);
-
-  expect(jwt.sign).toHaveBeenCalled();
-
-  expect(res.json).toHaveBeenCalledWith({
-    token: "fake-jwt-token",
-    user: {
+  it("returns token for valid credentials", async () => {
+    (prisma.user.findUnique as any).mockResolvedValue({
       id: 1,
       email: "test@example.com",
       password: "hashed-password",
-    },
+    });
+
+    (bcrypt.compare as any).mockResolvedValue(true);
+
+    (jwt.sign as any).mockReturnValue("fake-jwt-token");
+
+    const req = {
+      body: {
+        email: "test@example.com",
+        password: "password123",
+      },
+    };
+
+    const res = {
+      json: vi.fn(),
+    };
+
+    await login(req as any, res as any);
+
+    expect(jwt.sign).toHaveBeenCalled();
+
+    expect(res.json).toHaveBeenCalledWith({
+      token: "fake-jwt-token",
+      user: {
+        id: 1,
+        email: "test@example.com",
+        password: "hashed-password",
+      },
+    });
   });
-});
   it("returns 401 when user does not exist", async () => {
     (prisma.user.findUnique as any).mockResolvedValue(null);
 
@@ -121,10 +118,8 @@ describe("login", () => {
 });
 
 describe("register", () => {
-	  it("creates a new user", async () => {
-    (bcrypt.hash as any).mockResolvedValue(
-      "hashed-password"
-    );
+  it("creates a new user", async () => {
+    (bcrypt.hash as any).mockResolvedValue("hashed-password");
 
     (prisma.user.create as any).mockResolvedValue({
       id: 1,
@@ -147,10 +142,7 @@ describe("register", () => {
 
     await register(req as any, res as any);
 
-    expect(bcrypt.hash).toHaveBeenCalledWith(
-      "password123",
-      10
-    );
+    expect(bcrypt.hash).toHaveBeenCalledWith("password123", 10);
 
     expect(prisma.user.create).toHaveBeenCalled();
 
@@ -164,13 +156,9 @@ describe("register", () => {
     });
   });
   it("returns 500 when registration fails", async () => {
-    (bcrypt.hash as any).mockResolvedValue(
-      "hashed-password"
-    );
+    (bcrypt.hash as any).mockResolvedValue("hashed-password");
 
-    (prisma.user.create as any).mockRejectedValue(
-      new Error("Database error")
-    );
+    (prisma.user.create as any).mockRejectedValue(new Error("Database error"));
 
     const req = {
       body: {

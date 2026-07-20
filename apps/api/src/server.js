@@ -7,7 +7,7 @@ import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 
-import bcrypt from "bcryptjs";      
+import bcrypt from "bcryptjs";
 
 import prisma from "./lib/prisma.js";
 import { logRequest } from "./lib/logRequest.js";
@@ -24,13 +24,12 @@ const app = express();
 console.log("✅ DATABASE_URL:", process.env.DATABASE_URL);
 
 // ✅ FIXED CORS (IMPORTANT 🔥)
-app.use(cors({
-  origin: [
-    "http://localhost:3000",
-    "https://matrix-db.onrender.com",
-  ],
-  credentials: true,
-}));
+app.use(
+  cors({
+    origin: ["http://localhost:3000", "https://matrix-db.onrender.com"],
+    credentials: true,
+  })
+);
 
 app.use(express.json());
 app.use(cookieParser());
@@ -87,16 +86,15 @@ app.post("/register", async (req, res) => {
     });
 
     res.json({ message: "User registered ✅" });
-
   } catch (err) {
-      console.error(err);
+    console.error(err);
 
-      return res.status(400).json({
-        success: false,
-        message: "Server error",
-      });
-    }
-  });
+    return res.status(400).json({
+      success: false,
+      message: "Server error",
+    });
+  }
+});
 app.get("/api/user/me", protect, async (req, res) => {
   try {
     const user = await prisma.user.findUnique({
@@ -131,7 +129,7 @@ app.get("/api/user/me", protect, async (req, res) => {
 app.get("/api/test-log", async (req, res) => {
   const start = Date.now();
 
-  await new Promise(r => setTimeout(r, 120));
+  await new Promise((r) => setTimeout(r, 120));
 
   await logRequest({
     model: "demo-model",
@@ -164,7 +162,6 @@ async function startServer() {
     app.listen(PORT, () => {
       console.log(`✅ API running on port ${PORT}`);
     });
-
   } catch (err) {
     console.error("❌ Failed to start server", err);
     process.exit(1);
@@ -196,7 +193,6 @@ app.post("/users/sync", async (req, res) => {
     });
 
     res.json(newUser);
-
   } catch (err) {
     console.error("User sync error:", err);
 
@@ -206,4 +202,3 @@ app.post("/users/sync", async (req, res) => {
   }
 });
 startServer();
-

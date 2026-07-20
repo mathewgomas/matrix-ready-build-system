@@ -12,43 +12,41 @@ router.get("/profile", protect, getProfile);
 router.put("/profile", protect, async (req, res) => {
   try {
     if (process.env.NODE_ENV === "development") {
-  console.log("USER:", req.user);
-  console.log("BODY:", req.body);
-}
+      console.log("USER:", req.user);
+      console.log("BODY:", req.body);
+    }
 
     const { name } = req.body;
 
-if (!name || !name.trim()) {
-  return res.status(400).json({
-    success: false,
-    message: "Name is required",
-  });
-}
+    if (!name || !name.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "Name is required",
+      });
+    }
 
-const user = await prisma.user.update({
-  where: {
-    id: req.user.id,
-  },
-  data: {
-    name,
-  },
-  select: {
-    id: true,
-    email: true,
-    name: true,
-    createdAt: true,
-    plan: true,
-    usage: true,
-  },
-});
+    const user = await prisma.user.update({
+      where: {
+        id: req.user.id,
+      },
+      data: {
+        name,
+      },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        createdAt: true,
+        plan: true,
+        usage: true,
+      },
+    });
 
-return res.json({
-  success: true,
-  message: "Profile updated successfully",
-  data: user,
-});
-
-  
+    return res.json({
+      success: true,
+      message: "Profile updated successfully",
+      data: user,
+    });
   } catch (err) {
     console.error("🔥 Profile update error:", err);
 

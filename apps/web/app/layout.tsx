@@ -7,11 +7,7 @@ export const metadata: Metadata = {
   title: "MyApp — Analytics Dashboard",
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body>

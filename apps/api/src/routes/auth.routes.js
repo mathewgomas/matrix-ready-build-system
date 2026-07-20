@@ -32,9 +32,9 @@ router.post("/register", async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({
-  error: "Registration failed",
-  details: err.message
-});
+      error: "Registration failed",
+      details: err.message,
+    });
   }
 });
 
@@ -68,7 +68,6 @@ router.post("/signup", async (req, res) => {
       message: "User created ✅",
       user,
     });
-
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Signup failed" });
@@ -88,58 +87,50 @@ router.post("/login", async (req, res) => {
     });
 
     if (!user) {
-  console.log("❌ User not found:", email);
+      console.log("❌ User not found:", email);
 
-  return res.status(400).json({
-    error: "User not found",
-  });
-}
+      return res.status(400).json({
+        error: "User not found",
+      });
+    }
 
     // ✅ Check password
     const valid = await bcrypt.compare(password, user.password);
 
     if (!valid) {
-  console.log("❌ Invalid password:", email);
+      console.log("❌ Invalid password:", email);
 
-  return res.status(400).json({
-    error: "Invalid password",
-  });
-}
+      return res.status(400).json({
+        error: "Invalid password",
+      });
+    }
 
     // ✅ Create JWT token
-const token = jwt.sign(
-  { userId: user.id },
-  process.env.JWT_SECRET || "secret",
-  { expiresIn: "7d" }
-);
+    const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET || "secret", {
+      expiresIn: "7d",
+    });
 
-// ✅ Set cookie ✅
-res.cookie("token", token, {
-  httpOnly: true,
-  secure: false, // ✅ set true in production (HTTPS)
-  sameSite: "lax",
-  maxAge: 7 * 24 * 60 * 60 * 1000,
-});
+    // ✅ Set cookie ✅
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: false, // ✅ set true in production (HTTPS)
+      sameSite: "lax",
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
 
-// ✅ remove password
-const { password: userPassword, ...safeUser } = user;
-void userPassword;
+    // ✅ remove password
+    const { password: userPassword, ...safeUser } = user;
+    void userPassword;
 
-// ✅ send ONLY user (no token)
+    // ✅ send ONLY user (no token)
 
-console.log(
-  "✅ Login successful:",
-  user.email,
-  "| Plan:",
-  user.plan
-);
+    console.log("✅ Login successful:", user.email, "| Plan:", user.plan);
 
-res.json({
-  message: "Login successful ✅",
-  token,
-  user: safeUser,
-});
-
+    res.json({
+      message: "Login successful ✅",
+      token,
+      user: safeUser,
+    });
   } catch (err) {
     console.error("🔥 Login error:", err);
     res.status(500).json({ error: "Login failed" });
@@ -148,4 +139,3 @@ res.json({
 
 router.post("/logout", logout);
 export default router;
-

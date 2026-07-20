@@ -18,67 +18,67 @@ vi.mock("jsonwebtoken", () => ({
 }));
 
 describe("protect middleware", () => {
-	it("should reject users that do not exist", async () => {
-  (jwt.verify as any).mockReturnValue({
-    userId: 123,
+  it("should reject users that do not exist", async () => {
+    (jwt.verify as any).mockReturnValue({
+      userId: 123,
+    });
+
+    (prisma.user.findUnique as any).mockResolvedValue(null);
+
+    const req = {
+      headers: {
+        authorization: "Bearer fake-token",
+      },
+    };
+
+    const res = {
+      status: vi.fn().mockReturnThis(),
+      json: vi.fn(),
+    };
+
+    const next = vi.fn();
+
+    await protect(req as any, res as any, next);
+
+    expect(res.status).toHaveBeenCalledWith(401);
+
+    expect(res.json).toHaveBeenCalledWith({
+      success: false,
+      message: "User not found",
+    });
+
+    expect(next).not.toHaveBeenCalled();
   });
 
-  (prisma.user.findUnique as any).mockResolvedValue(null);
+  it("should reject invalid tokens", async () => {
+    (jwt.verify as any).mockImplementation(() => {
+      throw new Error("Invalid token");
+    });
 
-  const req = {
-    headers: {
-      authorization: "Bearer fake-token",
-    },
-  };
+    const req = {
+      headers: {
+        authorization: "Bearer bad-token",
+      },
+    };
 
-  const res = {
-    status: vi.fn().mockReturnThis(),
-    json: vi.fn(),
-  };
+    const res = {
+      status: vi.fn().mockReturnThis(),
+      json: vi.fn(),
+    };
 
-  const next = vi.fn();
+    const next = vi.fn();
 
-  await protect(req as any, res as any, next);
+    await protect(req as any, res as any, next);
 
-  expect(res.status).toHaveBeenCalledWith(401);
+    expect(res.status).toHaveBeenCalledWith(401);
 
-  expect(res.json).toHaveBeenCalledWith({
-    success: false,
-    message: "User not found",
+    expect(res.json).toHaveBeenCalledWith({
+      success: false,
+      message: "Invalid token",
+    });
+
+    expect(next).not.toHaveBeenCalled();
   });
-
-  expect(next).not.toHaveBeenCalled();
-});
-
-	it("should reject invalid tokens", async () => {
-  (jwt.verify as any).mockImplementation(() => {
-    throw new Error("Invalid token");
-  });
-
-  const req = {
-    headers: {
-      authorization: "Bearer bad-token",
-    },
-  };
-
-  const res = {
-    status: vi.fn().mockReturnThis(),
-    json: vi.fn(),
-  };
-
-  const next = vi.fn();
-
-  await protect(req as any, res as any, next);
-
-  expect(res.status).toHaveBeenCalledWith(401);
-
-  expect(res.json).toHaveBeenCalledWith({
-    success: false,
-    message: "Invalid token",
-  });
-
-  expect(next).not.toHaveBeenCalled();
-});
 
   it("should reject unauthenticated requests", async () => {
     const req = {

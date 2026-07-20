@@ -27,14 +27,11 @@ export default function ProfilePage() {
 
     async function fetchUser() {
       try {
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/user/me`,
-          {
-            headers: {
-              credentials: "include"
-            },
-          }
-        );
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/user/me`, {
+          headers: {
+            credentials: "include",
+          },
+        });
 
         const data = await res.json();
 
@@ -53,7 +50,6 @@ export default function ProfilePage() {
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
       <div className="bg-white border border-gray-200 rounded-xl p-8 w-full max-w-md shadow-sm">
-
         <div className="flex flex-col items-center mb-6">
           <div className="w-20 h-20 rounded-full bg-purple-100 flex items-center justify-center text-2xl font-medium text-purple-700 mb-3">
             {initials}
@@ -69,15 +65,13 @@ export default function ProfilePage() {
 
           <div className="flex justify-between">
             <span className="text-gray-500">User ID</span>
-            <span className="font-mono text-gray-800">
-              {userId ?? "—"}
-            </span>
+            <span className="font-mono text-gray-800">{userId ?? "—"}</span>
           </div>
         </div>
 
         <div className="mt-6 border-t border-gray-100 pt-6">
           <EditProfileForm />
-	</div>  
+        </div>
         {/* ✅ FIXED LOGOUT */}
         <button
           onClick={() => {
@@ -88,7 +82,6 @@ export default function ProfilePage() {
         >
           Logout
         </button>
-
       </div>
     </div>
   );

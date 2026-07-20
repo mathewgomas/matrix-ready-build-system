@@ -26,7 +26,6 @@ router.get("/", async (req, res) => {
       },
       chart: [],
     });
-
   } catch (err) {
     console.error("Dashboard error:", err);
     res.status(500).json({ error: "Server error" });

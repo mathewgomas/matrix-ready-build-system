@@ -11,10 +11,7 @@ export const protect = async (req, res, next) => {
   try {
     let token;
 
-    if (
-      req.headers.authorization &&
-      req.headers.authorization.startsWith("Bearer ")
-    ) {
+    if (req.headers.authorization && req.headers.authorization.startsWith("Bearer ")) {
       token = req.headers.authorization.split(" ")[1];
     } else if (req.cookies?.token) {
       token = req.cookies.token;
@@ -30,15 +27,15 @@ export const protect = async (req, res, next) => {
     const decoded = jwt.verify(token, JWT_SECRET);
 
     const user = await prisma.user.findUnique({
-  where: { id: decoded.userId },
-  select: {
-    id: true,
-    email: true,
-    name: true,
-    plan: true,
-    usage: true,
-  },
-});
+      where: { id: decoded.userId },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        plan: true,
+        usage: true,
+      },
+    });
 
     if (!user) {
       return res.status(401).json({
@@ -48,13 +45,13 @@ export const protect = async (req, res, next) => {
     }
 
     if (process.env.NODE_ENV === "development") {
-  console.log("Authenticated User:", {
-    id: user.id,
-    email: user.email,
-    plan: user.plan,
-    usage: user.usage,
-  });
-}
+      console.log("Authenticated User:", {
+        id: user.id,
+        email: user.email,
+        plan: user.plan,
+        usage: user.usage,
+      });
+    }
 
     req.user = user;
 

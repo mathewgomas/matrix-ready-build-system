@@ -87,5 +87,3 @@ it("rejects invalid tokens", () => {
 
   expect(next).not.toHaveBeenCalled();
 });
-
-

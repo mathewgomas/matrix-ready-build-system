@@ -5,13 +5,10 @@ export default function Charts({ data }: any) {
 
   return (
     <div className="mt-6 p-4 bg-white rounded-xl shadow">
-      <h2 className="text-sm font-semibold mb-2">
-        📈 Charts (placeholder)
-      </h2>
+      <h2 className="text-sm font-semibold mb-2">📈 Charts (placeholder)</h2>
 
       <p>Total Requests: {data.summary.total}</p>
       <p>Tokens: {data.summary.tokens}</p>
     </div>
   );
 }
-

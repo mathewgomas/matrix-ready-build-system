@@ -51,9 +51,7 @@ export default function Register() {
         onSubmit={handleRegister}
         className="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md"
       >
-        <h2 className="text-2xl font-bold mb-6 text-center">
-          📝 Create Account
-        </h2>
+        <h2 className="text-2xl font-bold mb-6 text-center">📝 Create Account</h2>
 
         <input
           type="text"
@@ -86,11 +84,7 @@ export default function Register() {
           Register
         </button>
 
-        {message && (
-          <p className="mt-4 text-center text-sm text-gray-700">
-            {message}
-          </p>
-        )}
+        {message && <p className="mt-4 text-center text-sm text-gray-700">{message}</p>}
 
         <p className="mt-4 text-center text-sm">
           Already have an account?{" "}

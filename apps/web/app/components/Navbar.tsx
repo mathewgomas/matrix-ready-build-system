@@ -18,11 +18,7 @@ function getServerSnapshot() {
 }
 
 export default function Navbar() {
-  const isLoggedIn = useSyncExternalStore(
-    subscribe,
-    getSnapshot,
-    getServerSnapshot
-  );
+  const isLoggedIn = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   return (
     <nav className="flex justify-between items-center px-6 py-4 bg-white shadow-md">

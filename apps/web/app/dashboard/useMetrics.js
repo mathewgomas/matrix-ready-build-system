@@ -9,9 +9,9 @@ export function useMetrics() {
     const load = async () => {
       try {
         const [summary, recent, share] = await Promise.all([
-          fetch(`${BASE}/summary`).then(r => r.json()),
-          fetch(`${BASE}/recent`).then(r => r.json()),
-          fetch(`${BASE}/model-share`).then(r => r.json()),
+          fetch(`${BASE}/summary`).then((r) => r.json()),
+          fetch(`${BASE}/recent`).then((r) => r.json()),
+          fetch(`${BASE}/model-share`).then((r) => r.json()),
         ]);
         setData({ summary, recent, share });
       } catch (e) {

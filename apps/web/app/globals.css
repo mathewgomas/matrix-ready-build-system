@@ -52,14 +52,16 @@ input,
 button {
   -webkit-appearance: none;
   appearance: none;
-/* ✅ Smooth UI transitions */
-* {
-  transition: all 0.15s ease-in-out;
-/* ✅ Hover scale effect */
-.hover-scale {
-  transition: transform 0.15s ease-in-out;
-}
+  /* ✅ Smooth UI transitions */
+  * {
+    transition: all 0.15s ease-in-out;
+    /* ✅ Hover scale effect */
+    .hover-scale {
+      transition: transform 0.15s ease-in-out;
+    }
 
-.hover-scale:hover {
-  transform: scale(1.02);
-}}}
+    .hover-scale:hover {
+      transform: scale(1.02);
+    }
+  }
+}

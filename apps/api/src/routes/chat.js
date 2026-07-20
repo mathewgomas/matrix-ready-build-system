@@ -49,7 +49,6 @@ r.post("/", async (req, res) => {
       usage: json.usage,
       latencyMs: Date.now() - start,
     });
-
   } catch (err) {
     await logRequest({
       model,

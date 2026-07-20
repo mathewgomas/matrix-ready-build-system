@@ -3,39 +3,27 @@ import Link from "next/link";
 export default function HomePage() {
   return (
     <main className="min-h-screen bg-gray-50">
-
       {/* ✅ HERO */}
       <section className="max-w-6xl mx-auto px-6 py-24 text-center">
-        <h1 className="text-5xl font-bold text-gray-900">
-          AI Analytics Dashboard
-        </h1>
+        <h1 className="text-5xl font-bold text-gray-900">AI Analytics Dashboard</h1>
 
         <p className="mt-6 text-lg text-gray-600 max-w-2xl mx-auto">
-          Monitor AI requests, tokens, revenue and performance
-          in one unified dashboard.
+          Monitor AI requests, tokens, revenue and performance in one unified dashboard.
         </p>
 
         <div className="mt-8 flex justify-center gap-4">
-          <Link
-            href="/register"
-            className="px-6 py-3 bg-black text-white rounded-lg"
-          >
+          <Link href="/register" className="px-6 py-3 bg-black text-white rounded-lg">
             Start Free Today
           </Link>
 
-          <Link
-            href="/login"
-            className="px-6 py-3 border border-gray-300 rounded-lg"
-          >
+          <Link href="/login" className="px-6 py-3 border border-gray-300 rounded-lg">
             Login
           </Link>
         </div>
       </section>
       {/* ✅ DASHBOARD PREVIEW */}
       <section className="max-w-6xl mx-auto px-6 pb-20 text-center">
-        <h2 className="text-3xl font-semibold mb-6">
-          See Everything in Real Time
-        </h2>
+        <h2 className="text-3xl font-semibold mb-6">See Everything in Real Time</h2>
 
         <div className="bg-white rounded-xl shadow p-6">
           <p>Users: 1,245</p>
@@ -47,38 +35,27 @@ export default function HomePage() {
       {/* ✅ FEATURES */}
       <section className="max-w-6xl mx-auto px-6 pb-24">
         <div className="grid md:grid-cols-3 gap-6">
-
           <div className="bg-white p-6 rounded-xl shadow-sm">
             <h3 className="font-semibold text-lg">Analytics</h3>
-            <p className="mt-2 text-gray-600">
-              Track requests, tokens and latency.
-            </p>
+            <p className="mt-2 text-gray-600">Track requests, tokens and latency.</p>
           </div>
 
           <div className="bg-white p-6 rounded-xl shadow-sm">
             <h3 className="font-semibold text-lg">Payments</h3>
-            <p className="mt-2 text-gray-600">
-              Upgrade users using Razorpay.
-            </p>
+            <p className="mt-2 text-gray-600">Upgrade users using Razorpay.</p>
           </div>
 
           <div className="bg-white p-6 rounded-xl shadow-sm">
             <h3 className="font-semibold text-lg">Admin Tools</h3>
-            <p className="mt-2 text-gray-600">
-              Manage plans and users.
-            </p>
+            <p className="mt-2 text-gray-600">Manage plans and users.</p>
           </div>
-
         </div>
       </section>
       {/* ✅ PRICING */}
       <section className="max-w-6xl mx-auto px-6 pb-24 text-center">
-        <h2 className="text-3xl font-semibold mb-8">
-          Pricing
-        </h2>
+        <h2 className="text-3xl font-semibold mb-8">Pricing</h2>
 
         <div className="grid md:grid-cols-2 gap-6">
-
           <div className="bg-white p-6 rounded-xl border">
             <h3 className="text-xl font-semibold">FREE</h3>
             <p className="text-gray-600 mt-2">₹0/month</p>
@@ -108,57 +85,48 @@ export default function HomePage() {
               Upgrade
             </Link>
           </div>
-
         </div>
       </section>
       {/* ✅ TESTIMONIALS */}
       <section className="max-w-6xl mx-auto px-6 pb-24 text-center">
-        <h2 className="text-3xl font-semibold mb-8">
-          What Users Say
-        </h2>
+        <h2 className="text-3xl font-semibold mb-8">What Users Say</h2>
 
         <div className="grid md:grid-cols-3 gap-6">
-
           <div className="bg-white p-6 rounded-xl shadow">
             ⭐⭐⭐⭐⭐
-            <p className="mt-2 text-gray-600">
-              &quot;Amazing insights into our AI usage.&quot;
-            </p>
+            <p className="mt-2 text-gray-600">&quot;Amazing insights into our AI usage.&quot;</p>
           </div>
 
           <div className="bg-white p-6 rounded-xl shadow">
             ⭐⭐⭐⭐⭐
-            <p className="mt-2 text-gray-600">
-              &quot;Helped us scale faster.&quot;
-            </p>
+            <p className="mt-2 text-gray-600">&quot;Helped us scale faster.&quot;</p>
           </div>
 
           <div className="bg-white p-6 rounded-xl shadow">
             ⭐⭐⭐⭐⭐
-            <p className="mt-2 text-gray-600">
-              &quot;Best dashboard for analytics.&quot;
-            </p>
+            <p className="mt-2 text-gray-600">&quot;Best dashboard for analytics.&quot;</p>
           </div>
-
         </div>
       </section>
-    {/* ✅ FAQ */}
+      {/* ✅ FAQ */}
       <section className="max-w-4xl mx-auto px-6 pb-24">
-        <h2 className="text-3xl font-semibold mb-8 text-center">
-          FAQ
-        </h2>
+        <h2 className="text-3xl font-semibold mb-8 text-center">FAQ</h2>
 
         <div className="space-y-4 text-gray-600">
-          <p><strong>Is it free?</strong> Yes, free plan available.</p>
-          <p><strong>How to upgrade?</strong> Use Razorpay billing.</p>
-          <p><strong>Can I cancel?</strong> Anytime.</p>
+          <p>
+            <strong>Is it free?</strong> Yes, free plan available.
+          </p>
+          <p>
+            <strong>How to upgrade?</strong> Use Razorpay billing.
+          </p>
+          <p>
+            <strong>Can I cancel?</strong> Anytime.
+          </p>
         </div>
       </section>
       {/* ✅ CTA */}
       <section className="bg-black text-white text-center py-16">
-        <h2 className="text-3xl font-bold">
-          Ready to grow your AI business?
-        </h2>
+        <h2 className="text-3xl font-bold">Ready to grow your AI business?</h2>
 
         <Link
           href="/register"
@@ -171,8 +139,6 @@ export default function HomePage() {
       <footer className="text-center text-sm text-gray-400 py-6">
         © 2026 AI Analytics Dashboard
       </footer>
-
     </main>
   );
 }
-

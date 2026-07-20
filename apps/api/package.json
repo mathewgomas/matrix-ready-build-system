@@ -3,14 +3,14 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-  "dev": "tsx watch src/server.js",
-  "start": "node --enable-source-maps dist/server.js",
-  "lint": "eslint src",
-  "build": "tsc -p tsconfig.json",
-  "test": "vitest run",
-  "test:watch": "vitest",
-  "test:coverage": "vitest run --coverage"
-},
+    "dev": "tsx watch src/server.js",
+    "start": "node --enable-source-maps dist/server.js",
+    "lint": "eslint src",
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
+  },
   "dependencies": {
     "@prisma/client": "^5.22.0",
     "bcrypt": "^6.0.0",

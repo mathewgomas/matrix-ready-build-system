@@ -12,10 +12,7 @@ export const requireAuth = (req, res, next) => {
     const token = authHeader.split(" ")[1];
 
     // ✅ Verify token
-    const decoded = jwt.verify(
-      token,
-      process.env.JWT_SECRET || "secret"
-    );
+    const decoded = jwt.verify(token, process.env.JWT_SECRET || "secret");
 
     // ✅ Attach user to request
     req.user = {
@@ -23,9 +20,7 @@ export const requireAuth = (req, res, next) => {
     };
 
     next();
-
   } catch {
     return res.status(401).json({ error: "Invalid token" });
   }
 };
-

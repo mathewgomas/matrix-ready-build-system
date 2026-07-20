@@ -3,59 +3,49 @@
 import { useEffect, useState } from "react";
 
 export default function EditProfileForm() {
-
-	type User = {
-  id: string;
-  email: string;
-  name?: string;
-  plan?: string;
-};
+  type User = {
+    id: string;
+    email: string;
+    name?: string;
+    plan?: string;
+  };
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
 
   // ✅ Fetch profile
   useEffect(() => {
-  fetch(
-    `${process.env.NEXT_PUBLIC_API_URL}/api/user/me`,
-    {
+    fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/user/me`, {
       credentials: "include",
-    }
-  )
-    .then((res) => res.json())
-    .then((data) => {
-      setUser(data);
-      setLoading(false);
     })
-    .catch(() => {
-      setMessage("Failed to load profile ❌");
-      setLoading(false);
-    });
-}, []);
+      .then((res) => res.json())
+      .then((data) => {
+        setUser(data);
+        setLoading(false);
+      })
+      .catch(() => {
+        setMessage("Failed to load profile ❌");
+        setLoading(false);
+      });
+  }, []);
 
   // ✅ Handle input change
-  const handleChange = (
-  e: React.ChangeEvent<HTMLInputElement>
-) => {
-  if (!user) return;
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!user) return;
 
-  setUser({
-    ...user,
-    [e.target.name]: e.target.value,
-  });
-};
+    setUser({
+      ...user,
+      [e.target.name]: e.target.value,
+    });
+  };
 
   // ✅ Submit update
-  const handleSubmit = async (
-  e: React.FormEvent<HTMLFormElement>
-) => {
-  e.preventDefault();
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
 
-  if (!user) return;
+    if (!user) return;
 
-  const res = await fetch(
-    `${process.env.NEXT_PUBLIC_API_URL}/api/user/profile`,
-    {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/user/profile`, {
       method: "PUT",
       credentials: "include",
       headers: {
@@ -64,15 +54,14 @@ export default function EditProfileForm() {
       body: JSON.stringify({
         name: user.name,
       }),
-    }
-  );
+    });
 
-  if (res.ok) {
-    setMessage("✅ Profile updated");
-  } else {
-    setMessage("❌ Update failed");
-  }
-};
+    if (res.ok) {
+      setMessage("✅ Profile updated");
+    } else {
+      setMessage("❌ Update failed");
+    }
+  };
 
   if (loading) return <p>Loading...</p>;
   if (!user) return <p>No user data</p>;
@@ -96,28 +85,23 @@ export default function EditProfileForm() {
           className="border p-2 w-full bg-gray-100 rounded"
         />
 
-        <button className="bg-blue-600 text-white px-4 py-2 rounded">
-          Save Changes
-        </button>
+        <button className="bg-blue-600 text-white px-4 py-2 rounded">Save Changes</button>
       </form>
 
       <p>{message}</p>
 
       {/* ✅ Logout Button */}
       <button
-  onClick={async () => {
-    await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/api/auth/logout`,
-      {
-        method: "POST",
-        credentials: "include",
-      }
-    );
-  }}
-  className="bg-red-500 text-white px-4 py-2 rounded"
->
-  Logout
-</button>
+        onClick={async () => {
+          await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/logout`, {
+            method: "POST",
+            credentials: "include",
+          });
+        }}
+        className="bg-red-500 text-white px-4 py-2 rounded"
+      >
+        Logout
+      </button>
     </div>
   );
 }

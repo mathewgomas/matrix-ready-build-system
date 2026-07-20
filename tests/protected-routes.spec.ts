@@ -1,12 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-const PROTECTED_ROUTES = [
-  "/dashboard",
-  "/profile",
-  "/settings",
-  "/billing",
-  "/admin",
-];
+const PROTECTED_ROUTES = ["/dashboard", "/profile", "/settings", "/billing", "/admin"];
 
 test.describe("Protected routes (unauthenticated)", () => {
   test.use({ storageState: { cookies: [], origins: [] } });
