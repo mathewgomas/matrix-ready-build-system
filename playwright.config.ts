@@ -10,7 +10,9 @@ export default defineConfig({
   env: {
   ...process.env,
   JWT_SECRET: process.env.JWT_SECRET || "ci_test_secret",
-  DATABASE_URL: process.env.DATABASE_URL,
+  DATABASE_URL:
+    process.env.DATABASE_URL ||
+    "postgresql://myapp_user:ci_password@localhost:5432/myapp",
   NODE_ENV: "test",
 },
 },

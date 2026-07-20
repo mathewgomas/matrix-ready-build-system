@@ -73,8 +73,10 @@ jobs:
 
       - name: Debug env vars
         run: |
-          echo "JWT_SECRET is set: ${{ env.JWT_SECRET != '' }}"
-          node -e "console.log('JWT_SECRET from node:', process.env.JWT_SECRET)"
+          echo "DATABASE_URL exists: ${DATABASE_URL:+yes}"
+          echo "JWT_SECRET exists: ${JWT_SECRET:+yes}"
+          node -e "console.log('DATABASE_URL from node:', !!process.env.DATABASE_URL)"
+          node -e "console.log('JWT_SECRET from node:', !!process.env.JWT_SECRET)"  
 
       - name: Run E2E tests
         run: pnpm exec playwright test
