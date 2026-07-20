@@ -1,7 +1,8 @@
 node_modules
 .next
 .turbo
-coverage
-playwright-report
 dist
 build
+coverage
+playwright-report
+pnpm-lock.yaml
