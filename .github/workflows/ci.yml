@@ -27,6 +27,21 @@ jobs:
       FRONTEND_URL: http://localhost:3000
       NEXT_PUBLIC_API_URL: http://localhost:4000
       NODE_ENV: test
+        - name: Debug env vars
+  run: |
+    echo "DATABASE_URL exists: ${DATABASE_URL:+yes}"
+    echo "JWT_SECRET exists: ${JWT_SECRET:+yes}"
+    node -e "console.log('DATABASE_URL from node:', !!process.env.DATABASE_URL)"
+    node -e "console.log('JWT_SECRET from node:', !!process.env.JWT_SECRET)"
+    - name: Verify before Playwright
+  run: |
+    echo "$DATABASE_URL" | sed 's/:.*@/:***@/'
+    - name: Run E2E tests
+  env:
+    DATABASE_URL: ${{ env.DATABASE_URL }}
+    JWT_SECRET: ${{ env.JWT_SECRET }}
+    NODE_ENV: test
+  run: pnpm exec playwright test
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -92,9 +107,7 @@ jobs:
       
       - name: Show DATABASE_URL
         run: |
-          echo "DATABASE_URL exists: ${DATABASE_URL:+yes}"    
-      - name: Run E2E tests
-        run: pnpm exec playwright test
+          echo "DATABASE_URL exists: ${DATABASE_URL:+yes}"  
 
       - name: Upload Playwright report
         if: always()
