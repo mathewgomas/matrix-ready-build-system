@@ -8,11 +8,11 @@ export default defineConfig({
   reuseExistingServer: !process.env.CI,
   timeout: 120 * 1000,
   env: {
-    ...process.env,
-    JWT_SECRET: process.env.JWT_SECRET || "ci_test_secret",
-    DATABASE_URL: process.env.DATABASE_URL,
-    NODE_ENV: "test",
-  },
+  ...process.env,
+  JWT_SECRET: process.env.JWT_SECRET || "ci_test_secret",
+  DATABASE_URL: process.env.DATABASE_URL,
+  NODE_ENV: "test",
+},
 },
       {
     command: "pnpm --filter web dev",
