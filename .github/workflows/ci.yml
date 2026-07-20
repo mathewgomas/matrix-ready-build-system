@@ -61,6 +61,18 @@ jobs:
 
       - name: Seed database
         run: node prisma/seed.js
+      
+      - name: Wait for PostgreSQL
+        run: |
+          until pg_isready -h localhost -p 5432 -U myapp_user; do
+            echo "Waiting for PostgreSQL..."
+            sleep 2
+          done
+      - name: Test database connection
+        env:
+          PGPASSWORD: ci_password
+        run: |
+          psql -h localhost -U myapp_user -d myapp -c "SELECT 1;"    
 
       - name: Build
         run: pnpm build
@@ -77,7 +89,10 @@ jobs:
           echo "JWT_SECRET exists: ${JWT_SECRET:+yes}"
           node -e "console.log('DATABASE_URL from node:', !!process.env.DATABASE_URL)"
           node -e "console.log('JWT_SECRET from node:', !!process.env.JWT_SECRET)"  
-
+      
+      - name: Show DATABASE_URL
+        run: |
+          echo "DATABASE_URL exists: ${DATABASE_URL:+yes}"    
       - name: Run E2E tests
         run: pnpm exec playwright test
 
