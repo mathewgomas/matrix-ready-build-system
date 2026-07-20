@@ -71,15 +71,13 @@ jobs:
 
       - name: Install Playwright browsers
         run: pnpm exec playwright install --with-deps chromium
-      - name: Run E2E tests
-         env:
-               JWT_SECRET: ci_test_secret4
-               DATABASE_URL: postgresql://myapp_user:ci_password@localhost:5432/myapp
-               NODE_ENV: test
-               NEXT_PUBLIC_API_URL: http://localhost:4000
-        run: pnpm exec playwright test         
 
       - name: Run E2E tests
+        env:
+          JWT_SECRET: ci_test_secret
+          DATABASE_URL: postgresql://myapp_user:ci_password@localhost:5432/myapp
+          NODE_ENV: test
+          NEXT_PUBLIC_API_URL: http://localhost:4000
         run: pnpm exec playwright test
 
       - name: Upload Playwright report
