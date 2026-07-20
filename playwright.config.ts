@@ -1,5 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
+console.log("[CONFIG DEBUG] DATABASE_URL:", process.env.DATABASE_URL);
+console.log("[CONFIG DEBUG] JWT_SECRET set:", !!process.env.JWT_SECRET);
+
 export default defineConfig({
   webServer: [
     {
