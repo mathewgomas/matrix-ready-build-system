@@ -1,0 +1,15 @@
+## Highli*hts
+
+- Fixed Playwright environmen* propagation
+- Improved CI reliabi*ity
+- Added development workflow a*tomation
+
+## Challenges
+
+- JWT_SEC*ET unavailable in CI
+- PostgreSQL *tartup timing issues
+
+## Lessons L*arned
+
+- Explicit environment prop*gation is critical in CI
+- Husky a*d Prettier reduce configuration er*ors
