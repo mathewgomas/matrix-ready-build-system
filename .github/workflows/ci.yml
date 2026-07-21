@@ -76,6 +76,7 @@ jobs:
 
       - name: Install Playwright browsers
         run: pnpm exec playwright install --with-deps chromium
+
       - name: Wait for PostgreSQL
         run: |
           until pg_isready -h localhost -p 5432 -U myapp_user; do
@@ -93,6 +94,7 @@ jobs:
              -U myapp_user \
              -d myapp \
              -c "SELECT 1;"
+
       - name: Run E2E tests
         env:
           JWT_SECRET: ci_test_secret
