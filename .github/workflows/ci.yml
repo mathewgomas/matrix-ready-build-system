@@ -69,9 +69,30 @@ jobs:
       - name: Run unit tests
         run: pnpm --filter api test
 
+      - name: Verify Environment Variables
+        run: |
+          echo "DATABASE_URL exists: ${DATABASE_URL:+yes}"
+          echo "JWT_SECRET exists: ${JWT_SECRET:+yes}"
+
       - name: Install Playwright browsers
         run: pnpm exec playwright install --with-deps chromium
+      - name: Wait for PostgreSQL
+        run: |
+          until pg_isready -h localhost -p 5432 -U myapp_user; do
+            echo "Waiting for PostgreSQL..."
+            sleep 2
+          done
 
+          echo "PostgreSQL is ready"
+      - name: Verify PostgreSQL Connection
+        env:
+          PGPASSWORD: ci_password
+        run: |
+          psql \
+             -h localhost \
+             -U myapp_user \
+             -d myapp \
+             -c "SELECT 1;"
       - name: Run E2E tests
         env:
           JWT_SECRET: ci_test_secret
