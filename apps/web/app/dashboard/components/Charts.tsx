@@ -1,6 +1,17 @@
 "use client";
 
-export default function Charts({ data }: any) {
+type ChartData = {
+  summary: {
+    total: number;
+    tokens: number;
+  };
+};
+
+type ChartsProps = {
+  data: ChartData | null;
+};
+
+export default function Charts({ data }: ChartsProps) {
   if (!data) return null;
 
   return (

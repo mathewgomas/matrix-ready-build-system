@@ -1,10 +1,17 @@
 import { create } from "zustand";
 
+type User = {
+  id: string;
+  email: string;
+  name?: string;
+  role?: string;
+};
+
 type AuthState = {
   token: string | null;
-  user: any;
+  user: User | null;
 
-  setAuth: (token: string, user: any) => void;
+  setAuth: (token: string, user: User) => void;
   logout: () => void;
 };
 

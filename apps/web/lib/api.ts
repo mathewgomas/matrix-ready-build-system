@@ -1,6 +1,6 @@
 const BASE_URL = "http://172.27.65.204:4000";
 
-export async function apiFetch(endpoint: string, options: any = {}) {
+export async function apiFetch(endpoint: string, options: RequestInit = {}) {
   const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
 
   const res = await fetch(`${BASE_URL}${endpoint}`, {

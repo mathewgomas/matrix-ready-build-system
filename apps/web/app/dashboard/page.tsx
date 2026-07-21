@@ -8,6 +8,21 @@ import Navbar from "@/components/Navbar";
 
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 
+type RazorpayResponse = {
+  razorpay_payment_id: string;
+  razorpay_order_id: string;
+  razorpay_signature: string;
+};
+
+declare global {
+  interface Window {
+    Razorpay?: new (options: unknown) => {
+      open: () => void;
+      on: (event: string, callback: () => void) => void;
+    };
+  }
+}
+
 const API = process.env.NEXT_PUBLIC_API_URL;
 
 export default function DashboardPage() {
@@ -108,7 +123,7 @@ export default function DashboardPage() {
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    if (!(window as any).Razorpay) {
+    if (!window.Razorpay) {
       const script = document.createElement("script");
       script.src = "https://checkout.razorpay.com/v1/checkout.js";
 
@@ -150,7 +165,7 @@ export default function DashboardPage() {
       const order = await res.json();
 
       // ✅ Check Razorpay loaded
-      if (!(window as any).Razorpay) {
+      if (!window.Razorpay) {
         alert("Razorpay SDK not loaded. Please refresh.");
         return;
       }
@@ -164,7 +179,7 @@ export default function DashboardPage() {
         description: "Pro Plan",
         order_id: order.order_id,
 
-        handler: async function (response: any) {
+        handler: async function (response: RazorpayResponse) {
           try {
             const verify = await fetch(`${API}/api/payment/verify-payment`, {
               method: "POST",
@@ -197,7 +212,7 @@ export default function DashboardPage() {
       };
 
       // ✅ Create Razorpay instance
-      const rzp = new (window as any).Razorpay(options);
+      const rzp = new window.Razorpay(options);
 
       rzp.on("payment.failed", () => {
         toast.error("Payment failed");
@@ -366,7 +381,13 @@ export default function DashboardPage() {
     </>
   );
 }
-function Card({ label, value, color }: { label: string; value: any; color: string }) {
+type CardProps = {
+  label: string;
+  value: string | number | null;
+  color: string;
+};
+
+function Card({ label, value, color }: CardProps) {
   const colors: Record<string, string> = {
     blue: "text-blue-600",
     purple: "text-purple-600",
