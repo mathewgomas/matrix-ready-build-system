@@ -5,7 +5,7 @@ WEEK=$(date +%G-W%V)
 CSV_FILE="journals/metrics/weekly-metrics.csv"
 
 if [ ! -f "$CSV_FILE" ]; then
-  echo "week,commits,files_changed,warnings,format,lint,build,test,e2e" \
+  echo "week,commits,files_changed,lines_changed,todos,warnings,format,lint,build,test,e2e" \
     > "$CSV_FILE"
 fi
 
@@ -17,6 +17,14 @@ FILES=$(git log \
   --pretty="" \
   | sort -u \
   | wc -l)
+
+LINES=$(git log \
+  --since="1 week ago" \
+  --numstat \
+  --pretty="" \
+  | awk '{added+=$1; removed+=$2} END {print added+removed}')
+
+TODOS=$(grep -R "TODO" apps packages 2>/dev/null | wc -l)
 
 WARNINGS=0
 
@@ -41,7 +49,7 @@ if [ -f "$CSV_FILE" ]; then
   mv /tmp/weekly-metrics.csv "$CSV_FILE"
 fi
 
-echo "$WEEK,$COMMITS,$FILES,$WARNINGS,$FORMAT_STATUS,$LINT_STATUS,$BUILD_STATUS,$TEST_STATUS,$E2E_STATUS" \
+echo "$WEEK,$COMMITS,$FILES,$LINES,$TODOS,$WARNINGS,$FORMAT_STATUS,$LINT_STATUS,$BUILD_STATUS,$TEST_STATUS,$E2E_STATUS" \
 >> "$CSV_FILE"
 
 echo "Metrics recorded for week $WEEK"

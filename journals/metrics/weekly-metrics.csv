@@ -1,2 +1,2 @@
-week,commits,files_changed,warnings,format,lint,build,test,e2e
-2026-W30,42,92,0,PASS,PASS,PASS,PASS,SKIPPED
+week,commits,files_changed,lines_changed,todos,warnings,format,lint,build,test,e2e
+2026-W30,44,97,39,3511,0,PASS,PASS,PASS,PASS,SKIPPED
