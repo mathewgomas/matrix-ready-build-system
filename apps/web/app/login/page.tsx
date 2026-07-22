@@ -1,5 +1,6 @@
 "use client";
 import { useState, type FormEvent } from "react";
+import type { LoginResponse, ErrorResponse } from "@/types/auth";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -25,19 +26,15 @@ export default function LoginPage() {
         }),
       });
 
-      const data = await res.json();
+      const data: LoginResponse | ErrorResponse = await res.json();
 
-      if (!res.ok) {
-        setError(data.error || "Invalid email or password");
+      if ("error" in data) {
+        setError(data.error);
         return;
       }
 
-      console.log("LOGIN RESPONSE:", data);
-      if (data.token) {
-        localStorage.setItem("token", data.token);
-      }
+      localStorage.setItem("token", data.token);
 
-      // ✅ redirect after login
       window.location.href = "/dashboard";
     } catch (err) {
       console.error("Fetch failed:", err);
