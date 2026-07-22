@@ -13,6 +13,7 @@
     "quality:full": "pnpm format:check && pnpm lint && pnpm build && pnpm test",
     "journal:daily": "bash scripts/daily-log.sh",
     "journal:weekly": "bash scripts/weekly-report.sh",
+    "metrics:weekly": "bash scripts/collect-metrics.sh",
     "plan:week": "bash scripts/create-week-plan.sh",
     "dev": "concurrently \"pnpm --filter web dev\" \"pnpm --filter api dev\"",
     "build": "turbo run build",

@@ -1,0 +1,2 @@
+week,commits,files_changed,warnings,format,lint,build,test,e2e
+2026-W30,42,92,0,PASS,PASS,PASS,PASS,SKIPPED
