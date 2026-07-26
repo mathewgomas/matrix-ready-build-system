@@ -74,3 +74,4 @@ logs/
 apps/api/tests/**/*.js
 apps/api/tests/**/*.js.map
 .env.e2e
+journals/metrics/*.csv
