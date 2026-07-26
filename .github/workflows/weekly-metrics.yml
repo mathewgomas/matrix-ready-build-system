@@ -1,0 +1,35 @@
+name: Weekly Metrics
+
+on:
+  schedule:
+    - cron: '0 6 * * 1' # Mondays 6am UTC
+  workflow_dispatch: {}
+
+jobs:
+  metrics:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Run weekly metrics collection
+        run: bash scripts/collect-metrics.sh
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          RUN_E2E: 'false'
+
+      - name: Commit journal + CSV updates
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add journals/
+          git diff --staged --quiet || git commit -m "chore: weekly metrics $(date +%F)"
+          git push
