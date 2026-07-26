@@ -25,7 +25,9 @@ test.describe('Protected routes (authenticated)', () => {
 test.describe('Auth state consistency', () => {
   test('Navbar reflects authenticated state on protected pages', async ({ page }) => {
     await page.goto('/dashboard');
-    await expect(page.locator('text=Logout')).toBeVisible();
+    await expect(
+      page.getByRole('navigation').getByRole('button', { name: 'Logout' })
+    ).toBeVisible();
     await expect(page.locator('text=Login')).not.toBeVisible();
   });
 });
