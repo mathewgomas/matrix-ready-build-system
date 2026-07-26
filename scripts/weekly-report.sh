@@ -5,6 +5,9 @@ set -e
 cd ~/projects
 
 source .venv/bin/activate
+source .report.env
+
+./scripts/check_env.py
 
 run_step() {
     local description="$1"
