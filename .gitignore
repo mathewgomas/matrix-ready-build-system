@@ -24,6 +24,7 @@ __pycache__/
 logs/
 journals/weekly/*.pdf
 
+apps/api/coverage/
 scripts/__pycache__/
 
 # logs

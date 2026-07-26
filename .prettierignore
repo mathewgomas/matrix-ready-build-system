@@ -6,3 +6,5 @@ dist
 build
 
 journals/weekly/*.pdf
+
+apps/web/next-env.d.ts
