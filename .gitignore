@@ -10,26 +10,30 @@ build
 apps/api/dist/
 
 # env files
-.env
 .env.local
 .env.*
 !.env.example
-.venv/
-__pycache__/
-*.pyc
-
-.report.env
-.env
 
 logs/
 journals/weekly/*.pdf
 
+# Pyth*n
+.venv/
+__pycache__/
+*.pyc
+
+# Secrets
+.report.env
+.env
+
+# Coverage
 apps/api/coverage/
+
+# Generated reports
+journals/weekly/*.pdf
+
+# Python cache
 scripts/__pycache__/
-
-# logs
-*.log
-
 # misc
 .DS_Store
 /src/generated/prisma
@@ -60,15 +64,11 @@ test-results/
 # Local scripts
 fix-json.sh
 
-.report.env
-.env
-*.secret
-logs/
-
 # Node
 node_modules/
 
 # Logs
+logs/
 *.log
 .turbo/
 apps/api/tests/**/*.js
