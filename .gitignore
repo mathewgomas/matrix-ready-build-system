@@ -65,7 +65,6 @@ fullstack-monorepo-public/
 # Test artifacts
 apps/api/tests/**/*.js
 apps/api/tests/**/*.js.map
-coverage-reports/
 .cache/
 reports/*.json
 tmp/
@@ -77,3 +76,4 @@ npm-debug.log
 .npm/
 # Temporary files
 # Reports
+coverage-reports/
