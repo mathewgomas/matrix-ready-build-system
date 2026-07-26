@@ -4,16 +4,6 @@
 
 ./scripts/check_gitignore_rules.sh
 
-if ! git diff --quiet .gitignore; then
-  echo
-  echo ".gitignore was updated automatically:"
-  echo
-
-  git diff .gitignore
-
-  echo
-  echo "Review and commit the .gitignore changes."
-  exit 1
-fi
+git add .gitignore
 
 pnpm lint-staged

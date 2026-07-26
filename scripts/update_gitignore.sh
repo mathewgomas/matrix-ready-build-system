@@ -4,16 +4,25 @@ set -e
 
 RULES_FILE="config/gitignore-rules.txt"
 
-touch .gitignore
+TMP_FILE=$(mktemp)
 
-while IFS= read -r pattern
-do
-    # Skip blank lines
-    [ -z "$pattern" ] && continue
+awk '
+/# BEGIN AUTO-GENERATED RULES/ {
+    print
+    system("cat '"$RULES_FILE"'")
+    skip=1
+    next
+}
 
-    grep -qxF "$pattern" .gitignore \
-        || echo "$pattern" >> .gitignore
+/# END AUTO-GENERATED RULES/ {
+    skip=0
+    print
+    next
+}
 
-done < "$RULES_FILE"
+!skip
+' .gitignore > "$TMP_FILE"
+
+mv "$TMP_FILE" .gitignore
 
 echo ".gitignore updated"
