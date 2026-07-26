@@ -1,15 +1,15 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from '@playwright/test';
 test.use({ storageState: { cookies: [], origins: [] } });
 
-test("user can login", async ({ page }) => {
-  await page.goto("http://localhost:3000/login");
+test('user can login', async ({ page }) => {
+  await page.goto('http://localhost:3000/login');
 
-  await page.fill('input[type="email"]', "free@demo.com");
-  await page.fill('input[type="password"]', "123456");
+  await page.fill('input[type="email"]', 'free@demo.com');
+  await page.fill('input[type="password"]', '123456');
 
-  page.on("response", (response) => {
-    if (response.url().includes("/api/auth/login")) {
-      console.log("STATUS:", response.status());
+  page.on('response', (response) => {
+    if (response.url().includes('/api/auth/login')) {
+      console.log('STATUS:', response.status());
     }
   });
 

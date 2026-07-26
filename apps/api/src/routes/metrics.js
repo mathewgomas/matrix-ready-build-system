@@ -1,12 +1,12 @@
-import express from "express";
-import prisma from "../lib/prisma.js";
-import { protect } from "../middleware/authMiddleware.js";
-import { logRequest } from "../lib/logRequest.js";
+import express from 'express';
+import prisma from '../lib/prisma.js';
+import { protect } from '../middleware/authMiddleware.js';
+import { logRequest } from '../lib/logRequest.js';
 
 const router = express.Router();
 
 // SUMMARY
-router.get("/summary", protect, async (req, res) => {
+router.get('/summary', protect, async (req, res) => {
   const start = Date.now();
 
   try {
@@ -58,9 +58,9 @@ router.get("/summary", protect, async (req, res) => {
     const ok = logs.filter((log) => log.status < 400).length;
 
     await logRequest({
-      model: "metrics",
-      method: "GET",
-      path: "/api/metrics/summary",
+      model: 'metrics',
+      method: 'GET',
+      path: '/api/metrics/summary',
       status: 200,
       latencyMs: Date.now() - start,
     });
@@ -81,36 +81,36 @@ router.get("/summary", protect, async (req, res) => {
     console.error(error);
 
     await logRequest({
-      model: "metrics",
-      method: "GET",
-      path: "/api/metrics/summary",
+      model: 'metrics',
+      method: 'GET',
+      path: '/api/metrics/summary',
       status: 500,
       latencyMs: Date.now() - start,
     });
 
     return res.status(500).json({
       success: false,
-      message: "Failed summary",
+      message: 'Failed summary',
     });
   }
 });
 
 // RECENT
-router.get("/recent", protect, async (req, res) => {
+router.get('/recent', protect, async (req, res) => {
   const start = Date.now();
 
   try {
     const logs = await prisma.requestLog.findMany({
       orderBy: {
-        createdAt: "desc",
+        createdAt: 'desc',
       },
       take: 20,
     });
 
     await logRequest({
-      model: "metrics",
-      method: "GET",
-      path: "/api/metrics/recent",
+      model: 'metrics',
+      method: 'GET',
+      path: '/api/metrics/recent',
       status: 200,
       latencyMs: Date.now() - start,
     });
@@ -124,16 +124,16 @@ router.get("/recent", protect, async (req, res) => {
 
     return res.status(500).json({
       success: false,
-      message: "Failed recent",
+      message: 'Failed recent',
     });
   }
 });
 
 // MODEL SHARE
-router.get("/model-share", protect, async (req, res) => {
+router.get('/model-share', protect, async (req, res) => {
   try {
     const rows = await prisma.requestLog.groupBy({
-      by: ["model"],
+      by: ['model'],
       _count: {
         id: true,
       },
@@ -148,19 +148,19 @@ router.get("/model-share", protect, async (req, res) => {
 
     return res.status(500).json({
       success: false,
-      message: "Failed model share",
+      message: 'Failed model share',
     });
   }
 });
 
 // TIMESERIES
-router.get("/timeseries", protect, async (req, res) => {
+router.get('/timeseries', protect, async (req, res) => {
   const start = Date.now();
 
   try {
     const logs = await prisma.requestLog.findMany({
       orderBy: {
-        createdAt: "asc",
+        createdAt: 'asc',
       },
       take: 20,
     });
@@ -173,9 +173,9 @@ router.get("/timeseries", protect, async (req, res) => {
     }));
 
     await logRequest({
-      model: "metrics",
-      method: "GET",
-      path: "/api/metrics/timeseries",
+      model: 'metrics',
+      method: 'GET',
+      path: '/api/metrics/timeseries',
       status: 200,
       latencyMs: Date.now() - start,
     });
@@ -189,7 +189,7 @@ router.get("/timeseries", protect, async (req, res) => {
 
     return res.status(500).json({
       success: false,
-      message: "Failed to load timeseries data",
+      message: 'Failed to load timeseries data',
     });
   }
 });

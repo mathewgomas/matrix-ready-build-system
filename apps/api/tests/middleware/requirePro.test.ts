@@ -1,11 +1,11 @@
-import { describe, it, expect, vi } from "vitest";
-import { requirePro } from "../../src/middleware/requirePro.js";
+import { describe, it, expect, vi } from 'vitest';
+import { requirePro } from '../../src/middleware/requirePro.js';
 
-describe("requirePro", () => {
-  it("allows pro users", () => {
+describe('requirePro', () => {
+  it('allows pro users', () => {
     const req = {
       user: {
-        plan: "PRO",
+        plan: 'PRO',
       },
     };
 
@@ -22,10 +22,10 @@ describe("requirePro", () => {
   });
 });
 
-it("rejects non-pro users", () => {
+it('rejects non-pro users', () => {
   const req = {
     user: {
-      plan: "FREE",
+      plan: 'FREE',
     },
   };
 
@@ -41,7 +41,7 @@ it("rejects non-pro users", () => {
   expect(res.status).toHaveBeenCalledWith(403);
 
   expect(res.json).toHaveBeenCalledWith({
-    error: "Upgrade to PRO to access this feature",
+    error: 'Upgrade to PRO to access this feature',
   });
 
   expect(next).not.toHaveBeenCalled();

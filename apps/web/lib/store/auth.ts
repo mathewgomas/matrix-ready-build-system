@@ -1,4 +1,4 @@
-import { create } from "zustand";
+import { create } from 'zustand';
 
 type User = {
   id: string;
@@ -26,7 +26,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     }),
 
   logout: () => {
-    localStorage.removeItem("token");
+    localStorage.removeItem('token');
 
     set({
       token: null,

@@ -1,13 +1,13 @@
-import express from "express";
-import prisma from "../lib/prisma.js";
-import { protect } from "../middleware/authMiddleware.js";
+import express from 'express';
+import prisma from '../lib/prisma.js';
+import { protect } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
 
 /**
  * GET /api/export/csv
  */
-router.get("/csv", protect, async (req, res) => {
+router.get('/csv', protect, async (req, res) => {
   try {
     const users = await prisma.user.count();
 
@@ -21,10 +21,10 @@ router.get("/csv", protect, async (req, res) => {
 
     const revenue = revenueAgg._sum.amount || 0;
 
-    const csv = ["Users,Orders,Revenue", `${users},${orders},${revenue}`].join("\n");
+    const csv = ['Users,Orders,Revenue', `${users},${orders},${revenue}`].join('\n');
 
-    res.header("Content-Type", "text/csv");
-    res.attachment("metrics.csv");
+    res.header('Content-Type', 'text/csv');
+    res.attachment('metrics.csv');
 
     return res.send(csv);
   } catch (error) {
@@ -32,7 +32,7 @@ router.get("/csv", protect, async (req, res) => {
 
     return res.status(500).json({
       success: false,
-      message: "CSV export failed",
+      message: 'CSV export failed',
     });
   }
 });
@@ -40,20 +40,20 @@ router.get("/csv", protect, async (req, res) => {
 /**
  * GET /api/export/excel
  */
-router.get("/excel", protect, async (req, res) => {
+router.get('/excel', protect, async (req, res) => {
   return res.status(501).json({
     success: false,
-    message: "Excel export not implemented yet",
+    message: 'Excel export not implemented yet',
   });
 });
 
 /**
  * GET /api/export/pdf
  */
-router.get("/pdf", protect, async (req, res) => {
+router.get('/pdf', protect, async (req, res) => {
   return res.status(501).json({
     success: false,
-    message: "PDF export not implemented yet",
+    message: 'PDF export not implemented yet',
   });
 });
 

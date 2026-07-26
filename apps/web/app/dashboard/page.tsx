@@ -1,12 +1,12 @@
-"use client";
+'use client';
 
-import { Rocket } from "lucide-react";
-import { toast } from "sonner";
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import Navbar from "@/components/Navbar";
+import { Rocket } from 'lucide-react';
+import { toast } from 'sonner';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import Navbar from '@/components/Navbar';
 
-import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
+import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 
 type RazorpayResponse = {
   razorpay_payment_id: string;
@@ -28,7 +28,7 @@ const API = process.env.NEXT_PUBLIC_API_URL;
 export default function DashboardPage() {
   const router = useRouter();
 
-  console.log("✅ API:", API);
+  console.log('✅ API:', API);
 
   interface DashboardData {
     total: number;
@@ -44,7 +44,7 @@ export default function DashboardPage() {
     id: number;
     email: string;
     name?: string;
-    plan: "FREE" | "PRO";
+    plan: 'FREE' | 'PRO';
   }
 
   interface ChartPoint {
@@ -67,11 +67,11 @@ export default function DashboardPage() {
     const loadDashboard = async () => {
       try {
         const userRes = await fetch(`${API}/api/user/me`, {
-          credentials: "include",
+          credentials: 'include',
         });
 
         if (userRes.status === 401) {
-          router.push("/login");
+          router.push('/login');
           return;
         }
 
@@ -80,29 +80,29 @@ export default function DashboardPage() {
 
         const [summaryResult, chartResult] = await Promise.allSettled([
           fetch(`${API}/api/metrics/summary?days=${days}`, {
-            credentials: "include",
+            credentials: 'include',
           }),
           fetch(`${API}/api/metrics/timeseries`, {
-            credentials: "include",
+            credentials: 'include',
           }),
         ]);
 
-        if (summaryResult.status === "fulfilled" && summaryResult.value.ok) {
+        if (summaryResult.status === 'fulfilled' && summaryResult.value.ok) {
           const summary = await summaryResult.value.json();
 
           setData(summary.data);
         } else {
-          console.error("Failed to load summary");
-          toast.error("Metrics unavailable");
+          console.error('Failed to load summary');
+          toast.error('Metrics unavailable');
         }
 
-        if (chartResult.status === "fulfilled" && chartResult.value.ok) {
+        if (chartResult.status === 'fulfilled' && chartResult.value.ok) {
           const chartData = await chartResult.value.json();
 
           setChart(chartData.data);
         } else {
-          console.error("Failed to load chart");
-          toast.error("Chart unavailable");
+          console.error('Failed to load chart');
+          toast.error('Chart unavailable');
         }
       } catch (err) {
         console.error(err);
@@ -121,19 +121,19 @@ export default function DashboardPage() {
 
   // ✅ Load Razorpay safely
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (typeof window === 'undefined') return;
 
     if (!window.Razorpay) {
-      const script = document.createElement("script");
-      script.src = "https://checkout.razorpay.com/v1/checkout.js";
+      const script = document.createElement('script');
+      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
 
       script.onload = () => {
-        console.log("✅ Razorpay loaded");
+        console.log('✅ Razorpay loaded');
         setRazorpayReady(true);
       };
 
       script.onerror = () => {
-        console.error("❌ Razorpay failed");
+        console.error('❌ Razorpay failed');
       };
 
       document.body.appendChild(script);
@@ -148,10 +148,10 @@ export default function DashboardPage() {
   const handlePayment = async () => {
     try {
       const res = await fetch(`${API}/api/payment/create-order`, {
-        method: "POST",
-        credentials: "include",
+        method: 'POST',
+        credentials: 'include',
         headers: {
-          "Content-Type": "application/json",
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify({
           amount: 1000 * 100,
@@ -159,14 +159,14 @@ export default function DashboardPage() {
       });
 
       if (!res.ok) {
-        throw new Error("Backend error while creating order");
+        throw new Error('Backend error while creating order');
       }
 
       const order = await res.json();
 
       // ✅ Check Razorpay loaded
       if (!window.Razorpay) {
-        alert("Razorpay SDK not loaded. Please refresh.");
+        alert('Razorpay SDK not loaded. Please refresh.');
         return;
       }
 
@@ -175,17 +175,17 @@ export default function DashboardPage() {
         key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
         amount: order.amount,
         currency: order.currency,
-        name: "Matrix Dashboard Live",
-        description: "Pro Plan",
+        name: 'Matrix Dashboard Live',
+        description: 'Pro Plan',
         order_id: order.order_id,
 
         handler: async function (response: RazorpayResponse) {
           try {
             const verify = await fetch(`${API}/api/payment/verify-payment`, {
-              method: "POST",
-              credentials: "include",
+              method: 'POST',
+              credentials: 'include',
               headers: {
-                "Content-Type": "application/json",
+                'Content-Type': 'application/json',
               },
               body: JSON.stringify(response),
             });
@@ -193,20 +193,20 @@ export default function DashboardPage() {
             const data = await verify.json();
 
             if (data.success) {
-              toast.success("Payment successful!");
+              toast.success('Payment successful!');
               window.location.href = data.redirect;
             } else {
-              toast.error("Verification failed");
+              toast.error('Verification failed');
             }
           } catch (err) {
             console.error(err);
-            toast.error("Verification error");
+            toast.error('Verification error');
           }
         },
 
         modal: {
           ondismiss: () => {
-            toast("Payment cancelled");
+            toast('Payment cancelled');
           },
         },
       };
@@ -214,14 +214,14 @@ export default function DashboardPage() {
       // ✅ Create Razorpay instance
       const rzp = new window.Razorpay(options);
 
-      rzp.on("payment.failed", () => {
-        toast.error("Payment failed");
+      rzp.on('payment.failed', () => {
+        toast.error('Payment failed');
       });
 
       rzp.open();
     } catch (err) {
       console.error(err);
-      toast.error("Payment initialization failed");
+      toast.error('Payment initialization failed');
     }
   };
   // ✅ FIXED LOADING CHECK
@@ -249,13 +249,13 @@ export default function DashboardPage() {
           <h1 className="text-2xl font-bold text-gray-900">Model Integration Dashboard</h1>
 
           <div className="flex gap-3 items-center flex-wrap">
-            {user?.plan === "PRO" && (
+            {user?.plan === 'PRO' && (
               <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-semibold">
                 ✅ PRO USER
               </span>
             )}
 
-            {user?.plan !== "PRO" && (
+            {user?.plan !== 'PRO' && (
               <button
                 disabled={!razorpayReady}
                 onClick={handlePayment}
@@ -267,9 +267,9 @@ export default function DashboardPage() {
             )}
             <button
               onClick={() => {
-                document.cookie = "token=; Max-Age=0; path=/";
-                localStorage.removeItem("token");
-                window.location.href = "/login";
+                document.cookie = 'token=; Max-Age=0; path=/';
+                localStorage.removeItem('token');
+                window.location.href = '/login';
               }}
               className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 hover-scale"
             >
@@ -296,37 +296,37 @@ export default function DashboardPage() {
 
         {/* ✅ Business Metrics */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Card label="Users" value={data?.users ?? "Unavailable"} color="blue" />
+          <Card label="Users" value={data?.users ?? 'Unavailable'} color="blue" />
 
-          <Card label="Orders" value={data?.orders ?? "Unavailable"} color="purple" />
+          <Card label="Orders" value={data?.orders ?? 'Unavailable'} color="purple" />
 
           <Card
             label="Revenue"
-            value={data?.revenue != null ? `₹${data.revenue}` : "Unavailable"}
+            value={data?.revenue != null ? `₹${data.revenue}` : 'Unavailable'}
             color="green"
           />
         </div>
 
         {/* ✅ AI Metrics */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <Card label="Requests" value={data?.total ?? "Unavailable"} color="blue" />
+          <Card label="Requests" value={data?.total ?? 'Unavailable'} color="blue" />
 
-          <Card label="Tokens" value={data?.tokens ?? "Unavailable"} color="purple" />
+          <Card label="Tokens" value={data?.tokens ?? 'Unavailable'} color="purple" />
 
           <Card
             label="Avg Latency"
-            value={data?.avgMs != null ? `${data.avgMs} ms` : "Unavailable"}
+            value={data?.avgMs != null ? `${data.avgMs} ms` : 'Unavailable'}
             color="amber"
           />
 
           <Card
             label="Success %"
-            value={data?.successRate != null ? `${data.successRate}%` : "Unavailable"}
+            value={data?.successRate != null ? `${data.successRate}%` : 'Unavailable'}
             color="green"
           />
         </div>
         {/* ✅ Upgrade message */}
-        {user?.plan !== "PRO" && (
+        {user?.plan !== 'PRO' && (
           <div className="bg-yellow-100 border border-yellow-300 text-yellow-800 p-4 rounded-lg flex items-center justify-between">
             <span>🚀 Upgrade to PRO to unlock analytics</span>
 
@@ -389,17 +389,17 @@ type CardProps = {
 
 function Card({ label, value, color }: CardProps) {
   const colors: Record<string, string> = {
-    blue: "text-blue-600",
-    purple: "text-purple-600",
-    amber: "text-amber-600",
-    green: "text-green-600",
+    blue: 'text-blue-600',
+    purple: 'text-purple-600',
+    amber: 'text-amber-600',
+    green: 'text-green-600',
   };
 
   return (
     <div className="bg-white rounded-xl border border-gray-200 p-5">
       <p className="text-xs text-gray-500 mb-1">{label}</p>
 
-      <p className={"text-2xl font-bold " + colors[color]}>{value ?? "—"}</p>
+      <p className={'text-2xl font-bold ' + colors[color]}>{value ?? '—'}</p>
     </div>
   );
 }

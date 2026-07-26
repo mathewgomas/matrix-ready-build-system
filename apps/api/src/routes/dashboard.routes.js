@@ -1,16 +1,16 @@
-import express from "express";
-import prisma from "../lib/prisma.js";
+import express from 'express';
+import prisma from '../lib/prisma.js';
 
 const router = express.Router();
 
-router.get("/", async (req, res) => {
+router.get('/', async (req, res) => {
   try {
     const userId = req.cookies.token;
 
-    console.log("🍪 Cookies received:", req.cookies);
+    console.log('🍪 Cookies received:', req.cookies);
 
     if (!userId) {
-      return res.status(401).json({ error: "Unauthorized" });
+      return res.status(401).json({ error: 'Unauthorized' });
     }
 
     const user = await prisma.user.findUnique({
@@ -27,8 +27,8 @@ router.get("/", async (req, res) => {
       chart: [],
     });
   } catch (err) {
-    console.error("Dashboard error:", err);
-    res.status(500).json({ error: "Server error" });
+    console.error('Dashboard error:', err);
+    res.status(500).json({ error: 'Server error' });
   }
 });
 

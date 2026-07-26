@@ -1,8 +1,8 @@
 node_modules
-.next
-.turbo
+.venv
+logs
+coverage
 dist
 build
-coverage
-playwright-report
-pnpm-lock.yaml
+
+journals/weekly/*.pdf

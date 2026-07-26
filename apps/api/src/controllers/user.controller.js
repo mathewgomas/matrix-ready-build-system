@@ -1,4 +1,4 @@
-import prisma from "../lib/prisma.js";
+import prisma from '../lib/prisma.js';
 
 // ✅ GET PROFILE
 export const getProfile = async (req, res) => {
@@ -6,7 +6,7 @@ export const getProfile = async (req, res) => {
     res.json(req.user);
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: "Failed to fetch profile" });
+    res.status(500).json({ error: 'Failed to fetch profile' });
   }
 };
 
@@ -25,6 +25,6 @@ export const updateProfile = async (req, res) => {
     res.json(updatedUser);
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: "Failed to update profile" });
+    res.status(500).json({ error: 'Failed to update profile' });
   }
 };

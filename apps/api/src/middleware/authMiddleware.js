@@ -1,18 +1,18 @@
-import jwt from "jsonwebtoken";
-import prisma from "../lib/prisma.js";
+import jwt from 'jsonwebtoken';
+import prisma from '../lib/prisma.js';
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
 if (!JWT_SECRET) {
-  throw new Error("JWT_SECRET is not configured");
+  throw new Error('JWT_SECRET is not configured');
 }
 
 export const protect = async (req, res, next) => {
   try {
     let token;
 
-    if (req.headers.authorization && req.headers.authorization.startsWith("Bearer ")) {
-      token = req.headers.authorization.split(" ")[1];
+    if (req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
+      token = req.headers.authorization.split(' ')[1];
     } else if (req.cookies?.token) {
       token = req.cookies.token;
     }
@@ -20,7 +20,7 @@ export const protect = async (req, res, next) => {
     if (!token) {
       return res.status(401).json({
         success: false,
-        message: "Authentication token required",
+        message: 'Authentication token required',
       });
     }
 
@@ -40,12 +40,12 @@ export const protect = async (req, res, next) => {
     if (!user) {
       return res.status(401).json({
         success: false,
-        message: "User not found",
+        message: 'User not found',
       });
     }
 
-    if (process.env.NODE_ENV === "development") {
-      console.log("Authenticated User:", {
+    if (process.env.NODE_ENV === 'development') {
+      console.log('Authenticated User:', {
         id: user.id,
         email: user.email,
         plan: user.plan,
@@ -57,13 +57,13 @@ export const protect = async (req, res, next) => {
 
     next();
   } catch (error) {
-    if (process.env.NODE_ENV === "development") {
-      console.error("Auth Error:", error.message);
+    if (process.env.NODE_ENV === 'development') {
+      console.error('Auth Error:', error.message);
     }
 
     return res.status(401).json({
       success: false,
-      message: "Invalid token",
+      message: 'Invalid token',
     });
   }
 };

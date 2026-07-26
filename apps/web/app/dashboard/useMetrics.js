@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect } from 'react';
 
-const BASE = "http://localhost:4000/api/metrics";
+const BASE = 'http://localhost:4000/api/metrics';
 
 export function useMetrics() {
   const [data, setData] = useState(null);
@@ -15,7 +15,7 @@ export function useMetrics() {
         ]);
         setData({ summary, recent, share });
       } catch (e) {
-        console.error("metrics fetch failed:", e.message);
+        console.error('metrics fetch failed:', e.message);
       }
     };
     load();

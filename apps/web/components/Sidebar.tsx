@@ -1,17 +1,17 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { LayoutDashboard, BarChart, CreditCard, Settings } from "lucide-react";
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { LayoutDashboard, BarChart, CreditCard, Settings } from 'lucide-react';
 
 export default function Sidebar() {
   const path = usePathname();
 
   const menu = [
-    { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-    { name: "Analytics", href: "/analytics", icon: BarChart },
-    { name: "Billing", href: "/billing", icon: CreditCard },
-    { name: "Settings", href: "/settings", icon: Settings },
+    { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
+    { name: 'Analytics', href: '/analytics', icon: BarChart },
+    { name: 'Billing', href: '/billing', icon: CreditCard },
+    { name: 'Settings', href: '/settings', icon: Settings },
   ];
 
   return (
@@ -27,7 +27,7 @@ export default function Sidebar() {
               key={item.href}
               href={item.href}
               className={`flex items-center gap-3 px-3 py-2 rounded-lg transition ${
-                path === item.href ? "bg-blue-600 text-white" : "text-gray-300 hover:bg-gray-800"
+                path === item.href ? 'bg-blue-600 text-white' : 'text-gray-300 hover:bg-gray-800'
               }`}
             >
               <Icon size={18} />

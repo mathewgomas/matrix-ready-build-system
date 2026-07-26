@@ -1,26 +1,26 @@
-"use client";
+'use client';
 
-import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from 'react';
+import { useRouter } from 'next/navigation';
 
 export default function Register() {
   const router = useRouter();
 
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [message, setMessage] = useState("");
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [message, setMessage] = useState('');
 
   const handleRegister = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    console.log("Register clicked:", { name, email, password });
+    console.log('Register clicked:', { name, email, password });
 
     try {
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/register`, {
-        method: "POST",
+        method: 'POST',
         headers: {
-          "Content-Type": "application/json",
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify({
           name,
@@ -31,17 +31,17 @@ export default function Register() {
 
       const data = await res.json();
 
-      console.log("API response:", data);
+      console.log('API response:', data);
 
       if (res.ok) {
-        setMessage("✅ Registered successfully!");
-        setTimeout(() => router.push("/login"), 1000);
+        setMessage('✅ Registered successfully!');
+        setTimeout(() => router.push('/login'), 1000);
       } else {
-        setMessage(data.error || "Registration failed ❌");
+        setMessage(data.error || 'Registration failed ❌');
       }
     } catch (err) {
       console.error(err);
-      setMessage("Network error ❌");
+      setMessage('Network error ❌');
     }
   };
 
@@ -87,9 +87,9 @@ export default function Register() {
         {message && <p className="mt-4 text-center text-sm text-gray-700">{message}</p>}
 
         <p className="mt-4 text-center text-sm">
-          Already have an account?{" "}
+          Already have an account?{' '}
           <span
-            onClick={() => router.push("/login")}
+            onClick={() => router.push('/login')}
             className="text-blue-600 cursor-pointer hover:underline"
           >
             Login

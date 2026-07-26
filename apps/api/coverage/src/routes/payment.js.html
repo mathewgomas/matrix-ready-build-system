@@ -299,11 +299,11 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import express from "express";
-import Razorpay from "razorpay";
-import crypto from "crypto";
-import { requireAuth } from "../lib/auth.js";
-import prisma from "../lib/prisma.js";
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import express from 'express';
+import Razorpay from 'razorpay';
+import crypto from 'crypto';
+import { requireAuth } from '../lib/auth.js';
+import prisma from '../lib/prisma.js';
 &nbsp;
 const router = <span class="cstat-no" title="statement not covered" >express.Router();</span>
 &nbsp;
@@ -315,16 +315,16 @@ let razorpay;
     key_id: process.env.RAZORPAY_KEY_ID,
     key_secret: process.env.RAZORPAY_KEY_SECRET,
   });
-<span class="cstat-no" title="statement not covered" >  console.log("✅ Razorpay initialized");</span>
+<span class="cstat-no" title="statement not covered" >  console.log('✅ Razorpay initialized');</span>
 } else {
-<span class="cstat-no" title="statement not covered" >  console.warn("⚠️ Razorpay not configured");</span>
+<span class="cstat-no" title="statement not covered" >  console.warn('⚠️ Razorpay not configured');</span>
 }
 &nbsp;
 // ✅ Create Order
-<span class="cstat-no" title="statement not covered" >router.post("/create-order", <span class="fstat-no" title="function not covered" >async </span>(req, res) =&gt; {</span>
+<span class="cstat-no" title="statement not covered" >router.post('/create-order', <span class="fstat-no" title="function not covered" >async </span>(req, res) =&gt; {</span>
 <span class="cstat-no" title="statement not covered" >  if (!razorpay) {</span>
 <span class="cstat-no" title="statement not covered" >    return res.status(500).json({</span>
-      error: "Payment service not configured",
+      error: 'Payment service not configured',
     });
   }
 &nbsp;
@@ -333,9 +333,9 @@ let razorpay;
 &nbsp;
     const order = <span class="cstat-no" title="statement not covered" >await razorpay.orders.create({</span>
       amount,
-      currency: "INR",
-      receipt: "receipt_" + Date.now(),
-      notes: { plan: "PRO" },
+      currency: 'INR',
+      receipt: 'receipt_' + Date.now(),
+      notes: { plan: 'PRO' },
     });
 &nbsp;
 <span class="cstat-no" title="statement not covered" >    res.json({</span>
@@ -344,41 +344,41 @@ let razorpay;
       currency: order.currency,
     });
   } catch (err) {
-<span class="cstat-no" title="statement not covered" >    console.error("Order creation error:", err);</span>
+<span class="cstat-no" title="statement not covered" >    console.error('Order creation error:', err);</span>
 &nbsp;
 <span class="cstat-no" title="statement not covered" >    res.status(500).json({</span>
-      error: "Order creation failed",
+      error: 'Order creation failed',
     });
   }
 });
 &nbsp;
 // ✅ Verify Payment
-<span class="cstat-no" title="statement not covered" >router.post("/verify-payment", requireAuth, <span class="fstat-no" title="function not covered" >async </span>(req, res) =&gt; {</span>
+<span class="cstat-no" title="statement not covered" >router.post('/verify-payment', requireAuth, <span class="fstat-no" title="function not covered" >async </span>(req, res) =&gt; {</span>
   // ✅ Prevent crash if env missing
 <span class="cstat-no" title="statement not covered" >  if (!process.env.RAZORPAY_KEY_SECRET) {</span>
 <span class="cstat-no" title="statement not covered" >    return res.status(500).json({</span>
-      error: "Payment verification not configured",
+      error: 'Payment verification not configured',
     });
   }
 &nbsp;
 <span class="cstat-no" title="statement not covered" >  try {</span>
-    const frontendUrl = <span class="cstat-no" title="statement not covered" >process.env.FRONTEND_URL || "http://localhost:3000";</span>
+    const frontendUrl = <span class="cstat-no" title="statement not covered" >process.env.FRONTEND_URL || 'http://localhost:3000';</span>
 &nbsp;
     const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = <span class="cstat-no" title="statement not covered" >req.body;</span>
 &nbsp;
 <span class="cstat-no" title="statement not covered" >    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {</span>
-<span class="cstat-no" title="statement not covered" >      return res.status(400).json({ error: "Missing fields" });</span>
+<span class="cstat-no" title="statement not covered" >      return res.status(400).json({ error: 'Missing fields' });</span>
     }
 &nbsp;
     const generated_signature = <span class="cstat-no" title="statement not covered" >crypto</span>
-      .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
-      .update(razorpay_order_id + "|" + razorpay_payment_id)
-      .digest("hex");
+      .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET)
+      .update(razorpay_order_id + '|' + razorpay_payment_id)
+      .digest('hex');
 &nbsp;
 <span class="cstat-no" title="statement not covered" >    if (generated_signature !== razorpay_signature) {</span>
 <span class="cstat-no" title="statement not covered" >      return res.status(400).json({</span>
         success: false,
-        error: "Invalid signature",
+        error: 'Invalid signature',
         redirect: `${frontendUrl}/pricing`,
       });
     }
@@ -390,7 +390,7 @@ let razorpay;
       data: {
         userId: userId,
         amount: 100000,
-        status: "SUCCESS",
+        status: 'SUCCESS',
         orderId: razorpay_order_id,
         paymentId: razorpay_payment_id,
       },
@@ -399,7 +399,7 @@ let razorpay;
     // ✅ Upgrade user
 <span class="cstat-no" title="statement not covered" >    await prisma.user.update({</span>
       where: { id: userId },
-      data: { plan: "PRO" },
+      data: { plan: 'PRO' },
     });
 &nbsp;
 <span class="cstat-no" title="statement not covered" >    res.json({</span>
@@ -407,11 +407,11 @@ let razorpay;
       redirect: `${frontendUrl}/dashboard`,
     });
   } catch (err) {
-<span class="cstat-no" title="statement not covered" >    console.error("Verification error:", err);</span>
+<span class="cstat-no" title="statement not covered" >    console.error('Verification error:', err);</span>
 &nbsp;
 <span class="cstat-no" title="statement not covered" >    res.status(500).json({</span>
       success: false,
-      error: "Verification failed",
+      error: 'Verification failed',
     });
   }
 });
@@ -424,7 +424,7 @@ export default router;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-07-25T17:42:36.277Z
+                at 2026-07-26T03:36:33.802Z
             </div>
         <script src="../../prettify.js"></script>
         <script>

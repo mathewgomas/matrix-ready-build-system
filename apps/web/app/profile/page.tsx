@@ -1,18 +1,18 @@
-"use client";
-import { useEffect, useState } from "react";
-import EditProfileForm from "./EditProfileForm";
+'use client';
+import { useEffect, useState } from 'react';
+import EditProfileForm from './EditProfileForm';
 
 function getInitials(email: string) {
-  return email ? email.slice(0, 2).toUpperCase() : "??";
+  return email ? email.slice(0, 2).toUpperCase() : '??';
 }
 
 export default function ProfilePage() {
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState('');
   const [userId, setUserId] = useState<string | null>(null);
 
   const getToken = () => {
-    if (typeof window !== "undefined") {
-      return localStorage.getItem("token");
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('token');
     }
     return null;
   };
@@ -21,7 +21,7 @@ export default function ProfilePage() {
     const token = getToken();
 
     if (!token) {
-      window.location.href = "/login";
+      window.location.href = '/login';
       return;
     }
 
@@ -29,7 +29,7 @@ export default function ProfilePage() {
       try {
         const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/user/me`, {
           headers: {
-            credentials: "include",
+            credentials: 'include',
           },
         });
 
@@ -38,7 +38,7 @@ export default function ProfilePage() {
         setEmail(data.email);
         setUserId(data.id);
       } catch (err) {
-        console.error("Failed to load user", err);
+        console.error('Failed to load user', err);
       }
     }
 
@@ -65,7 +65,7 @@ export default function ProfilePage() {
 
           <div className="flex justify-between">
             <span className="text-gray-500">User ID</span>
-            <span className="font-mono text-gray-800">{userId ?? "—"}</span>
+            <span className="font-mono text-gray-800">{userId ?? '—'}</span>
           </div>
         </div>
 
@@ -75,8 +75,8 @@ export default function ProfilePage() {
         {/* ✅ FIXED LOGOUT */}
         <button
           onClick={() => {
-            localStorage.removeItem("token");
-            window.location.href = "/login";
+            localStorage.removeItem('token');
+            window.location.href = '/login';
           }}
           className="w-full mt-6 py-2 rounded bg-red-500 text-white"
         >

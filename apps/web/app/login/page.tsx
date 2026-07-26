@@ -1,24 +1,24 @@
-"use client";
-import { useState, type FormEvent } from "react";
-import type { LoginResponse, ErrorResponse } from "@/types/auth";
+'use client';
+import { useState, type FormEvent } from 'react';
+import type { LoginResponse, ErrorResponse } from '@/types/auth';
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
 
   async function handleLogin(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setLoading(true);
-    setError("");
+    setError('');
 
     try {
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/login`, {
-        method: "POST",
-        credentials: "include",
+        method: 'POST',
+        credentials: 'include',
         headers: {
-          "Content-Type": "application/json",
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify({
           email,
@@ -28,17 +28,17 @@ export default function LoginPage() {
 
       const data: LoginResponse | ErrorResponse = await res.json();
 
-      if ("error" in data) {
+      if ('error' in data) {
         setError(data.error);
         return;
       }
 
-      localStorage.setItem("token", data.token);
+      localStorage.setItem('token', data.token);
 
-      window.location.href = "/dashboard";
+      window.location.href = '/dashboard';
     } catch (err) {
-      console.error("Fetch failed:", err);
-      setError("Server error, try again");
+      console.error('Fetch failed:', err);
+      setError('Server error, try again');
     } finally {
       setLoading(false);
     }
@@ -73,7 +73,7 @@ export default function LoginPage() {
             disabled={loading}
             className="w-full bg-blue-600 text-white p-2 rounded"
           >
-            {loading ? "Logging in..." : "Login"}
+            {loading ? 'Logging in...' : 'Login'}
           </button>
         </form>
       </div>

@@ -1,21 +1,21 @@
-"use client";
+'use client';
 
-import { useState } from "react";
+import { useState } from 'react';
 
 export default function SignupPage() {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [message, setMessage] = useState("");
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [message, setMessage] = useState('');
 
   async function handleSignup(e) {
     e.preventDefault();
 
     try {
-      const res = await fetch("http://localhost:4000/register", {
-        method: "POST",
+      const res = await fetch('http://localhost:4000/register', {
+        method: 'POST',
         headers: {
-          "Content-Type": "application/json",
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify({ name, email, password }),
       });
@@ -23,19 +23,19 @@ export default function SignupPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        setMessage(data.error || "Signup failed ❌");
+        setMessage(data.error || 'Signup failed ❌');
         return;
       }
 
-      setMessage("Signup successful ✅");
+      setMessage('Signup successful ✅');
 
       // ✅ Redirect to login after signup
       setTimeout(() => {
-        window.location.href = "/login";
+        window.location.href = '/login';
       }, 1000);
     } catch (err) {
       console.error(err);
-      setMessage("Network error ❌");
+      setMessage('Network error ❌');
     }
   }
 

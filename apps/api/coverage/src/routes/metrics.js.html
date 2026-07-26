@@ -457,15 +457,15 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import express from "express";
-import prisma from "../lib/prisma.js";
-import { protect } from "../middleware/authMiddleware.js";
-import { logRequest } from "../lib/logRequest.js";
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import express from 'express';
+import prisma from '../lib/prisma.js';
+import { protect } from '../middleware/authMiddleware.js';
+import { logRequest } from '../lib/logRequest.js';
 &nbsp;
 const router = <span class="cstat-no" title="statement not covered" >express.Router();</span>
 &nbsp;
 // SUMMARY
-<span class="cstat-no" title="statement not covered" >router.get("/summary", protect, <span class="fstat-no" title="function not covered" >async </span>(req, res) =&gt; {</span>
+<span class="cstat-no" title="statement not covered" >router.get('/summary', protect, <span class="fstat-no" title="function not covered" >async </span>(req, res) =&gt; {</span>
   const start = <span class="cstat-no" title="statement not covered" >Date.now();</span>
 &nbsp;
 <span class="cstat-no" title="statement not covered" >  try {</span>
@@ -517,9 +517,9 @@ const router = <span class="cstat-no" title="statement not covered" >express.Rou
     const ok = <span class="cstat-no" title="statement not covered" >logs.filter(<span class="fstat-no" title="function not covered" >(l</span>og) =&gt; <span class="cstat-no" title="statement not covered" >log.status &lt; 400)</span>.length;</span>
 &nbsp;
 <span class="cstat-no" title="statement not covered" >    await logRequest({</span>
-      model: "metrics",
-      method: "GET",
-      path: "/api/metrics/summary",
+      model: 'metrics',
+      method: 'GET',
+      path: '/api/metrics/summary',
       status: 200,
       latencyMs: Date.now() - start,
     });
@@ -540,36 +540,36 @@ const router = <span class="cstat-no" title="statement not covered" >express.Rou
 <span class="cstat-no" title="statement not covered" >    console.error(error);</span>
 &nbsp;
 <span class="cstat-no" title="statement not covered" >    await logRequest({</span>
-      model: "metrics",
-      method: "GET",
-      path: "/api/metrics/summary",
+      model: 'metrics',
+      method: 'GET',
+      path: '/api/metrics/summary',
       status: 500,
       latencyMs: Date.now() - start,
     });
 &nbsp;
 <span class="cstat-no" title="statement not covered" >    return res.status(500).json({</span>
       success: false,
-      message: "Failed summary",
+      message: 'Failed summary',
     });
   }
 });
 &nbsp;
 // RECENT
-<span class="cstat-no" title="statement not covered" >router.get("/recent", protect, <span class="fstat-no" title="function not covered" >async </span>(req, res) =&gt; {</span>
+<span class="cstat-no" title="statement not covered" >router.get('/recent', protect, <span class="fstat-no" title="function not covered" >async </span>(req, res) =&gt; {</span>
   const start = <span class="cstat-no" title="statement not covered" >Date.now();</span>
 &nbsp;
 <span class="cstat-no" title="statement not covered" >  try {</span>
     const logs = <span class="cstat-no" title="statement not covered" >await prisma.requestLog.findMany({</span>
       orderBy: {
-        createdAt: "desc",
+        createdAt: 'desc',
       },
       take: 20,
     });
 &nbsp;
 <span class="cstat-no" title="statement not covered" >    await logRequest({</span>
-      model: "metrics",
-      method: "GET",
-      path: "/api/metrics/recent",
+      model: 'metrics',
+      method: 'GET',
+      path: '/api/metrics/recent',
       status: 200,
       latencyMs: Date.now() - start,
     });
@@ -583,16 +583,16 @@ const router = <span class="cstat-no" title="statement not covered" >express.Rou
 &nbsp;
 <span class="cstat-no" title="statement not covered" >    return res.status(500).json({</span>
       success: false,
-      message: "Failed recent",
+      message: 'Failed recent',
     });
   }
 });
 &nbsp;
 // MODEL SHARE
-<span class="cstat-no" title="statement not covered" >router.get("/model-share", protect, <span class="fstat-no" title="function not covered" >async </span>(req, res) =&gt; {</span>
+<span class="cstat-no" title="statement not covered" >router.get('/model-share', protect, <span class="fstat-no" title="function not covered" >async </span>(req, res) =&gt; {</span>
 <span class="cstat-no" title="statement not covered" >  try {</span>
     const rows = <span class="cstat-no" title="statement not covered" >await prisma.requestLog.groupBy({</span>
-      by: ["model"],
+      by: ['model'],
       _count: {
         id: true,
       },
@@ -607,19 +607,19 @@ const router = <span class="cstat-no" title="statement not covered" >express.Rou
 &nbsp;
 <span class="cstat-no" title="statement not covered" >    return res.status(500).json({</span>
       success: false,
-      message: "Failed model share",
+      message: 'Failed model share',
     });
   }
 });
 &nbsp;
 // TIMESERIES
-<span class="cstat-no" title="statement not covered" >router.get("/timeseries", protect, <span class="fstat-no" title="function not covered" >async </span>(req, res) =&gt; {</span>
+<span class="cstat-no" title="statement not covered" >router.get('/timeseries', protect, <span class="fstat-no" title="function not covered" >async </span>(req, res) =&gt; {</span>
   const start = <span class="cstat-no" title="statement not covered" >Date.now();</span>
 &nbsp;
 <span class="cstat-no" title="statement not covered" >  try {</span>
     const logs = <span class="cstat-no" title="statement not covered" >await prisma.requestLog.findMany({</span>
       orderBy: {
-        createdAt: "asc",
+        createdAt: 'asc',
       },
       take: 20,
     });
@@ -632,9 +632,9 @@ const router = <span class="cstat-no" title="statement not covered" >express.Rou
     }));
 &nbsp;
 <span class="cstat-no" title="statement not covered" >    await logRequest({</span>
-      model: "metrics",
-      method: "GET",
-      path: "/api/metrics/timeseries",
+      model: 'metrics',
+      method: 'GET',
+      path: '/api/metrics/timeseries',
       status: 200,
       latencyMs: Date.now() - start,
     });
@@ -648,7 +648,7 @@ const router = <span class="cstat-no" title="statement not covered" >express.Rou
 &nbsp;
 <span class="cstat-no" title="statement not covered" >    return res.status(500).json({</span>
       success: false,
-      message: "Failed to load timeseries data",
+      message: 'Failed to load timeseries data',
     });
   }
 });
@@ -661,7 +661,7 @@ export default router;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-07-25T17:42:36.277Z
+                at 2026-07-26T03:36:33.802Z
             </div>
         <script src="../../prettify.js"></script>
         <script>

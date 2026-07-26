@@ -1,8 +1,8 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from '@playwright/test';
 
-const PROTECTED_ROUTES = ["/dashboard", "/profile", "/settings", "/billing", "/admin"];
+const PROTECTED_ROUTES = ['/dashboard', '/profile', '/settings', '/billing', '/admin'];
 
-test.describe("Protected routes (unauthenticated)", () => {
+test.describe('Protected routes (unauthenticated)', () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 
   for (const route of PROTECTED_ROUTES) {
@@ -13,7 +13,7 @@ test.describe("Protected routes (unauthenticated)", () => {
   }
 });
 
-test.describe("Protected routes (authenticated)", () => {
+test.describe('Protected routes (authenticated)', () => {
   for (const route of PROTECTED_ROUTES) {
     test(`allows authenticated users to reach ${route}`, async ({ page }) => {
       await page.goto(route);
@@ -22,10 +22,10 @@ test.describe("Protected routes (authenticated)", () => {
   }
 });
 
-test.describe("Auth state consistency", () => {
-  test("Navbar reflects authenticated state on protected pages", async ({ page }) => {
-    await page.goto("/dashboard");
-    await expect(page.locator("text=Logout")).toBeVisible();
-    await expect(page.locator("text=Login")).not.toBeVisible();
+test.describe('Auth state consistency', () => {
+  test('Navbar reflects authenticated state on protected pages', async ({ page }) => {
+    await page.goto('/dashboard');
+    await expect(page.locator('text=Logout')).toBeVisible();
+    await expect(page.locator('text=Login')).not.toBeVisible();
   });
 });

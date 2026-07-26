@@ -1,16 +1,16 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { useSyncExternalStore } from "react";
-import LogoutButton from "./LogoutButton";
+import Link from 'next/link';
+import { useSyncExternalStore } from 'react';
+import LogoutButton from './LogoutButton';
 
 function subscribe(callback: () => void) {
-  window.addEventListener("storage", callback);
-  return () => window.removeEventListener("storage", callback);
+  window.addEventListener('storage', callback);
+  return () => window.removeEventListener('storage', callback);
 }
 
 function getSnapshot() {
-  return !!localStorage.getItem("token");
+  return !!localStorage.getItem('token');
 }
 
 function getServerSnapshot() {

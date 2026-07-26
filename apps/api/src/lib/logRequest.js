@@ -1,4 +1,4 @@
-import prisma from "./prisma.js";
+import prisma from './prisma.js';
 
 export async function logRequest({
   model,
@@ -14,6 +14,6 @@ export async function logRequest({
       data: { model, method, path, status, latencyMs, inputTok, outputTok },
     });
   } catch (e) {
-    console.error("logRequest failed:", e.message);
+    console.error('logRequest failed:', e.message);
   }
 }

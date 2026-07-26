@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react';
 
 export default function EditProfileForm() {
   type User = {
@@ -11,12 +11,12 @@ export default function EditProfileForm() {
   };
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState('');
 
   // ✅ Fetch profile
   useEffect(() => {
     fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/user/me`, {
-      credentials: "include",
+      credentials: 'include',
     })
       .then((res) => res.json())
       .then((data) => {
@@ -24,7 +24,7 @@ export default function EditProfileForm() {
         setLoading(false);
       })
       .catch(() => {
-        setMessage("Failed to load profile ❌");
+        setMessage('Failed to load profile ❌');
         setLoading(false);
       });
   }, []);
@@ -46,10 +46,10 @@ export default function EditProfileForm() {
     if (!user) return;
 
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/user/profile`, {
-      method: "PUT",
-      credentials: "include",
+      method: 'PUT',
+      credentials: 'include',
       headers: {
-        "Content-Type": "application/json",
+        'Content-Type': 'application/json',
       },
       body: JSON.stringify({
         name: user.name,
@@ -57,9 +57,9 @@ export default function EditProfileForm() {
     });
 
     if (res.ok) {
-      setMessage("✅ Profile updated");
+      setMessage('✅ Profile updated');
     } else {
-      setMessage("❌ Update failed");
+      setMessage('❌ Update failed');
     }
   };
 
@@ -73,14 +73,14 @@ export default function EditProfileForm() {
       <form onSubmit={handleSubmit} className="space-y-3">
         <input
           name="name"
-          value={user.name || ""}
+          value={user.name || ''}
           onChange={handleChange}
           className="border p-2 w-full rounded"
           placeholder="Name"
         />
 
         <input
-          value={user.email || ""}
+          value={user.email || ''}
           disabled
           className="border p-2 w-full bg-gray-100 rounded"
         />
@@ -94,8 +94,8 @@ export default function EditProfileForm() {
       <button
         onClick={async () => {
           await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/logout`, {
-            method: "POST",
-            credentials: "include",
+            method: 'POST',
+            credentials: 'include',
           });
         }}
         className="bg-red-500 text-white px-4 py-2 rounded"

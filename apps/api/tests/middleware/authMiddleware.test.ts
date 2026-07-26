@@ -1,9 +1,9 @@
-import { describe, it, expect, vi } from "vitest";
-import jwt from "jsonwebtoken";
-import { protect } from "../../src/middleware/authMiddleware.js";
-import prisma from "../../src/lib/prisma.js";
+import { describe, it, expect, vi } from 'vitest';
+import jwt from 'jsonwebtoken';
+import { protect } from '../../src/middleware/authMiddleware.js';
+import prisma from '../../src/lib/prisma.js';
 
-vi.mock("../../src/lib/prisma.js", () => ({
+vi.mock('../../src/lib/prisma.js', () => ({
   default: {
     user: {
       findUnique: vi.fn(),
@@ -11,14 +11,14 @@ vi.mock("../../src/lib/prisma.js", () => ({
   },
 }));
 
-vi.mock("jsonwebtoken", () => ({
+vi.mock('jsonwebtoken', () => ({
   default: {
     verify: vi.fn(),
   },
 }));
 
-describe("protect middleware", () => {
-  it("should reject users that do not exist", async () => {
+describe('protect middleware', () => {
+  it('should reject users that do not exist', async () => {
     (jwt.verify as any).mockReturnValue({
       userId: 123,
     });
@@ -27,7 +27,7 @@ describe("protect middleware", () => {
 
     const req = {
       headers: {
-        authorization: "Bearer fake-token",
+        authorization: 'Bearer fake-token',
       },
     };
 
@@ -44,20 +44,20 @@ describe("protect middleware", () => {
 
     expect(res.json).toHaveBeenCalledWith({
       success: false,
-      message: "User not found",
+      message: 'User not found',
     });
 
     expect(next).not.toHaveBeenCalled();
   });
 
-  it("should reject invalid tokens", async () => {
+  it('should reject invalid tokens', async () => {
     (jwt.verify as any).mockImplementation(() => {
-      throw new Error("Invalid token");
+      throw new Error('Invalid token');
     });
 
     const req = {
       headers: {
-        authorization: "Bearer bad-token",
+        authorization: 'Bearer bad-token',
       },
     };
 
@@ -74,13 +74,13 @@ describe("protect middleware", () => {
 
     expect(res.json).toHaveBeenCalledWith({
       success: false,
-      message: "Invalid token",
+      message: 'Invalid token',
     });
 
     expect(next).not.toHaveBeenCalled();
   });
 
-  it("should reject unauthenticated requests", async () => {
+  it('should reject unauthenticated requests', async () => {
     const req = {
       headers: {},
     };
@@ -98,22 +98,22 @@ describe("protect middleware", () => {
     expect(res.status).toHaveBeenCalledWith(401);
   });
 
-  it("should allow authenticated users", async () => {
+  it('should allow authenticated users', async () => {
     (jwt.verify as any).mockReturnValue({
       userId: 123,
     });
 
     (prisma.user.findUnique as any).mockResolvedValue({
       id: 123,
-      email: "test@example.com",
-      name: "Test User",
-      plan: "pro",
+      email: 'test@example.com',
+      name: 'Test User',
+      plan: 'pro',
       usage: 0,
     });
 
     const req = {
       headers: {
-        authorization: "Bearer fake-token",
+        authorization: 'Bearer fake-token',
       },
     };
 

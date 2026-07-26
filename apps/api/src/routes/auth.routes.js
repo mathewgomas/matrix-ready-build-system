@@ -1,13 +1,13 @@
-import express from "express";
-import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
-import prisma from "../lib/prisma.js";
-import { logout } from "../controllers/authController.js";
+import express from 'express';
+import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
+import prisma from '../lib/prisma.js';
+import { logout } from '../controllers/authController.js';
 
 const router = express.Router();
 
 // ✅ REGISTER
-router.post("/register", async (req, res) => {
+router.post('/register', async (req, res) => {
   const { email, password } = req.body;
 
   try {
@@ -16,7 +16,7 @@ router.post("/register", async (req, res) => {
     });
 
     if (existingUser) {
-      return res.status(400).json({ error: "User already exists" });
+      return res.status(400).json({ error: 'User already exists' });
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
@@ -28,18 +28,18 @@ router.post("/register", async (req, res) => {
       },
     });
 
-    res.json({ message: "User registered successfully", user });
+    res.json({ message: 'User registered successfully', user });
   } catch (err) {
     console.error(err);
     res.status(500).json({
-      error: "Registration failed",
+      error: 'Registration failed',
       details: err.message,
     });
   }
 });
 
 // ✅ SIGNUP
-router.post("/signup", async (req, res) => {
+router.post('/signup', async (req, res) => {
   try {
     const { email, password, name } = req.body;
 
@@ -49,7 +49,7 @@ router.post("/signup", async (req, res) => {
     });
 
     if (existing) {
-      return res.status(400).json({ error: "User already exists" });
+      return res.status(400).json({ error: 'User already exists' });
     }
 
     // ✅ Hash password
@@ -65,18 +65,18 @@ router.post("/signup", async (req, res) => {
     });
 
     res.json({
-      message: "User created ✅",
+      message: 'User created ✅',
       user,
     });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: "Signup failed" });
+    res.status(500).json({ error: 'Signup failed' });
   }
 });
 
 // ✅ LOGIN
-router.post("/login", async (req, res) => {
-  console.log("🔐 Login attempt:", req.body.email);
+router.post('/login', async (req, res) => {
+  console.log('🔐 Login attempt:', req.body.email);
 
   try {
     const { email, password } = req.body;
@@ -87,10 +87,10 @@ router.post("/login", async (req, res) => {
     });
 
     if (!user) {
-      console.log("❌ User not found:", email);
+      console.log('❌ User not found:', email);
 
       return res.status(400).json({
-        error: "User not found",
+        error: 'User not found',
       });
     }
 
@@ -98,23 +98,23 @@ router.post("/login", async (req, res) => {
     const valid = await bcrypt.compare(password, user.password);
 
     if (!valid) {
-      console.log("❌ Invalid password:", email);
+      console.log('❌ Invalid password:', email);
 
       return res.status(400).json({
-        error: "Invalid password",
+        error: 'Invalid password',
       });
     }
 
     // ✅ Create JWT token
-    const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET || "secret", {
-      expiresIn: "7d",
+    const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET || 'secret', {
+      expiresIn: '7d',
     });
 
     // ✅ Set cookie ✅
-    res.cookie("token", token, {
+    res.cookie('token', token, {
       httpOnly: true,
       secure: false, // ✅ set true in production (HTTPS)
-      sameSite: "lax",
+      sameSite: 'lax',
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
@@ -124,18 +124,18 @@ router.post("/login", async (req, res) => {
 
     // ✅ send ONLY user (no token)
 
-    console.log("✅ Login successful:", user.email, "| Plan:", user.plan);
+    console.log('✅ Login successful:', user.email, '| Plan:', user.plan);
 
     res.json({
-      message: "Login successful ✅",
+      message: 'Login successful ✅',
       token,
       user: safeUser,
     });
   } catch (err) {
-    console.error("🔥 Login error:", err);
-    res.status(500).json({ error: "Login failed" });
+    console.error('🔥 Login error:', err);
+    res.status(500).json({ error: 'Login failed' });
   }
 });
 
-router.post("/logout", logout);
+router.post('/logout', logout);
 export default router;

@@ -345,16 +345,16 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import express from "express";
-import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
-import prisma from "../lib/prisma.js";
-import { logout } from "../controllers/authController.js";
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import express from 'express';
+import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
+import prisma from '../lib/prisma.js';
+import { logout } from '../controllers/authController.js';
 &nbsp;
 const router = <span class="cstat-no" title="statement not covered" >express.Router();</span>
 &nbsp;
 // ✅ REGISTER
-<span class="cstat-no" title="statement not covered" >router.post("/register", <span class="fstat-no" title="function not covered" >async </span>(req, res) =&gt; {</span>
+<span class="cstat-no" title="statement not covered" >router.post('/register', <span class="fstat-no" title="function not covered" >async </span>(req, res) =&gt; {</span>
   const { email, password } = <span class="cstat-no" title="statement not covered" >req.body;</span>
 &nbsp;
 <span class="cstat-no" title="statement not covered" >  try {</span>
@@ -363,7 +363,7 @@ const router = <span class="cstat-no" title="statement not covered" >express.Rou
     });
 &nbsp;
 <span class="cstat-no" title="statement not covered" >    if (existingUser) {</span>
-<span class="cstat-no" title="statement not covered" >      return res.status(400).json({ error: "User already exists" });</span>
+<span class="cstat-no" title="statement not covered" >      return res.status(400).json({ error: 'User already exists' });</span>
     }
 &nbsp;
     const hashedPassword = <span class="cstat-no" title="statement not covered" >await bcrypt.hash(password, 10);</span>
@@ -375,18 +375,18 @@ const router = <span class="cstat-no" title="statement not covered" >express.Rou
       },
     });
 &nbsp;
-<span class="cstat-no" title="statement not covered" >    res.json({ message: "User registered successfully", user });</span>
+<span class="cstat-no" title="statement not covered" >    res.json({ message: 'User registered successfully', user });</span>
   } catch (err) {
 <span class="cstat-no" title="statement not covered" >    console.error(err);</span>
 <span class="cstat-no" title="statement not covered" >    res.status(500).json({</span>
-      error: "Registration failed",
+      error: 'Registration failed',
       details: err.message,
     });
   }
 });
 &nbsp;
 // ✅ SIGNUP
-<span class="cstat-no" title="statement not covered" >router.post("/signup", <span class="fstat-no" title="function not covered" >async </span>(req, res) =&gt; {</span>
+<span class="cstat-no" title="statement not covered" >router.post('/signup', <span class="fstat-no" title="function not covered" >async </span>(req, res) =&gt; {</span>
 <span class="cstat-no" title="statement not covered" >  try {</span>
     const { email, password, name } = <span class="cstat-no" title="statement not covered" >req.body;</span>
 &nbsp;
@@ -396,7 +396,7 @@ const router = <span class="cstat-no" title="statement not covered" >express.Rou
     });
 &nbsp;
 <span class="cstat-no" title="statement not covered" >    if (existing) {</span>
-<span class="cstat-no" title="statement not covered" >      return res.status(400).json({ error: "User already exists" });</span>
+<span class="cstat-no" title="statement not covered" >      return res.status(400).json({ error: 'User already exists' });</span>
     }
 &nbsp;
     // ✅ Hash password
@@ -412,18 +412,18 @@ const router = <span class="cstat-no" title="statement not covered" >express.Rou
     });
 &nbsp;
 <span class="cstat-no" title="statement not covered" >    res.json({</span>
-      message: "User created ✅",
+      message: 'User created ✅',
       user,
     });
   } catch (err) {
 <span class="cstat-no" title="statement not covered" >    console.error(err);</span>
-<span class="cstat-no" title="statement not covered" >    res.status(500).json({ error: "Signup failed" });</span>
+<span class="cstat-no" title="statement not covered" >    res.status(500).json({ error: 'Signup failed' });</span>
   }
 });
 &nbsp;
 // ✅ LOGIN
-<span class="cstat-no" title="statement not covered" >router.post("/login", <span class="fstat-no" title="function not covered" >async </span>(req, res) =&gt; {</span>
-<span class="cstat-no" title="statement not covered" >  console.log("🔐 Login attempt:", req.body.email);</span>
+<span class="cstat-no" title="statement not covered" >router.post('/login', <span class="fstat-no" title="function not covered" >async </span>(req, res) =&gt; {</span>
+<span class="cstat-no" title="statement not covered" >  console.log('🔐 Login attempt:', req.body.email);</span>
 &nbsp;
 <span class="cstat-no" title="statement not covered" >  try {</span>
     const { email, password } = <span class="cstat-no" title="statement not covered" >req.body;</span>
@@ -434,10 +434,10 @@ const router = <span class="cstat-no" title="statement not covered" >express.Rou
     });
 &nbsp;
 <span class="cstat-no" title="statement not covered" >    if (!user) {</span>
-<span class="cstat-no" title="statement not covered" >      console.log("❌ User not found:", email);</span>
+<span class="cstat-no" title="statement not covered" >      console.log('❌ User not found:', email);</span>
 &nbsp;
 <span class="cstat-no" title="statement not covered" >      return res.status(400).json({</span>
-        error: "User not found",
+        error: 'User not found',
       });
     }
 &nbsp;
@@ -445,23 +445,23 @@ const router = <span class="cstat-no" title="statement not covered" >express.Rou
     const valid = <span class="cstat-no" title="statement not covered" >await bcrypt.compare(password, user.password);</span>
 &nbsp;
 <span class="cstat-no" title="statement not covered" >    if (!valid) {</span>
-<span class="cstat-no" title="statement not covered" >      console.log("❌ Invalid password:", email);</span>
+<span class="cstat-no" title="statement not covered" >      console.log('❌ Invalid password:', email);</span>
 &nbsp;
 <span class="cstat-no" title="statement not covered" >      return res.status(400).json({</span>
-        error: "Invalid password",
+        error: 'Invalid password',
       });
     }
 &nbsp;
     // ✅ Create JWT token
-    const token = <span class="cstat-no" title="statement not covered" >jwt.sign({ userId: user.id }, process.env.JWT_SECRET || "secret", {</span>
-      expiresIn: "7d",
+    const token = <span class="cstat-no" title="statement not covered" >jwt.sign({ userId: user.id }, process.env.JWT_SECRET || 'secret', {</span>
+      expiresIn: '7d',
     });
 &nbsp;
     // ✅ Set cookie ✅
-<span class="cstat-no" title="statement not covered" >    res.cookie("token", token, {</span>
+<span class="cstat-no" title="statement not covered" >    res.cookie('token', token, {</span>
       httpOnly: true,
       secure: false, // ✅ set true in production (HTTPS)
-      sameSite: "lax",
+      sameSite: 'lax',
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 &nbsp;
@@ -471,20 +471,20 @@ const router = <span class="cstat-no" title="statement not covered" >express.Rou
 &nbsp;
     // ✅ send ONLY user (no token)
 &nbsp;
-<span class="cstat-no" title="statement not covered" >    console.log("✅ Login successful:", user.email, "| Plan:", user.plan);</span>
+<span class="cstat-no" title="statement not covered" >    console.log('✅ Login successful:', user.email, '| Plan:', user.plan);</span>
 &nbsp;
 <span class="cstat-no" title="statement not covered" >    res.json({</span>
-      message: "Login successful ✅",
+      message: 'Login successful ✅',
       token,
       user: safeUser,
     });
   } catch (err) {
-<span class="cstat-no" title="statement not covered" >    console.error("🔥 Login error:", err);</span>
-<span class="cstat-no" title="statement not covered" >    res.status(500).json({ error: "Login failed" });</span>
+<span class="cstat-no" title="statement not covered" >    console.error('🔥 Login error:', err);</span>
+<span class="cstat-no" title="statement not covered" >    res.status(500).json({ error: 'Login failed' });</span>
   }
 });
 &nbsp;
-<span class="cstat-no" title="statement not covered" >router.post("/logout", logout);</span>
+<span class="cstat-no" title="statement not covered" >router.post('/logout', logout);</span>
 export default router;
 &nbsp;</pre></td></tr></table></pre>
 
@@ -493,7 +493,7 @@ export default router;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-07-25T17:42:36.277Z
+                at 2026-07-26T03:36:33.802Z
             </div>
         <script src="../../prettify.js"></script>
         <script>

@@ -1,15 +1,15 @@
-import { describe, it, expect, vi } from "vitest";
-import jwt from "jsonwebtoken";
-import { requireAuth } from "../../src/lib/auth.js";
-import { requirePro } from "../../src/middleware/requirePro.js";
+import { describe, it, expect, vi } from 'vitest';
+import jwt from 'jsonwebtoken';
+import { requireAuth } from '../../src/lib/auth.js';
+import { requirePro } from '../../src/middleware/requirePro.js';
 
-vi.mock("jsonwebtoken", () => ({
+vi.mock('jsonwebtoken', () => ({
   default: {
     verify: vi.fn(),
   },
 }));
 
-it("rejects requests without a token", () => {
+it('rejects requests without a token', () => {
   const req = {
     headers: {},
   };
@@ -26,20 +26,20 @@ it("rejects requests without a token", () => {
   expect(res.status).toHaveBeenCalledWith(401);
 
   expect(res.json).toHaveBeenCalledWith({
-    error: "No token provided",
+    error: 'No token provided',
   });
 
   expect(next).not.toHaveBeenCalled();
 });
 
-it("allows requests with a valid token", () => {
+it('allows requests with a valid token', () => {
   (jwt.verify as any).mockReturnValue({
     userId: 123,
   });
 
   const req = {
     headers: {
-      authorization: "Bearer fake-token",
+      authorization: 'Bearer fake-token',
     },
   };
 
@@ -59,14 +59,14 @@ it("allows requests with a valid token", () => {
   expect(next).toHaveBeenCalledOnce();
 });
 
-it("rejects invalid tokens", () => {
+it('rejects invalid tokens', () => {
   (jwt.verify as any).mockImplementation(() => {
-    throw new Error("Invalid token");
+    throw new Error('Invalid token');
   });
 
   const req = {
     headers: {
-      authorization: "Bearer bad-token",
+      authorization: 'Bearer bad-token',
     },
   };
 
@@ -82,7 +82,7 @@ it("rejects invalid tokens", () => {
   expect(res.status).toHaveBeenCalledWith(401);
 
   expect(res.json).toHaveBeenCalledWith({
-    error: "Invalid token",
+    error: 'Invalid token',
   });
 
   expect(next).not.toHaveBeenCalled();
