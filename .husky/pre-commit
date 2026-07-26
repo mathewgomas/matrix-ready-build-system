@@ -2,10 +2,16 @@
 
 ./scripts/update_gitignore.sh
 
-git diff --quiet .gitignore || {
-  echo ".gitignore was updated."
-  echo "Please review and commit the changes."
+if ! git diff --quiet .gitignore; then
+  echo
+  echo ".gitignore was updated automatically:"
+  echo
+
+  git diff .gitignore
+
+  echo
+  echo "Review and commit the .gitignore changes."
   exit 1
-}
+fi
 
 pnpm lint-staged
