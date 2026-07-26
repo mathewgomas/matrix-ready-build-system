@@ -2,30 +2,18 @@
 
 set -e
 
+RULES_FILE="config/gitignore-rules.txt"
+
 touch .gitignore
 
-patterns=(
-  ".venv/"
-  "__pycache__/"
-  "*.pyc"
-
-  ".report.env"
-
-  "logs/"
-  "*.log"
-
-  "apps/api/coverage/"
-
-  "journals/metrics/*.csv"
-  "journals/weekly/*.pdf"
-
-  "playwright-report/"
-  "test-results/"
-)
-
-for pattern in "${patterns[@]}"
+while IFS= read -r pattern
 do
-    grep -qxF "$pattern" .gitignore || echo "$pattern" >> .gitignore
-done
+    # Skip blank lines
+    [ -z "$pattern" ] && continue
+
+    grep -qxF "$pattern" .gitignore \
+        || echo "$pattern" >> .gitignore
+
+done < "$RULES_FILE"
 
 echo ".gitignore updated"
