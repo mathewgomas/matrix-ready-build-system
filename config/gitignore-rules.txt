@@ -14,3 +14,18 @@ journals/weekly/*.pdf
 
 playwright-report/
 test-results/
+
+# PNPM
+.pnpm-store/
+
+# NPM
+npm-debug.log
+.npm/
+
+# Temporary files
+tmp/
+.cache/
+
+# Reports
+coverage-reports/
+reports/*.json

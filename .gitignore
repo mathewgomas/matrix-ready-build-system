@@ -65,4 +65,15 @@ fullstack-monorepo-public/
 # Test artifacts
 apps/api/tests/**/*.js
 apps/api/tests/**/*.js.map
+coverage-reports/
+.cache/
+reports/*.json
+tmp/
 playwright-report/
+# PNPM
+.pnpm-store/
+# NPM
+npm-debug.log
+.npm/
+# Temporary files
+# Reports

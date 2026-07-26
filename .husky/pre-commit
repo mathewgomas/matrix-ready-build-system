@@ -2,6 +2,8 @@
 
 ./scripts/update_gitignore.sh
 
+./scripts/check_gitignore_rules.sh
+
 if ! git diff --quiet .gitignore; then
   echo
   echo ".gitignore was updated automatically:"
