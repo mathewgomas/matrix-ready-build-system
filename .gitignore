@@ -66,4 +66,5 @@ tmp/
 coverage-reports/
 reports/*.json
 cache-reports/
+artifacts/
 # END AUTO-GENERATED RULES

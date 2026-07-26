@@ -29,3 +29,5 @@ tmp/
 # Reports
 coverage-reports/
 reports/*.json
+cache-reports/
+artifacts/
