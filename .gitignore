@@ -1,77 +1,68 @@
-# dependencies
-node_modules
+# Dependencies
+node_modules/
 .pnpm
 .pnp.*
 
-# build output
+# Build output
 .next
 dist
 build
 apps/api/dist/
+.turbo/
 
-# env files
-.env.local
+# Environment files
+.env
 .env.*
 !.env.example
+.env.local
+.env.e2e
+.report.env
 
-logs/
-journals/weekly/*.pdf
-
-# Pyth*n
+# Python
 .venv/
 __pycache__/
 *.pyc
-
-# Secrets
-.report.env
-.env
+scripts/__pycache__/
 
 # Coverage
 apps/api/coverage/
 
 # Generated reports
+journals/metrics/*.csv
 journals/weekly/*.pdf
-
-# Python cache
-scripts/__pycache__/
-# misc
-.DS_Store
-/src/generated/prisma
-
-# ✅ IMPORTANT: SQLite / Prisma
-*.db
-*.db-journal
-
-# Prisma
-prisma/dev.db
-apps/api/prisma/dev.db
-
-# OS
-Thumbs.db
-backend/
-fullstack-monorepo-public/
-
-# Playwright
-test-results/
-/playwright-report/
-/blob-report/
-/playwright/.cache/
-/playwright/.auth/
-
-# Screenshots
-*.png
-
-# Local scripts
-fix-json.sh
-
-# Node
-node_modules/
 
 # Logs
 logs/
 *.log
-.turbo/
+
+# Prisma / SQLite
+*.db
+*.db-journal
+prisma/dev.db
+apps/api/prisma/dev.db
+
+# Playwright
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+playwright/.auth/
+
+# Generated code
+/src/generated/prisma
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Screenshots
+*.png
+
+# Local files
+fix-json.sh
+backend/
+fullstack-monorepo-public/
+
+# Test artifacts
 apps/api/tests/**/*.js
 apps/api/tests/**/*.js.map
-.env.e2e
-journals/metrics/*.csv
