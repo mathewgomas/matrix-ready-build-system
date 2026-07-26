@@ -43,7 +43,6 @@ apps/api/prisma/dev.db
 
 # Playwright
 test-results/
-playwright-report/
 blob-report/
 playwright/.cache/
 playwright/.auth/
@@ -66,3 +65,4 @@ fullstack-monorepo-public/
 # Test artifacts
 apps/api/tests/**/*.js
 apps/api/tests/**/*.js.map
+playwright-report/

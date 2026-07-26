@@ -12,11 +12,15 @@ patterns=(
   ".report.env"
 
   "logs/"
+  "*.log"
 
   "apps/api/coverage/"
 
   "journals/metrics/*.csv"
   "journals/weekly/*.pdf"
+
+  "playwright-report/"
+  "test-results/"
 )
 
 for pattern in "${patterns[@]}"

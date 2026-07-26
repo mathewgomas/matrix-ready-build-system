@@ -1,3 +1,11 @@
-#!/usr/bin/env sh
+#!/bin/sh
+
+./scripts/update_gitignore.sh
+
+git diff --quiet .gitignore || {
+  echo ".gitignore was updated."
+  echo "Please review and commit the changes."
+  exit 1
+}
 
 pnpm lint-staged
