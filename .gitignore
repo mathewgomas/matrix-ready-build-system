@@ -14,6 +14,17 @@ apps/api/dist/
 .env.local
 .env.*
 !.env.example
+.venv/
+__pycache__/
+*.pyc
+
+.report.env
+.env
+
+logs/
+journals/weekly/*.pdf
+
+scripts/__pycache__/
 
 # logs
 *.log
@@ -48,6 +59,11 @@ test-results/
 # Local scripts
 fix-json.sh
 
+.report.env
+.env
+*.secret
+logs/
+
 # Node
 node_modules/
 
@@ -56,3 +72,4 @@ node_modules/
 .turbo/
 apps/api/tests/**/*.js
 apps/api/tests/**/*.js.map
+.env.e2e

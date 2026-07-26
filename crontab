@@ -1,0 +1,1 @@
+0 17 * * * cd /home/mathe/projects && pnpm metrics:weekly >> logs/metrics.log 2>&1

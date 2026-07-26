@@ -1,11 +1,13 @@
 #!/bin/bash
 
+set -euo pipefail
+
 WEEK=$(date +%G-W%V)
 
 CSV_FILE="journals/metrics/weekly-metrics.csv"
 
 if [ ! -f "$CSV_FILE" ]; then
-  echo "week,commits,files_changed,lines_changed,todos,warnings,format,lint,build,test,e2e" \
+  echo "week,commits,files_changed,lines_changed,todos,coverage,warnings,format,lint,build,test,e2e" \
     > "$CSV_FILE"
 fi
 
@@ -24,9 +26,19 @@ LINES=$(git log \
   --pretty="" \
   | awk '{added+=$1; removed+=$2} END {print added+removed}')
 
-TODOS=$(grep -R "TODO" apps packages 2>/dev/null | wc -l)
+  TODOS=$(
+  (grep -R "TODO" apps scripts journals 2>/dev/null || true) \
+  | wc -l
+)
+if [ "${DEBUG:-false}" = "true" ]; then
+  echo "COMMITS=$COMMITS"
+  echo "FILES=$FILES"
+  echo "LINES=$LINES"
+  echo "TODOS=$TODOS"
+fi
 
 WARNINGS=0
+COVERAGE="N/A"
 
 FORMAT_STATUS="PASS"
 LINT_STATUS="PASS"
@@ -39,7 +51,17 @@ pnpm lint >/dev/null 2>&1 || LINT_STATUS="FAIL"
 pnpm build > /tmp/build.log 2>&1 || BUILD_STATUS="FAIL"
 pnpm test >/dev/null 2>&1 || TEST_STATUS="FAIL"
 
-if [ "$RUN_E2E" = "true" ]; then
+pnpm --filter api test:coverage > /tmp/coverage.log 2>&1
+
+COVERAGE=$(
+  grep "All files" /tmp/coverage.log \
+    | awk -F'|' '{gsub(/ /,"",$5); print $5}' \
+    || true
+)
+
+COVERAGE=${COVERAGE:-N/A}
+
+if [ "${RUN_E2E:-false}" = "true" ]; then
   E2E_STATUS="PASS"
   pnpm test:e2e > /tmp/e2e.log 2>&1 || E2E_STATUS="FAIL"
 fi
@@ -49,7 +71,7 @@ if [ -f "$CSV_FILE" ]; then
   mv /tmp/weekly-metrics.csv "$CSV_FILE"
 fi
 
-echo "$WEEK,$COMMITS,$FILES,$LINES,$TODOS,$WARNINGS,$FORMAT_STATUS,$LINT_STATUS,$BUILD_STATUS,$TEST_STATUS,$E2E_STATUS" \
+echo "$WEEK,$COMMITS,$FILES,$LINES,$TODOS,$COVERAGE,$WARNINGS,$FORMAT_STATUS,$LINT_STATUS,$BUILD_STATUS,$TEST_STATUS,$E2E_STATUS" \
 >> "$CSV_FILE"
 
 echo "Metrics recorded for week $WEEK"

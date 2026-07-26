@@ -1,6 +1,11 @@
+import dotenv from "dotenv";
 import { defineConfig, devices } from "@playwright/test";
 
-console.log("[CONFIG DEBUG] JWT_SECRET =", process.env.JWT_SECRET);
+dotenv.config({ path: ".env.e2e" });
+
+if (!process.env.DATABASE_URL) {
+  throw new Error("DATABASE_URL missing in .env.e2e");
+}
 
 export default defineConfig({
   webServer: [
@@ -11,9 +16,8 @@ export default defineConfig({
       timeout: 120 * 1000,
       env: {
         ...process.env,
-        JWT_SECRET: process.env.JWT_SECRET || "ci_test_secret",
-        DATABASE_URL:
-          process.env.DATABASE_URL || "postgresql://myapp_user:ci_password@localhost:5432/myapp",
+        JWT_SECRET: process.env.JWT_SECRET,
+        DATABASE_URL: process.env.DATABASE_URL,
         NODE_ENV: "test",
       },
     },
@@ -33,16 +37,28 @@ export default defineConfig({
   },
   projects: [
     {
-      name: "setup",
-      testMatch: /auth\.setup\.ts/,
+      name: "setup-free",
+      testMatch: /free\.setup\.ts/,
     },
     {
-      name: "chromium",
+      name: "setup-pro",
+      testMatch: /pro\.setup\.ts/,
+    },
+    {
+      name: "free",
+      dependencies: ["setup-free"],
       use: {
         ...devices["Desktop Chrome"],
-        storageState: "playwright/.auth/user.json",
+        storageState: "playwright/.auth/free.json",
       },
-      dependencies: ["setup"],
+    },
+    {
+      name: "pro",
+      dependencies: ["setup-pro"],
+      use: {
+        ...devices["Desktop Chrome"],
+        storageState: "playwright/.auth/pro.json",
+      },
     },
   ],
 });

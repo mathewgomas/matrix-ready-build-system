@@ -1,44 +1,41 @@
 #!/bin/bash
 
-WEEK=$(date +%Y-%W)
-FILE="journals/weekly/week-$WEEK.md"
+set -e
 
-COMMITS=$(git rev-list --count --since="1 week ago" HEAD)
+cd ~/projects
 
-FILES=$(git log \
-  --since="1 week ago" \
-  --name-only \
-  --pretty="" \
-  | sort -u \
-  | wc -l)
+source .venv/bin/activate
 
-cat > "$FILE" <<EOF
-# Weekly Journal
+run_step() {
+    local description="$1"
+    shift
 
-Generated: $(date)
+    if ! "$@"; then
+        python scripts/send_alert_graph.py "$description failed"
+        exit 1
+    fi
+}
 
-## Weekly Metrics
+run_step "Metrics collection" \
+    ./scripts/collect-metrics.sh
 
-- Commits: $COMMITS
-- Files Changed: $FILES
+run_step "Chart generation" \
+    python scripts/charts.py
 
-## Git Activity
+run_step "Report generation" \
+    python scripts/generate_report.py
 
-$(git log \
-  --since="1 week ago" \
-  --date=short \
-  --pretty=format:"- %h | %ad | %an | %s")
+run_step "PDF export" \
+    python scripts/export_pdf.py
 
-## Quality Status
+run_step "PDF validation" \
+    python scripts/validate_pdf.py
 
-- Format Check: PASS
-- Lint: PASS
-- Build: PASS
+run_step "Email delivery" \
+    python scripts/email_report_graph.py
 
-EOF
+REPORT="journals/weekly/week-$(date +%G-W%V).md"
 
-echo "Created $FILE"
-
-npx prettier --write "$FILE"
-
-
+echo
+echo "✅ Weekly report generated successfully"
+echo "$REPORT"
