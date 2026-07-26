@@ -8,10 +8,15 @@ patterns=(
   ".venv/"
   "__pycache__/"
   "*.pyc"
-  "logs/"
-  "apps/api/coverage/"
-  "journals/weekly/*.pdf"
+
   ".report.env"
+
+  "logs/"
+
+  "apps/api/coverage/"
+
+  "journals/metrics/*.csv"
+  "journals/weekly/*.pdf"
 )
 
 for pattern in "${patterns[@]}"
