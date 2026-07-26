@@ -67,4 +67,7 @@ coverage-reports/
 reports/*.json
 cache-reports/
 artifacts/
+
+playwright/
+fix-json.sh
 # END AUTO-GENERATED RULES

@@ -31,3 +31,6 @@ coverage-reports/
 reports/*.json
 cache-reports/
 artifacts/
+
+playwright/
+fix-json.sh
