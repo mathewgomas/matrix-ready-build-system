@@ -124,7 +124,7 @@ router.post('/login', async (req, res) => {
 
     // ✅ send ONLY user (no token)
 
-    console.log('✅ Login successful:', user.email, '| Plan:', user.plan);
+    console.log('✅ Login successful:', user.email);
 
     res.json({
       message: 'Login successful ✅',

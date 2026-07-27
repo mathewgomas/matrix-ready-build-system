@@ -4,6 +4,9 @@ import path from 'path';
 dotenv.config({ path: path.resolve('../../.env') });
 
 import express from 'express';
+
+const app = express();
+
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 
@@ -18,10 +21,6 @@ import paymentRouter from './routes/payment.js';
 import userRouter from './routes/user.routes.js';
 import authRouter from './routes/auth.routes.js';
 import { protect } from './middleware/authMiddleware.js';
-
-const app = express();
-
-console.log('✅ DATABASE_URL:', process.env.DATABASE_URL);
 
 // ✅ FIXED CORS (IMPORTANT 🔥)
 app.use(
