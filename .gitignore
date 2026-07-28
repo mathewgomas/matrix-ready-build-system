@@ -71,3 +71,6 @@ artifacts/
 playwright/
 fix-json.sh
 # END AUTO-GENERATED RULES
+trap-test.log
+test-output.log
+pipeline-api.log

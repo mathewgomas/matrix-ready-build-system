@@ -24,6 +24,9 @@ export const protect = async (req, res, next) => {
       });
     }
 
+    console.log('Token found:', !!token);
+    console.log('JWT_SECRET:', JWT_SECRET?.slice(0, 8));
+
     const decoded = jwt.verify(token, JWT_SECRET);
 
     const user = await prisma.user.findUnique({
@@ -32,8 +35,6 @@ export const protect = async (req, res, next) => {
         id: true,
         email: true,
         name: true,
-        plan: true,
-        usage: true,
       },
     });
 
@@ -48,8 +49,7 @@ export const protect = async (req, res, next) => {
       console.log('Authenticated User:', {
         id: user.id,
         email: user.email,
-        plan: user.plan,
-        usage: user.usage,
+        name: user.name,
       });
     }
 

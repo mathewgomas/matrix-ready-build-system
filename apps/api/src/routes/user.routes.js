@@ -36,9 +36,6 @@ router.put('/profile', protect, async (req, res) => {
         id: true,
         email: true,
         name: true,
-        createdAt: true,
-        plan: true,
-        usage: true,
       },
     });
 
