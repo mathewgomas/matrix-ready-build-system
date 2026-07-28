@@ -10,17 +10,20 @@ test.describe('Dashboard', () => {
     await page.goto('/dashboard');
 
     for (const label of ['Users', 'Orders', 'Revenue']) {
-      const card = page.locator('p', { hasText: label }).locator('..');
-      await expect(card).toBeVisible();
+      await expect(page.getByText(label)).toBeVisible();
     }
   });
 
   test('renders AI metric cards with values', async ({ page }) => {
     await page.goto('/dashboard');
 
+    console.log('URL:', page.url());
+
+    const body = await page.locator('body').innerText();
+    console.log(body);
+
     for (const label of ['Requests', 'Tokens', 'Avg Latency', 'Success %']) {
-      const card = page.locator('p', { hasText: label }).locator('..');
-      await expect(card).toBeVisible();
+      await expect(page.getByText(label)).toBeVisible();
     }
   });
 
