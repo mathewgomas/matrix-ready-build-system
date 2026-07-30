@@ -51,7 +51,7 @@ app.get('/health', async (req, res) => {
       message: 'API healthy',
       db: 'connected',
     });
-  } catch (err) {
+  } catch {
     res.status(503).json({
       success: false,
       message: 'API unhealthy',
