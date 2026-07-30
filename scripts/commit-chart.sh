@@ -29,22 +29,22 @@ echo '```text'
 
 printf "🟩 Features %-3s %3s%% %s\n" \
   "$FEATURES" \
-  "$(pct $FEATURES)" \
-  "$(printf '%*s' "$FEATURES" | tr ' ' '#')"
+  "$(pct "$FEATURES")" \
+  "$(printf '%*s' "$FEATURES" '' | tr ' ' '#')"
 
 printf "🟥 Fixes    %-3s %3s%% %s\n" \
   "$FIXES" \
-  "$(pct $FIXES)" \
-  "$(printf '%*s' "$FIXES" | tr ' ' '#')"
+  "$(pct "$FIXES")" \
+  "$(printf '%*s' "$FIXES" '' | tr ' ' '#')"
 
 printf "🟦 Tooling  %-3s %3s%% %s\n" \
   "$TOOLING" \
-  "$(pct $TOOLING)" \
-  "$(printf '%*s' "$TOOLING" | tr ' ' '#')"
+  "$(pct "$TOOLING")" \
+  "$(printf '%*s' "$TOOLING" '' | tr ' ' '#')"
 
 printf "🟨 Quality  %-3s %3s%% %s\n" \
   "$QUALITY" \
-  "$(pct $QUALITY)" \
-  "$(printf '%*s' "$QUALITY" | tr ' ' '#')"
+  "$(pct "$QUALITY")" \
+  "$(printf '%*s' "$QUALITY" '' | tr ' ' '#')"
 
-echo '```'
+echo '```' 

@@ -74,3 +74,4 @@ fix-json.sh
 trap-test.log
 test-output.log
 pipeline-api.log
+scripts/*.bak

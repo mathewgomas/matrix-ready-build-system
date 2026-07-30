@@ -1,8 +1,7 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -e
 
-for file in scripts/*.sh; do
-  echo "Checking $file"
-  bash -n "$file"
-done
+find scripts -name "*.sh" -exec bash -n {} +
+find scripts -name "*.sh" -exec shellcheck {} +
 
-echo "All shell scripts OK"
+echo "✅ Shell checks passed"

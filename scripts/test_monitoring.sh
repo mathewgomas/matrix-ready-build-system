@@ -3,8 +3,9 @@
 set -e
 
 cd ~/projects
-
+# shellcheck disable=SC1091
 source .venv/bin/activate
+# shellcheck disable=SC1091
 source .report.env
 
 mv scripts/validate_pdf.py \

@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "start": "concurrently \"pnpm --filter web start\" \"pnpm --filter api start\"",
     "dev": "tsx watch src/server.js",
     "start": "node --enable-source-maps dist/server.js",
     "lint": "eslint src",
@@ -26,7 +27,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@vitest/coverage-v8": "^4.1.10",
-    "eslint": "^9.39.4",
+    "eslint": "^9.39.5",
     "globals": "^17.7.0",
     "nodemon": "^3.1.14",
     "tsx": "^4.23.0",

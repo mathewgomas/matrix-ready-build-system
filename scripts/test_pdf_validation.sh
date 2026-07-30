@@ -8,7 +8,10 @@ python scripts/validate_pdf.py
 echo
 echo "=== Test 2: Missing PDF ==="
 
-PDF=$(ls -t journals/weekly/*.pdf | head -1)
+PDF=$(find journals/week*y -type f*-name "*.pdf" -printf '%T@ %p\n' \
+  | sort -nr \
+  | head -1 \
+  | cut -d' ' -f2-)
 
 mv "$PDF" "$PDF.bak"
 

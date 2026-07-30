@@ -1,18 +1,16 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# shellcheck disable=SC2034
 
-IFS=',' read \
-WEEK \
-COMMITS \
-FILES \
-LINES \
-TODOS \
-COVERAGE \
-WARNINGS \
-FORMAT \
-LINT \
-BUILD \
-TEST \
-E2E \
+IFS=',' read -r \
+  WEEK \
+  COMMITS \
+  FILES \
+  WARNINGS \
+  FORMAT \
+  LINT \
+  BUILD \
+  TEST
+  E2E \
 < <(tail -n 1 journals/metrics/weekly-metrics.csv)
 
 FOUND=false

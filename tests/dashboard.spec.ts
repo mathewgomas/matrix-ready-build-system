@@ -17,11 +17,6 @@ test.describe('Dashboard', () => {
   test('renders AI metric cards with values', async ({ page }) => {
     await page.goto('/dashboard');
 
-    console.log('URL:', page.url());
-
-    const body = await page.locator('body').innerText();
-    console.log(body);
-
     for (const label of ['Requests', 'Tokens', 'Avg Latency', 'Success %']) {
       await expect(page.getByText(label)).toBeVisible();
     }

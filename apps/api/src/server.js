@@ -42,24 +42,47 @@ app.use('/api/export', exportRoutes);
 app.use('/api/dashboard', dashboardRouter);
 
 // ✅ HEALTH
-app.get('/health', (req, res) => {
-  return res.status(200).json({
-    success: true,
-    message: 'API healthy',
-  });
+app.get('/health', async (req, res) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+
+    res.json({
+      success: true,
+      message: 'API healthy',
+      db: 'connected'
+    });
+  } catch (err) {
+    res.status(503).json({
+      success: false,
+      message: 'API unhealthy',
+      db: 'unreachable'
+    });
+  }
 });
 
 /**
  * ✅ DB INIT WITH RETRY
  */
 async function init() {
-  try {
-    console.log('Connecting to DB...');
-    await prisma.$connect();
-    console.log('✅ DB connected');
-  } catch (err) {
-    console.error('❌ DB connection failed:', err);
-    process.exit(1);
+  for (let attempt = 1; attempt <= 5; attempt++) {
+    try {
+      console.log(`DB connect attempt ${attempt}/5`);
+
+      await prisma.$connect();
+
+      console.log('✅ DB connected');
+      return;
+    } catch (err) {
+      console.error(`❌ DB connect attempt ${attempt} failed`);
+
+      if (attempt === 5) {
+        throw err;
+      }
+
+      console.log('Retrying in 10 seconds...');
+
+      await new Promise(resolve => setTimeout(resolve, 10000));
+    }
   }
 }
 
