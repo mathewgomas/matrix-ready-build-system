@@ -49,13 +49,13 @@ app.get('/health', async (req, res) => {
     res.json({
       success: true,
       message: 'API healthy',
-      db: 'connected'
+      db: 'connected',
     });
   } catch (err) {
     res.status(503).json({
       success: false,
       message: 'API unhealthy',
-      db: 'unreachable'
+      db: 'unreachable',
     });
   }
 });
@@ -81,7 +81,7 @@ async function init() {
 
       console.log('Retrying in 10 seconds...');
 
-      await new Promise(resolve => setTimeout(resolve, 10000));
+      await new Promise((resolve) => setTimeout(resolve, 10000));
     }
   }
 }

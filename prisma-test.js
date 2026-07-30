@@ -8,7 +8,7 @@ async function main() {
   await prisma.$disconnect();
 }
 
-main().catch(err => {
+main().catch((err) => {
   console.error('❌ Prisma failed');
   console.error(err);
   process.exit(1);
