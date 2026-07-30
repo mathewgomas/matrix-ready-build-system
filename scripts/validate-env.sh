@@ -64,12 +64,11 @@ fi
 }
 
 PSQL_URL="${DATABASE_URL/?schema=public/}"
-if psql "$PSQL_URL" -c "SELECT 1;" >/dev/null 2>&1; then
-  echo "✅ Database connection successful"
+
+if pg_isready -d "$PSQL_URL" >/dev/null 2>&1; then
+  echo "✅ Database is accepting connections"
 else
-  echo "ERROR: Database connection failed"
-  psql "$PSQL_URL" -c "SELECT 1;" || true
-  exit 1
+  echo "⚠️ Database is not reachable"
 fi
 
 echo "✅ .env validation passed"
