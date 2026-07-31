@@ -1,3 +1,8 @@
 #!/usr/bin/env sh
 
+pnpm exec prettier --write .
+git add .
+
+pnpm quality
+
 pnpm validate

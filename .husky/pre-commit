@@ -2,6 +2,7 @@
 
 pnpm check:shell
 bash scripts/validate-env.sh
+bash scripts/test-metrics.sh
 
 ./scripts/update_gitignore.sh
 

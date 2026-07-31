@@ -75,3 +75,5 @@ echo "$WEEK,$COMMITS,$FILES,$LINES,$TODOS,$COVERAGE,$WARNINGS,$FORMAT_STATUS,$LI
 >> "$CSV_FILE"
 
 echo "Metrics recorded for week $WEEK"
+
+
