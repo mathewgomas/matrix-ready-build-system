@@ -1,8 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test.beforeEach(async ({}, testInfo) => {
-  test.skip(testInfo.project.name !== 'pro', 'Pro project only');
-});
+test.beforeEach(async ({}, testInfo) => {});
 
 test('pro user billing page', async ({ page }) => {
   await page.goto('/billing');

@@ -40,23 +40,26 @@ export default defineConfig({
       name: 'setup-free',
       testMatch: /free\.setup\.ts/,
     },
+
     {
       name: 'setup-pro',
       testMatch: /pro\.setup\.ts/,
     },
+
     {
       name: 'free',
+      testMatch: ['tests/shared/**/*.spec.ts', 'tests/free/**/*.spec.ts'],
       dependencies: ['setup-free'],
       use: {
-        ...devices['Desktop Chrome'],
         storageState: 'playwright/.auth/free.json',
       },
     },
+
     {
       name: 'pro',
+      testMatch: ['tests/shared/**/*.spec.ts', 'tests/pro/**/*.spec.ts'],
       dependencies: ['setup-pro'],
       use: {
-        ...devices['Desktop Chrome'],
         storageState: 'playwright/.auth/pro.json',
       },
     },
