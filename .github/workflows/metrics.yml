@@ -1,4 +1,4 @@
-name: Metrics Validation
+name: CI
 
 on:
   pull_request:
@@ -7,7 +7,7 @@ on:
       - main
 
 jobs:
-  metrics:
+  quality:
     runs-on: ubuntu-latest
 
     steps:
@@ -23,7 +23,4 @@ jobs:
           cache: pnpm
 
       - run: pnpm install
-
-      - run: bash -n scripts/collect-metrics.sh
-
-      - run: bash scripts/test-metrics.sh
+      - run: pnpm quality
