@@ -17,12 +17,6 @@ ACTUAL_HEADER=$(head -n 1 journals/metrics/weekly-metrics.csv)
 
 if [ "$ACTUAL_HEADER" != "$EXPECTED_HEADER" ]; then
   echo "CSV header mismatch"
-  echo
-  echo "Expected:"
-  echo "$EXPECTED_HEADER"
-  echo
-  echo "Actual:"
-  echo "$ACTUAL_HEADER"
   exit 1
 fi
 
@@ -36,13 +30,6 @@ NR > 1 && NF != 12 {
 ' journals/metrics/weekly-metrics.csv
 
 echo "CSV structure OK"
-
-awk -F',' '
-NR > 1 && NF != 12 {
-  print "Invalid row:", $0
-  exit 1
-}
-' journals/metrics/weekly-metrics.csv
 
 LATEST_ROW=$(tail -n 1 journals/metrics/weekly-metrics.csv)
 
@@ -70,18 +57,5 @@ if [ "$COLUMN_COUNT" -ne 12 ]; then
 fi
 
 echo "Column count OK"
-
-echo "Latest row:"
-echo "$LATEST_ROW"
-
-echo "Header found:"
-echo "$ACTUAL_HEADER"
-
-echo "Checking header..."
-head -1 journals/metrics/weekly-metrics.csv \
-| grep -q "week,commits"
-
-echo "Checking latest row..."
-tail -1 journals/metrics/weekly-metrics.csv
 
 echo "Metrics test passed"
