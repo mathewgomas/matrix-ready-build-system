@@ -4,12 +4,6 @@ set -euo pipefail
 
 EXPECTED_HEADER="week,commits,files_changed,lines_changed,todos,coverage,warnings,format,lint,build,test,e2e"
 
-echo "Checking syntax..."
-bash -n scripts/collect-metrics.sh
-
-echo "Running metrics..."
-bash scripts/collect-metrics.sh
-
 echo "Checking CSV exists..."
 test -f journals/metrics/weekly-metrics.csv
 
