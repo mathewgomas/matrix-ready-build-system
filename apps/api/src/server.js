@@ -1,7 +1,33 @@
 import dotenv from 'dotenv';
 import path from 'path';
 
-dotenv.config({ path: path.resolve('../../.env') });
+console.log('ENV PATH =', path.resolve('../../.env'));
+
+const envPath = path.resolve('../../.env');
+
+console.log('ENV PATH:', envPath);
+
+const result = dotenv.config({
+  path: envPath,
+});
+
+console.log(result);
+
+const requiredVars = ['DATABASE_URL', 'JWT_SECRET'];
+
+const missing = requiredVars.filter((key) => !process.env[key]);
+
+console.log('=== Environment Check ===');
+console.log('NODE_ENV:', process.env.NODE_ENV || 'missing');
+console.log('PORT:', process.env.PORT || '4000');
+console.log('DATABASE_URL:', process.env.DATABASE_URL ? 'SET' : 'MISSING');
+console.log('JWT_SECRET:', process.env.JWT_SECRET ? 'SET' : 'MISSING');
+console.log('=========================');
+
+if (missing.length > 0) {
+  console.error(`Missing required environment variables: ${missing.join(', ')}`);
+  process.exit(1);
+}
 
 import express from 'express';
 

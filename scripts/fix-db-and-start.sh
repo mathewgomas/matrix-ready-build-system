@@ -55,8 +55,11 @@ set -a
 source .env
 set +a
 
-echo "Loaded DATABASE_URL:"
-echo "$DATABASE_URL"
+DB_HOST=$(echo "$DATABASE_URL" | sed -E 's#.*@([^:/?]+).*#\1#')
+DB_PORT=$(echo "$DATABASE_URL" | sed -nE 's#.*:([0-9]+)/.*#\1#p')
+
+echo "✅ DATABASE_URL loaded"
+echo "Database host: $DB_HOST"
 
 if echo "$DATABASE_URL" | grep -q "amp;"; then
   echo "⚠️ WARNING: DATABASE_URL still contains HTML encoding"
@@ -177,35 +180,43 @@ fi
 # --------------------------------------------------
 # Step 8: Apply migrations
 # --------------------------------------------------
-if pnpm run | grep -q "db:deploy"; then
+
+RUN_MIGRATIONS=${RUN_MIGRATIONS:-false}
+
+if [[ "$RUN_MIGRATIONS" == "true" ]] && pnpm run | grep -q "db:deploy"; then
   log "Step 8: db:deploy (apply pending migrations)"
 
   DEPLOY_OK=false
 
   for i in {1..5}; do
-  echo "Migration attempt $i/5..."
+    echo "Migration attempt $i/5..."
 
-  if pnpm db:deploy; then
-    DEPLOY_OK=true
+    echo "Warming database connection..."
+    psql "$DATABASE_URL" -c "SELECT 1;" >/dev/null
+    sleep 3
 
-    echo "[MIGRATE] succeeded on attempt $i"
-    echo "$(date '+%F %T'),SUCCESS,$i" >> logs/prisma-success.log
+    if pnpm db:deploy; then
+      DEPLOY_OK=true
 
-    echo "✅ Migrations applied"
-    break
-  fi
+      echo "[MIGRATE] succeeded on attempt $i"
+      echo "$(date '+%F %T'),SUCCESS,$i" >> logs/prisma-success.log
 
-  echo "[MIGRATE] attempt $i failed at $(date)"
-  echo "$(date '+%F %T'),P1001,$i" >> logs/prisma-errors.log
+      echo "✅ Migrations applied"
+      break
+    fi
 
-  echo "[MIGRATE] retrying in 10 seconds..."
-  sleep 10
-done
+    echo "[MIGRATE] attempt $i failed at $(date)"
+    echo "$(date '+%F %T'),P1001,$i" >> logs/prisma-errors.log
 
+    echo "[MIGRATE] retrying in 15 seconds..."
+    sleep 15
+  done
 
   if ! $DEPLOY_OK; then
     fail "Migrations failed to apply"
   fi
+else
+  echo "Skipping migrations (RUN_MIGRATIONS=false)"
 fi
 
 # --------------------------------------------------

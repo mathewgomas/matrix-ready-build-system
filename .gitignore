@@ -75,3 +75,6 @@ trap-test.log
 test-output.log
 pipeline-api.log
 scripts/*.bak
+
+# Turborepo
+.turbo
