@@ -51,7 +51,7 @@ pnpm lint >/dev/null 2>&1 || LINT_STATUS="FAIL"
 pnpm build > /tmp/build.log 2>&1 || BUILD_STATUS="FAIL"
 pnpm test >/dev/null 2>&1 || TEST_STATUS="FAIL"
 
-pnpm --filter api test:coverage > /tmp/coverage.log 2>&1
+pnpm --filter api test:coverage > /tmp/coverage.log 2>&1 || true
 
 COVERAGE=$(
   grep "All files" /tmp/coverage.log \

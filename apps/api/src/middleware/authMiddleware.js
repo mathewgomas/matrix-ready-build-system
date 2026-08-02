@@ -37,13 +37,12 @@ export const protect = async (req, res, next) => {
 
     if (!user) {
       return res.status(401).json({
-        error: 'User not found',
+        success: false,
+        message: 'User not found',
       });
     }
 
     req.user = user;
-
-    next();
 
     if (process.env.NODE_ENV === 'development') {
       console.log('Authenticated User:', {
@@ -53,9 +52,7 @@ export const protect = async (req, res, next) => {
       });
     }
 
-    req.user = user;
-
-    next();
+    return next();
   } catch (error) {
     if (process.env.NODE_ENV === 'development') {
       console.error('Auth Error:', error.message);

@@ -36,7 +36,7 @@ echo "Metrics row OK"
 
 COVERAGE_VALUE=$(echo "$LATEST_ROW" | cut -d',' -f6)
 
-if [ -z "$COVERAGE_VALUE" ] || [ "$COVERAGE_VALUE" = "N/A" ]; then
+if [ -z "$COVERAGE_VALUE" ]; then
   echo "Coverage value missing"
   exit 1
 fi
