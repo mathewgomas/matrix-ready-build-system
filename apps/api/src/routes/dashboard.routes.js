@@ -5,17 +5,13 @@ const router = express.Router();
 
 router.get('/', async (req, res) => {
   try {
-    const userId = req.cookies.token;
-
-    console.log('🍪 Cookies received:', req.cookies);
-
-    if (!userId) {
+    if (!req.user) {
       return res.status(401).json({ error: 'Unauthorized' });
     }
 
-    const user = await prisma.user.findUnique({
-      where: { id: userId },
-    });
+    const user = req.user;
+
+    console.log('✅ User found:', user);
 
     return res.json({
       user,

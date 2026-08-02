@@ -30,20 +30,20 @@ export const protect = async (req, res, next) => {
     const decoded = jwt.verify(token, JWT_SECRET);
 
     const user = await prisma.user.findUnique({
-      where: { id: decoded.userId },
-      select: {
-        id: true,
-        email: true,
-        name: true,
-      },
+      where: { id: decoded.id },
     });
+
+    console.log('✅ protect middleware:', user?.email);
 
     if (!user) {
       return res.status(401).json({
-        success: false,
-        message: 'User not found',
+        error: 'User not found',
       });
     }
+
+    req.user = user;
+
+    next();
 
     if (process.env.NODE_ENV === 'development') {
       console.log('Authenticated User:', {

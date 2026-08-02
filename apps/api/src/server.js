@@ -65,7 +65,7 @@ app.use('/api/user', userRouter);
 app.use('/api/payment', paymentRouter);
 app.use('/api/metrics', metricsRouter);
 app.use('/api/export', exportRoutes);
-app.use('/api/dashboard', dashboardRouter);
+app.use('/api/dashboard', protect, dashboardRouter);
 
 // ✅ HEALTH
 app.get('/health', async (req, res) => {
@@ -90,7 +90,7 @@ app.get('/health', async (req, res) => {
  * ✅ DB INIT WITH RETRY
  */
 async function init() {
-  for (let attempt = 1; attempt <= 5; attempt++) {
+  for (let attempt = 1; attempt <= 10; attempt++) {
     try {
       console.log(`DB connect attempt ${attempt}/5`);
 
@@ -107,7 +107,7 @@ async function init() {
 
       console.log('Retrying in 10 seconds...');
 
-      await new Promise((resolve) => setTimeout(resolve, 10000));
+      await new Promise((r) => setTimeout(r, 15000));
     }
   }
 }

@@ -11,6 +11,9 @@ fail() {
   exit 1
 }
 
+log "Fixing environment files"
+
+bash scripts/fix-env.sh
 # --------------------------------------------------
 # Step 0: Sync .env
 # --------------------------------------------------
@@ -18,6 +21,7 @@ fail() {
 log "Step 0: Sync .env"
 
 bash scripts/sync-env.sh
+bash scripts/fix-env.sh
 
 # --------------------------------------------------
 # Step 1: Fix .env
@@ -30,18 +34,7 @@ bash scripts/validate-env.sh
 if [[ -f .env ]]; then
   cp .env .env.bak
 
-sed -i 's/&/\&/g' .env
-sed -i 's/</</g' .env
-sed -i 's/>/>/g' .env
-sed -i 's/&quot;/"/g' .env
-
-if grep -q '&' .env; then
-  fail ".env still contains HTML encoded values"
-fi
-
-  grep DATABASE_URL .env || true
-else
-  fail ".env not found"
+bash scripts/fix-env.sh
 fi
 
 # --------------------------------------------------
@@ -61,11 +54,15 @@ DB_PORT=$(echo "$DATABASE_URL" | sed -nE 's#.*:([0-9]+)/.*#\1#p')
 echo "✅ DATABASE_URL loaded"
 echo "Database host: $DB_HOST"
 
-if echo "$DATABASE_URL" | grep -q "amp;"; then
-  echo "⚠️ WARNING: DATABASE_URL still contains HTML encoding"
+echo "Checking for HTML-encoded values..."
 
-  echo "$DATABASE_URL"
+if grep -qE '&amp;|&lt;|&gt;|&quot;' .env; then
+  echo "❌ HTML encoded values detected:"
+  grep -nE '&amp;|&lt;|&gt;|&quot;' .env
+  exit 1
 fi
+
+echo "✅ No HTML encoding found"
 
 [[ -n "${DATABASE_URL:-}" ]] || fail "DATABASE_URL missing"
 [[ -n "${JWT_SECRET:-}" ]] || fail "JWT_SECRET missing"
@@ -133,9 +130,13 @@ fi
 
 log "Step 5: psql SELECT 1"
 
-PSQL_URL="${DATABASE_URL/?schema=public/}"
+PSQL_URL=$(echo "$DATABASE_URL" \
+  | sed 's/&connection_limit=[0-9]*//g' \
+  | sed 's/&pool_timeout=[0-9]*//g')
 
-if psql "$PSQL_URL" -c "SELECT 1;"; then
+echo "PSQL URL: $PSQL_URL"
+
+if psql "$PSQL_URL" -c "SELECT 1;" >/dev/null; then
   echo "✅ psql connection successful"
 else
   fail "psql connection failed"
@@ -192,7 +193,7 @@ if [[ "$RUN_MIGRATIONS" == "true" ]] && pnpm run | grep -q "db:deploy"; then
     echo "Migration attempt $i/5..."
 
     echo "Warming database connection..."
-    psql "$DATABASE_URL" -c "SELECT 1;" >/dev/null
+    psql "$PSQL_URL" -c "SELECT 1;" >/dev/null
     sleep 3
 
     if pnpm db:deploy; then

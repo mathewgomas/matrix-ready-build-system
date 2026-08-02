@@ -1,0 +1,18 @@
+name: Environment Validation
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fix environment files
+        run: bash scripts/fix-env.sh
+
+      - name: Validate environment
+        run: bash scripts/validate-env.sh

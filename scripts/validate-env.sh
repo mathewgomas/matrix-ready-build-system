@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+bash scripts/fix-env.sh
+
+set -e
+
 echo "Validating .env..."
 
 [[ -f .env ]] || {
@@ -15,6 +19,32 @@ required_vars=(
 )
 
 for var in "${required_vars[@]}"; do
+	DUPLICATES=$(cut -d= -f1 .env | sort | uniq -d)
+
+if [[ -n "$DUPLICATES" ]]; then
+  echo "ERROR: Duplicate environment variables found"
+  echo "$DUPLICATES"
+  exit 1
+fi
+
+echo "✅ No duplicate keys"
+
+if grep -qE '^[A-Z_]+=$' .env; then
+  echo "ERROR: Empty environment variables found"
+  grep -nE '^[A-Z_]+=$' .env
+  exit 1
+fi
+
+echo "✅ No empty values"
+
+if grep -qE '^[A-Z_]+\s+=' .env; then
+  echo "ERROR: Invalid spacing around ="
+  exit 1
+fi
+
+echo "✅ Formatting looks good"
+
+
   if ! grep -q "^${var}=" .env; then
     echo "ERROR: Missing $var"
     exit 1
@@ -22,8 +52,9 @@ for var in "${required_vars[@]}"; do
 done
 
 # Check for HTML encoding
-if grep -q '&amp;' .env; then
-  echo "ERROR: .env contains HTML encoding"
+if grep -qE '&amp;|&lt;|&gt;|&quot;' .env; then
+  echo "ERROR: HTML encoding detected"
+  grep -nE '&amp;|&lt;|&gt;|&quot;' .env
   exit 1
 fi
 
@@ -31,6 +62,12 @@ fi
 set -a
 # shellcheck disable=SC1091
 source .env
+[[ -n "${JWT_SECRET:-}" ]] || {
+  echo "ERROR: JWT_SECRET missing"
+  exit 1
+}
+
+echo "✅ JWT_SECRET loaded"
 set +a
 
 [[ -n "${DATABASE_URL:-}" ]] || {
@@ -63,7 +100,9 @@ fi
   exit 1
 }
 
-PSQL_URL="${DATABASE_URL/?schema=public/}"
+PSQL_URL=$(echo "$DATABASE_URL" \
+  | sed 's/&connection_limit=[0-9]*//g' \
+  | sed 's/&pool_timeout=[0-9]*//g')
 
 if pg_isready -d "$PSQL_URL" >/dev/null 2>&1; then
   echo "✅ Database is accepting connections"
