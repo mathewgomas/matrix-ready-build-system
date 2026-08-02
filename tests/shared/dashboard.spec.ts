@@ -3,6 +3,13 @@ import { test, expect } from '@playwright/test';
 test.describe('Dashboard', () => {
   test('shows the dashboard header and user plan controls', async ({ page }) => {
     await page.goto('/dashboard');
+
+    console.log('URL:', page.url());
+
+    await page.waitForTimeout(3000);
+
+    console.log(await page.content());
+
     await expect(page.locator('h1')).toHaveText('Model Integration Dashboard');
   });
 

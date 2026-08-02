@@ -24,6 +24,7 @@ declare global {
 }
 
 const API = process.env.NEXT_PUBLIC_API_URL;
+console.log('NEXT_PUBLIC_API_URL=', API);
 
 export default function DashboardPage() {
   const router = useRouter();
