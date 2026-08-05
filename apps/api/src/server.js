@@ -48,6 +48,13 @@ import userRouter from './routes/user.routes.js';
 import authRouter from './routes/auth.routes.js';
 import { protect } from './middleware/authMiddleware.js';
 
+const dbState = {
+  connected: false,
+  lastConnectedAt: null,
+  lastCheckAt: null,
+  lastError: null,
+};
+
 // ✅ FIXED CORS (IMPORTANT 🔥)
 app.use(
   cors({
@@ -68,33 +75,43 @@ app.use('/api/export', exportRoutes);
 app.use('/api/dashboard', protect, dashboardRouter);
 
 // ✅ HEALTH
-app.get('/health', async (req, res) => {
-  try {
-    await prisma.$queryRaw`SELECT 1`;
-
-    res.json({
-      success: true,
-      message: 'API healthy',
-      db: 'connected',
-    });
-  } catch {
-    res.status(503).json({
-      success: false,
-      message: 'API unhealthy',
-      db: 'unreachable',
+app.get('/health', (req, res) => {
+  res.status(dbState.connected ? 200 : 503).json({
+    success: dbState.connected,
+    api: 'running',
+    db: dbState.connected ? 'connected' : 'disconnected',
+    lastConnectedAt: dbState.lastConnectedAt,
+    lastCheckAt: dbState.lastCheckAt,
+    lastError: dbState.lastError,
+    uptime: process.uptime(),
+    timestamp: new Date().toISOString(),
+  });
+});
+app.get('/ready', (req, res) => {
+  if (!dbState.connected) {
+    return res.status(503).json({
+      ready: false,
+      reason: 'database unavailable',
     });
   }
-});
 
+  res.json({
+    ready: true,
+  });
+});
 /**
  * ✅ DB INIT WITH RETRY
  */
 async function init() {
-  for (let attempt = 1; attempt <= 10; attempt++) {
+  for (let attempt = 1; attempt <= 5; attempt++) {
     try {
       console.log(`DB connect attempt ${attempt}/5`);
 
       await prisma.$connect();
+
+      dbState.connected = true;
+      dbState.lastConnectedAt = new Date().toISOString();
+      dbState.lastError = null;
 
       console.log('✅ DB connected');
       return;
@@ -107,10 +124,32 @@ async function init() {
 
       console.log('Retrying in 10 seconds...');
 
-      await new Promise((r) => setTimeout(r, 15000));
+      await new Promise((r) => setTimeout(r, 10000));
     }
   }
 }
+setInterval(async () => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+
+    if (!dbState.connected) {
+      console.log('✅ Database reconnected');
+    }
+
+    dbState.connected = true;
+    dbState.lastConnectedAt = new Date().toISOString();
+    dbState.lastError = null;
+  } catch (err) {
+    if (dbState.connected) {
+      console.error('❌ Database connection lost');
+    }
+
+    dbState.connected = false;
+    dbState.lastError = err.message;
+  }
+
+  dbState.lastCheckAt = new Date().toISOString();
+}, 30000);
 
 /**
  * ✅ REGISTER
@@ -206,14 +245,22 @@ async function startServer() {
     console.log('🚀 Starting server...');
 
     await init();
-
-    app.listen(PORT, () => {
-      console.log(`✅ API running on port ${PORT}`);
-    });
   } catch (err) {
     console.error('❌ Failed to start server', err);
-    process.exit(1);
+
+    dbState.connected = false;
+    dbState.lastError = err.message;
+
+    if (process.env.NODE_ENV !== 'development') {
+      process.exit(1);
+    }
+
+    console.warn('⚠️ Development mode: continuing without database');
   }
+
+  app.listen(PORT, () => {
+    console.log(`✅ API running on port ${PORT}`);
+  });
 }
 
 // ✅ GOOGLE USER SYNC
