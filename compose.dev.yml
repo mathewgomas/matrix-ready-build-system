@@ -1,0 +1,25 @@
+services:
+  app:
+    user: '${LOCAL_UID}:${LOCAL_GID}'
+
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+
+    working_dir: /workspace
+
+    ports:
+      - '3000:3000'
+      - '4000:4000'
+
+    env_file:
+      - .env
+
+    volumes:
+      - .:/workspace
+      - pnpm-store:/home/node/.local/share/pnpm/store
+
+    command: tail -f /dev/null
+
+volumes:
+  pnpm-store:

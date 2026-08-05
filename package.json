@@ -28,6 +28,8 @@
     "metrics:test": "bash scripts/test-metrics.sh",
     "metrics:run": "bash scripts/run-metrics.sh",
     "quality": "pnpm check:shell && pnpm check:package && pnpm metrics:run && pnpm format:check && pnpm lint && pnpm build",
+    "env:setup": "./scripts/setup-env.sh",
+    "docker:dev": "pnpm env:setup && docker compose -f compose.yml -f compose.dev.yml up -d",
     "check:package": "bash scripts/validate-package-json.sh",
     "dev": "concurrently \"pnpm --filter web dev\" \"pnpm --filter api dev\"",
     "build": "turbo run build",
