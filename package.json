@@ -47,7 +47,7 @@
     "auth:free": "playwright test --project=setup-free",
     "auth:pro": "playwright test --project=setup-pro",
     "auth:refresh": "pnpm auth:free && pnpm auth:pro",
-    "test:e2e:roles": "pnpm auth:refresh && playwright test",
+    "test:e2e:roles": "pnpm auth:refresh && playwright test --project=free --project=pro",
     "test:all": "pnpm -r run test && playwright test",
     "prepare": "husky"
   },
