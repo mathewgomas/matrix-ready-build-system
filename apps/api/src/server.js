@@ -38,6 +38,8 @@ import cookieParser from 'cookie-parser';
 
 import bcrypt from 'bcryptjs';
 
+import dbState from './lib/dbState.js';
+import { attemptReconnect } from './lib/database.js';
 import prisma from './lib/prisma.js';
 import { logRequest } from './lib/logRequest.js';
 import dashboardRouter from './routes/dashboard.routes.js';
@@ -47,13 +49,6 @@ import paymentRouter from './routes/payment.js';
 import userRouter from './routes/user.routes.js';
 import authRouter from './routes/auth.routes.js';
 import { protect } from './middleware/authMiddleware.js';
-
-const dbState = {
-  connected: false,
-  lastConnectedAt: null,
-  lastCheckAt: null,
-  lastError: null,
-};
 
 // ✅ FIXED CORS (IMPORTANT 🔥)
 app.use(
@@ -80,6 +75,8 @@ app.get('/health', (req, res) => {
     success: dbState.connected,
     api: 'running',
     db: dbState.connected ? 'connected' : 'disconnected',
+    reconnectAttempts: dbState.reconnectAttempts,
+    reconnectSuccesses: dbState.reconnectSuccesses,
     lastConnectedAt: dbState.lastConnectedAt,
     lastCheckAt: dbState.lastCheckAt,
     lastError: dbState.lastError,
@@ -128,27 +125,24 @@ async function init() {
     }
   }
 }
+
 setInterval(async () => {
   try {
     await prisma.$queryRaw`SELECT 1`;
 
-    if (!dbState.connected) {
-      console.log('✅ Database reconnected');
-    }
-
     dbState.connected = true;
-    dbState.lastConnectedAt = new Date().toISOString();
-    dbState.lastError = null;
+    dbState.lastCheckAt = new Date().toISOString();
   } catch (err) {
-    if (dbState.connected) {
-      console.error('❌ Database connection lost');
-    }
+    console.error('❌ Database connection lost');
 
     dbState.connected = false;
     dbState.lastError = err.message;
-  }
+    dbState.lastCheckAt = new Date().toISOString();
 
-  dbState.lastCheckAt = new Date().toISOString();
+    console.log('🔄 Attempting reconnect...');
+
+    await attemptReconnect();
+  }
 }, 30000);
 
 /**
