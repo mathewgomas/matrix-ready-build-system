@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, FormEvent, useRef } from 'react';
+import { useEffect, useState, FormEvent, useRef, useCallback } from 'react';
 
 interface QualityMetric {
   id?: string;
@@ -32,80 +32,91 @@ export default function QualityAdminPage() {
 
   const abortControllerRef = useRef<AbortController | null>(null);
 
-  const fetchMetrics = async (maxRetries = 3, initialDelay = 1000) => {
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-    }
+  const fetchMetrics = useCallback(
+    async (maxRetries = 3, initialDelay = 1000, explicitController?: AbortController) => {
+      let controller = explicitController;
 
+      if (!controller) {
+        if (abortControllerRef.current) {
+          abortControllerRef.current.abort();
+        }
+        controller = new AbortController();
+        abortControllerRef.current = controller;
+      }
+
+      setError(null);
+      setLoading(true);
+      setRetryAttempt(0);
+
+      for (let attempt = 1; attempt <= maxRetries; attempt++) {
+        if (controller.signal.aborted) return;
+
+        try {
+          const res = await fetch('/api/quality', { signal: controller.signal });
+
+          if (!res.ok) {
+            throw new Error(`Server returned status ${res.status}`);
+          }
+
+          const json = await res.json();
+
+          if (json.success && Array.isArray(json.data)) {
+            setMetrics(json.data);
+            setLoading(false);
+            setRetryAttempt(0);
+            return;
+          } else {
+            throw new Error(json.error || 'Invalid quality payload received');
+          }
+        } catch (err: unknown) {
+          if ((err instanceof Error && err.name === 'AbortError') || controller.signal.aborted) {
+            return;
+          }
+
+          if (attempt < maxRetries) {
+            setRetryAttempt(attempt);
+            const backoffTime = initialDelay * Math.pow(2, attempt - 1);
+
+            try {
+              await new Promise<void>((resolve, reject) => {
+                const timeoutId = setTimeout(resolve, backoffTime);
+                controller.signal.addEventListener(
+                  'abort',
+                  () => {
+                    clearTimeout(timeoutId);
+                    reject(new DOMException('Aborted during delay', 'AbortError'));
+                  },
+                  { once: true }
+                );
+              });
+            } catch (delayErr: unknown) {
+              if (delayErr instanceof Error && delayErr.name === 'AbortError') return;
+            }
+          } else {
+            setError('Unable to load quality metrics after multiple attempts.');
+            setLoading(false);
+            setRetryAttempt(0);
+          }
+        }
+      }
+    },
+    []
+  );
+
+  useEffect(() => {
     const controller = new AbortController();
     abortControllerRef.current = controller;
 
-    setError(null);
-    setLoading(true);
-    setRetryAttempt(0);
-
-    for (let attempt = 1; attempt <= maxRetries; attempt++) {
-      if (controller.signal.aborted) return;
-
-      try {
-        const res = await fetch('/api/quality', { signal: controller.signal });
-
-        if (!res.ok) {
-          throw new Error(`Server returned status ${res.status}`);
-        }
-
-        const json = await res.json();
-
-        if (json.success && Array.isArray(json.data)) {
-          setMetrics(json.data);
-          setLoading(false);
-          setRetryAttempt(0);
-          return;
-        } else {
-          throw new Error(json.error || 'Invalid quality payload received');
-        }
-      } catch (err: any) {
-        if (err.name === 'AbortError' || controller.signal.aborted) {
-          return;
-        }
-
-        if (attempt < maxRetries) {
-          setRetryAttempt(attempt);
-          const backoffTime = initialDelay * Math.pow(2, attempt - 1);
-
-          try {
-            await new Promise<void>((resolve, reject) => {
-              const timeoutId = setTimeout(resolve, backoffTime);
-              controller.signal.addEventListener(
-                'abort',
-                () => {
-                  clearTimeout(timeoutId);
-                  reject(new DOMException('Aborted during delay', 'AbortError'));
-                },
-                { once: true }
-              );
-            });
-          } catch (delayErr: any) {
-            if (delayErr.name === 'AbortError') return;
-          }
-        } else {
-          setError('Unable to load quality metrics after multiple attempts.');
-          setLoading(false);
-          setRetryAttempt(0);
-        }
+    Promise.resolve().then(() => {
+      if (!controller.signal.aborted) {
+        fetchMetrics(3, 1000, controller);
       }
-    }
-  };
-
-  useEffect(() => {
-    fetchMetrics();
+    });
 
     return () => {
-      if (abortControllerRef.current) {
-        abortControllerRef.current.abort();
-      }
+      controller.abort();
     };
-  }, []);
+  }, [fetchMetrics]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -139,8 +150,8 @@ export default function QualityAdminPage() {
       } else {
         setMessage({ type: 'error', text: json.error || 'Failed to save quality metric.' });
       }
-    } catch (err: any) {
-      if (err.name === 'AbortError') return;
+    } catch (err: unknown) {
+      if (err instanceof Error && err.name === 'AbortError') return;
       setMessage({ type: 'error', text: 'Network error: Unable to reach the server.' });
     } finally {
       setSubmitting(false);
