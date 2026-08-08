@@ -1,10 +1,10 @@
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
 }
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 model User {
@@ -30,16 +30,16 @@ model Payment {
 }
 
 model QualityMetric {
-  id          String   @id
+  id          String   @id @default(cuid())
   week        String   @unique
   buildPass   Boolean
   lintPass    Boolean
   e2ePass     Boolean
-  createdAt   DateTime @default(now())
-  buildStatus String?
-  commits     Int?
   coverage    Float?
+  commits     Int?
   testStatus  String?
+  buildStatus String?
+  createdAt   DateTime @default(now())
 }
 
 model RequestLog {

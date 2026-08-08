@@ -4,12 +4,34 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+
+  --primary: #0f172a;
+  --muted: #64748b;
+  --accent: #2563eb;
+
+  --success: #16a34a;
+  --danger: #dc2626;
+
+  --surface: #ffffff;
+  --border: #e2e8f0;
 }
 
 /* ✅ TAILWIND THEME */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+
+  --color-primary: var(--primary);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-error: var(--danger); /* ✅ Maps text-error / bg-error to --danger */
+
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -19,6 +41,16 @@
   :root {
     --background: #0a0a0a;
     --foreground: #ededed;
+
+    --primary: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #60a5fa;
+
+    --success: #4ade80;
+    --danger: #f87171;
+
+    --surface: #1e293b;
+    --border: #334155;
   }
 }
 
@@ -34,34 +66,19 @@ body {
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
 }
 
-/* ✅ REMOVE TEXT SELECTION (OPTIONAL) */
 .no-select {
   -webkit-user-select: none;
   -ms-user-select: none;
   user-select: none;
 }
 
-/* ✅ GLASS EFFECT (OPTIONAL UI) */
 .glass {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
 
-/* ✅ INPUT + BUTTON FIX */
 input,
 button {
   -webkit-appearance: none;
   appearance: none;
-  /* ✅ Smooth UI transitions */
-  * {
-    transition: all 0.15s ease-in-out;
-    /* ✅ Hover scale effect */
-    .hover-scale {
-      transition: transform 0.15s ease-in-out;
-    }
-
-    .hover-scale:hover {
-      transform: scale(1.02);
-    }
-  }
 }
