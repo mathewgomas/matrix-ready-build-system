@@ -73,7 +73,6 @@ export default function DashboardPage() {
 
         if (userRes.status === 401) {
           router.push('/login');
-          return;
         }
 
         const userData = await userRes.json();
@@ -114,9 +113,7 @@ export default function DashboardPage() {
     };
 
     loadDashboard();
-
     const interval = setInterval(loadDashboard, 30000);
-
     return () => clearInterval(interval);
   }, [router, days]);
 
@@ -258,11 +255,11 @@ export default function DashboardPage() {
 
             {user?.plan !== 'PRO' && (
               <button
+                data-testid="upgrade-to-pro-btn"
                 disabled={!razorpayReady}
                 onClick={handlePayment}
-                className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm bg-blue-600 text-white hover:bg-blue-700 hover:scale-105 transition-all disabled:opacity-50"
+                className="..."
               >
-                <Rocket size={16} />
                 Upgrade to Pro
               </button>
             )}
