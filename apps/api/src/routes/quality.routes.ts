@@ -30,8 +30,8 @@ router.get('/', async (_req: Request, res: Response) => {
 /**
  * GET /api/quality/:week
  */
-router.get('/:week', async (req: Request, res: Response) => {
-  const { week } = req.params;
+router.get('/:week', async (req: Request<{ week: string }>, res: Response) => {
+  const week = String(req.params.week);
 
   if (!/^\d{4}-W\d{2}$/.test(week)) {
     return res.status(400).json({
