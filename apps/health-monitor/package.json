@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "vitest run",
+    "test": "vitest run --config vitest.config.ts",
     "validate-json": "jsonlint package.json",
     "dev": "tsx src/index.ts",
     "build": "tsc",
@@ -26,6 +27,7 @@
     "@types/pg": "^8.20.4",
     "jsonlint": "^1.6.3",
     "tsx": "^4.23.11",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.10"
   }
 }
