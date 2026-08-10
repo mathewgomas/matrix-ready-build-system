@@ -1,37 +1,72 @@
-# Dependencies
+# ==========================================
+# Dependencies & Package Managers
+# ==========================================
 node_modules/
 .pnpm
 .pnp.*
+.pnpm-store/
+.npm/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
 
-# Build output
-.next
-dist
-build
-apps/api/dist/
+# ==========================================
+# Python & Virtual Environments
+# ==========================================
+# Python cache & artifacts
+*$py.class
+*.egg-info/
+.pytest_cache/
+.coverage
+.coverage.*
+
+# ==========================================
+# Build Outputs & Temporary Files
+# ==========================================
+dist/
+build/
+.next/
 .turbo/
+tmp/
+.cache/
+cache-reports/
+artifacts/
 
-# Environment files
+# ==========================================
+# Environment & Secrets
+# ==========================================
 .env
 .env.*
 !.env.example
-.env.local
-.env.e2e
 
-# Prisma / SQLite
+# ==========================================
+# Prisma / SQLite / Databases
+# ==========================================
 *.db
 *.db-journal
-prisma/dev.db
-apps/api/prisma/dev.db
+/src/generated/prisma
 
-# OS files
+# ==========================================
+# Testing, Logs & Reports
+# ==========================================
+trap-test.log
+test-output.log
+pipeline-api.log
+
+playwright/
+coverage-reports/
+reports/*.json
+
+# ==========================================
+# Project-Specific & Misc
+# ==========================================
 .DS_Store
 Thumbs.db
-
-# Screenshots
 *.png
-
-# Generated code
-/src/generated/prisma
+scripts/*.bak
+fix-json.sh
+add this
 
 # BEGIN AUTO-GENERATED RULES
 .venv/
@@ -71,8 +106,3 @@ artifacts/
 playwright/
 fix-json.sh
 # END AUTO-GENERATED RULES
-trap-test.log
-test-output.log
-pipeline-api.log
-scripts/*.bak
-
