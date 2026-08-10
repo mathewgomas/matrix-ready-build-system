@@ -45,6 +45,7 @@
     "db:studio": "pnpm --filter api exec prisma studio",
     "db:generate": "pnpm --filter api exec prisma generate",
     "test": "pnpm -r run test",
+    "test": "vitest run",
     "test:e2e": "playwright test",
     "auth:free": "playwright test --project=setup-free",
     "auth:pro": "playwright test --project=setup-pro",
