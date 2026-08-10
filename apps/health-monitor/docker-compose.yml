@@ -1,10 +1,5 @@
-networks:
-  monitoring:
-    driver: bridge
-
-volumes:
-  prometheus_data:
-  grafana_data:
+---
+version: '3.8'
 
 services:
   prometheus:
@@ -13,11 +8,11 @@ services:
     restart: unless-stopped
     ports:
       - '9090:9090'
-    extra_hosts:
-      - 'host.docker.internal:host-gateway' # <--- ADDED: Allows scraping apps on host port 3001
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus_data:/prometheus
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
     command:
       - '--config.file=/etc/prometheus/prometheus.yml'
       - '--storage.tsdb.path=/prometheus'
@@ -49,13 +44,21 @@ services:
     restart: unless-stopped
     ports:
       - '3005:3000'
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: 'Kceyblzse,M67!'
+      GF_USERS_ALLOW_SIGN_UP: 'false'
     volumes:
       - grafana_data:/var/lib/grafana
-    environment:
-      - GF_SECURITY_ADMIN_USER=admin
-      - GF_SECURITY_ADMIN_PASSWORD=Kceyblzse,M67! # <--- Update here
-      - GF_USERS_ALLOW_SIGN_UP=false
     depends_on:
       - prometheus
     networks:
       - monitoring
+
+networks:
+  monitoring:
+    driver: bridge
+
+volumes:
+  prometheus_data:
+  grafana_data:
