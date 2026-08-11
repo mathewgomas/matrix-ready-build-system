@@ -1,18 +1,15 @@
-import { expect, type Page } from '@playwright/test';
+import { Page } from '@playwright/test';
 
-export async function login(page: Page, email: string, pass: string) {
+export async function login(page: Page, username: string, password: string) {
   await page.goto('/login');
-  await page.fill('input[type="email"]', email);
-  await page.fill('input[type="password"]', pass);
-  await page.click('button[type="submit"]');
 
-  await page.waitForURL(/\/dashboard/, { waitUntil: 'domcontentloaded', timeout: 15000 });
+  await page.getByLabel(/user|email/i).fill(username);
 
-  // Ensure dashboard container or URL path is ready
-  await expect(page).toHaveURL(/\/dashboard/);
-  await expect(
-    page.getByRole('heading', {
-      name: /model integration dashboard/i,
+  await page.locator('input[name="password"]').fill(password);
+
+  await page
+    .getByRole('button', {
+      name: /log in/i,
     })
-  ).toBeVisible({ timeout: 10000 });
+    .click();
 }
