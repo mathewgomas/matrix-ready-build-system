@@ -45,7 +45,9 @@
     "db:studio": "pnpm --filter api exec prisma studio",
     "db:generate": "pnpm --filter api exec prisma generate",
     "test": "pnpm -r run test",
-    "test": "vitest run",
+    "test:api": "pnpm --filter api test",
+    "test:web": "pnpm --filter web test",
+    "test:health": "pnpm --filter health-monitor test",
     "test:e2e": "playwright test",
     "auth:free": "playwright test --project=setup-free",
     "auth:pro": "playwright test --project=setup-pro",
@@ -67,6 +69,7 @@
     "@types/express": "^5.0.6",
     "@types/node": "^20.19.43",
     "@types/pg": "^8.20.4",
+    "@vitest/coverage-v8": "^4.1.10",
     "concurrently": "^8.2.2",
     "eslint": "^9.39.5",
     "husky": "^9.1.7",
@@ -76,7 +79,8 @@
     "prisma": "^7.9.1",
     "tsx": "^4.23.1",
     "turbo": "^2.10.7",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.10"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.9.1",

@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "vitest run --config vitest.config.ts",
+    "coverage": "vitest run --coverage",
     "validate-json": "jsonlint package.json",
     "dev": "tsx src/index.ts",
     "build": "tsc",

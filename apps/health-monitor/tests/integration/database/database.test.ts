@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-describe('health-monitor', () => {
+describe('database integration', () => {
   it('should pass', () => {
     expect(true).toBe(true);
   });

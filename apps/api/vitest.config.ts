@@ -1,11 +1,8 @@
-import { defineConfig } from 'vitest/config';
+import { mergeConfig } from 'vitest/config';
+import baseConfig from '../../vitest.base';
 
-export default defineConfig({
+export default mergeConfig(baseConfig, {
   test: {
-    coverage: {
-      provider: 'v8',
-      reporter: ['text', 'html', 'json-summary'],
-      reportsDirectory: './coverage',
-    },
+    setupFiles: ['../../test/setup.ts'],
   },
 });
