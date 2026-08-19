@@ -1,14 +1,22 @@
-import { test as setup } from '@playwright/test';
-import { login } from './helpers/login';
+import { test as setup, expect } from '@playwright/test';
+import { login } from './helpers/login'; // Adjust path if needed
 
-setup('free login', async ({ page }) => {
-  const email = process.env.E2E_FREE_EMAIL || process.env.FREE_USER_EMAIL || 'free@example.com';
-  const password = process.env.E2E_FREE_PASSWORD || process.env.FREE_USER_PASSWORD || 'password123';
-
-  if (!email || !password) {
-    throw new Error('E2E_FREE_EMAIL or E2E_FREE_PASSWORD is not defined in .env.e2e');
-  }
+setup('authenticate as free user', async ({ page }) => {
+  const email = process.env.E2E_FREE_EMAIL || 'free@demo.com';
+  const password = process.env.E2E_FREE_PASSWORD || '123456';
 
   await login(page, email, password);
-  await page.context().storageState({ path: 'playwright/.auth/free.json' });
+
+  // Debugging output
+  await page.screenshot({ path: 'playwright-login-debug.png', fullPage: true });
+  console.log('--- PAGE INNER TEXT ---');
+  console.log(await page.locator('body').innerText());
+  console.log('-----------------------');
+
+  // Hard assertion to ensure login succeeded before persisting auth state
+  await expect(page).not.toHaveURL(/\/login/);
+
+  await page.context().storageState({
+    path: 'playwright/.auth/free.json',
+  });
 });

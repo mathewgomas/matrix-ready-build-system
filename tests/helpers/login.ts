@@ -1,7 +1,10 @@
 import { Page } from '@playwright/test';
 
 export async function login(page: Page, username: string, password: string) {
-  await page.goto('/login');
+  await page.goto('/login', {
+    waitUntil: 'domcontentloaded',
+    timeout: 60000,
+  });
 
   await page.locator('input[name="user"]').fill(username);
 

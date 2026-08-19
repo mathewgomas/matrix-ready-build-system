@@ -1,19 +1,12 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -euo pipefail
 
-failed=0
-
-for file in $(find . -name package.json -type f)
-do
-  node -e "
-    JSON.parse(require('fs').readFileSync('$file','utf8'));
-  " > /dev/null 2>&1
-
-  if [ $? -eq 0 ]; then
-    echo "OK    : $file"
-  else
-    echo "ERROR : $file"
-    failed=1
-  fi
+find . -type d \( -name ".venv" -o -name "node_modules" -o -name ".git" -o -name ".husky" \) -prune -o \
+  -type f -name "package.json" -print0 | while IFS= read -r -d '' file; do
+    if jq . "$file" > /dev/null 2>&1; then
+      echo "Valid JSON: $file"
+    else
+      echo "Invalid JSON: $file"
+      exit 1
+    fi
 done
-
-exit $failed

@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
-set -e
+set -euo pipefail
 
-find scripts -name "*.sh" -exec bash -n {} +
-find scripts -name "*.sh" -exec shellcheck {} +
-
-echo "✅ Shell checks passed"
+find . -type d \( -name ".venv" -o -name "node_modules" -o -name ".git" -o -name ".husky" \) -prune -o \
+  -type f -name "*.sh" -print0 | xargs -0 -r shellcheck
