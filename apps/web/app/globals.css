@@ -18,26 +18,6 @@
   --border: #e2e8f0;
 }
 
-/* ✅ TAILWIND THEME */
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-
-  --color-primary: var(--primary);
-  --color-muted: var(--muted);
-  --color-accent: var(--accent);
-
-  --color-success: var(--success);
-  --color-danger: var(--danger);
-  --color-error: var(--danger); /* ✅ Maps text-error / bg-error to --danger */
-
-  --color-surface: var(--surface);
-  --color-border: var(--border);
-
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
 /* ✅ DARK MODE */
 @media (prefers-color-scheme: dark) {
   :root {

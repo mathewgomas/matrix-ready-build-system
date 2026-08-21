@@ -12,8 +12,11 @@ test('profile page loads after login', async ({ page }) => {
   await page.fill('input[name="password"]', '123456');
   await page.click('button[type="submit"]');
 
+  // Wait for post-login dashboard transition
   await page.waitForURL(/dashboard/, { timeout: 15000 });
+  await page.waitForLoadState('domcontentloaded');
 
-  await page.goto('/profile');
+  // Navigate to profile
+  await page.goto('/profile', { waitUntil: 'domcontentloaded' });
   await expect(page).toHaveURL(/profile/);
 });
