@@ -1,6 +1,5 @@
 'use client';
 
-import { Rocket } from 'lucide-react';
 import { toast } from 'sonner';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
