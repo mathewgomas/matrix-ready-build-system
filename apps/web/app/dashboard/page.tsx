@@ -66,29 +66,39 @@ export default function DashboardPage() {
   useEffect(() => {
     const loadDashboard = async () => {
       try {
+        const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+        const headers: HeadersInit = {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        };
+
         const userRes = await fetch(`${API}/api/user/me`, {
           credentials: 'include',
+          headers,
         });
 
-        if (userRes.status === 401) {
+        if (userRes.status === 401 || !userRes.ok) {
+          setUser(null);
           router.push('/login');
+          return;
         }
 
         const userData = await userRes.json();
-        setUser(userData.data);
+        setUser(userData.data ?? userData);
 
         const [summaryResult, chartResult] = await Promise.allSettled([
           fetch(`${API}/api/metrics/summary?days=${days}`, {
             credentials: 'include',
+            headers,
           }),
           fetch(`${API}/api/metrics/timeseries`, {
             credentials: 'include',
+            headers,
           }),
         ]);
 
         if (summaryResult.status === 'fulfilled' && summaryResult.value.ok) {
           const summary = await summaryResult.value.json();
-
           setData(summary.data);
         } else {
           console.error('Failed to load summary');
@@ -97,7 +107,6 @@ export default function DashboardPage() {
 
         if (chartResult.status === 'fulfilled' && chartResult.value.ok) {
           const chartData = await chartResult.value.json();
-
           setChart(chartData.data);
         } else {
           console.error('Failed to load chart');

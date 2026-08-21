@@ -1,19 +1,24 @@
 import { test, expect } from '@playwright/test';
+
+// Reset storage state so this test starts logged out
 test.use({ storageState: { cookies: [], origins: [] } });
 
 test('user can login', async ({ page }) => {
-  await page.goto('http://localhost:3000/login');
+  await page.goto('/login');
+
+  // Wait for React to finish hydrating
+  await page.waitForSelector('form[data-hydrated="true"]', { timeout: 10000 });
 
   await page.fill('input[type="email"]', 'free@demo.com');
   await page.fill('input[type="password"]', '123456');
 
-  page.on('response', (response) => {
-    if (response.url().includes('/api/auth/login')) {
-      console.log('STATUS:', response.status());
-    }
-  });
+  const [response] = await Promise.all([
+    page.waitForResponse((res) => res.url().includes('/api/auth/login')),
+    page.click('button[type="submit"]'),
+  ]);
 
-  await page.click('button[type="submit"]');
+  expect(response.status()).toBe(200);
 
-  await page.waitForTimeout(3000);
+  // Assert successful transition to dashboard
+  await expect(page).toHaveURL(/\/dashboard/, { timeout: 15000 });
 });
