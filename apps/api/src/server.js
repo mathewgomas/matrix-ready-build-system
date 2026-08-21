@@ -54,7 +54,7 @@ const app = express();
 // Middleware
 app.use(
   cors({
-    origin: ['http://localhost:3000', 'https://matrix-db.onrender.com'],
+    origin: ['http://localhost:3001', 'https://matrix-db.onrender.com'],
     credentials: true,
   })
 );

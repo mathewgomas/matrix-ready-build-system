@@ -17,14 +17,14 @@ export default defineConfig({
     },
     {
       command: 'pnpm --filter web dev',
-      url: 'http://localhost:3000/login',
+      url: 'http://localhost:3001/login',
       timeout: 300 * 1000,
-      reuseExistingServer: true,
+      reuseExistingServer: false,
     },
   ],
 
   use: {
-    baseURL: 'http://localhost:3000',
+    baseURL: 'http://localhost:3001',
     trace: 'on-first-retry',
     headless: true,
   },

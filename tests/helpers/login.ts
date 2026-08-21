@@ -1,4 +1,4 @@
-import { Page } from '@playwright/test';
+import { Page, expect } from '@playwright/test';
 
 export async function login(page: Page, username: string, password: string) {
   await page.goto('/login', {
@@ -6,13 +6,24 @@ export async function login(page: Page, username: string, password: string) {
     timeout: 60000,
   });
 
-  await page.locator('input[name="user"]').fill(username);
+  // Wait for React to mount and hydrate event listeners
+  await page.waitForSelector('form[data-hydrated="true"]', {
+    timeout: 10000,
+  });
 
-  await page.locator('input[name="password"]').fill(password);
+  const emailInput = page.locator('input[name="email"]');
+  const passwordInput = page.locator('input[name="password"]');
+  const submitButton = page.getByRole('button', {
+    name: /login|sign in/i,
+  });
 
-  await page
-    .getByRole('button', {
-      name: /log in/i,
-    })
-    .click();
+  await expect(emailInput).toBeVisible();
+  await expect(passwordInput).toBeVisible();
+
+  await emailInput.fill(username);
+  await passwordInput.fill(password);
+  await submitButton.click();
+
+  // Wait for client-side navigation to finish
+  await page.waitForURL('**/dashboard', { timeout: 15000 });
 }

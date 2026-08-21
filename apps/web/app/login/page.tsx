@@ -1,12 +1,22 @@
 'use client';
-import { useState, type FormEvent } from 'react';
+
+import { useState, useEffect, type FormEvent } from 'react';
+import { useRouter } from 'next/navigation';
 import type { LoginResponse, ErrorResponse } from '@/types/auth';
 
 export default function LoginPage() {
+  const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    setHydrated(true);
+  }, []);
+
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
 
   async function handleLogin(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -14,28 +24,26 @@ export default function LoginPage() {
     setError('');
 
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/login`, {
+      const payload = { email, password };
+
+      const res = await fetch(`${apiUrl}/api/auth/login`, {
         method: 'POST',
         credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          email,
-          password,
-        }),
+        body: JSON.stringify(payload),
       });
 
       const data: LoginResponse | ErrorResponse = await res.json();
 
-      if ('error' in data) {
-        setError(data.error);
+      if (!res.ok || 'error' in data) {
+        setError('error' in data ? data.error : 'Login failed');
         return;
       }
 
       localStorage.setItem('token', data.token);
-
-      window.location.href = '/dashboard';
+      router.push('/dashboard');
     } catch (err) {
       console.error('Fetch failed:', err);
       setError('Server error, try again');
@@ -51,27 +59,31 @@ export default function LoginPage() {
 
         {error && <p className="text-red-500 mb-2">{error}</p>}
 
-        <form onSubmit={handleLogin}>
+        <form data-hydrated={hydrated} onSubmit={handleLogin} className="space-y-4">
           <input
+            name="email"
             type="email"
             placeholder="Email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full mb-3 p-2 border rounded"
+            className="w-full p-2 border rounded"
+            required
           />
 
           <input
+            name="password"
             type="password"
             placeholder="Password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full mb-3 p-2 border rounded"
+            className="w-full p-2 border rounded"
+            required
           />
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-blue-600 text-white p-2 rounded"
+            className="w-full bg-blue-600 text-white p-2 rounded hover:bg-blue-700 disabled:opacity-50"
           >
             {loading ? 'Logging in...' : 'Login'}
           </button>

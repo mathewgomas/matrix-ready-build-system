@@ -144,24 +144,27 @@ app.get('/history/recent', async () => {
   return result.rows;
 });
 
-const start = async () => {
+export const start = async (port = 3001) => {
   try {
     await testDatabaseConnection();
-
     await saveCurrentSnapshot();
-
     startScheduler();
 
-    await app.listen({
+    const address = await app.listen({
       host: '0.0.0.0',
-      port: 3001,
+      port,
     });
 
-    console.log('Health Monitor running on port 3001');
+    console.log(`Health Monitor running on ${address}`);
+    return address;
   } catch (error) {
     app.log.error(error);
-    process.exit(1);
+    throw error;
   }
 };
 
-start();
+if (process.env.NODE_ENV !== 'test') {
+  start().catch(() => process.exit(1));
+}
+
+export { app };

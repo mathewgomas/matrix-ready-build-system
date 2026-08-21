@@ -1,13 +1,27 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, beforeAll, afterAll } from 'vitest';
+import { app, start } from '../../src/index.js';
 
 describe('Health Monitor E2E', () => {
+  beforeAll(async () => {
+    // Start server if not already listening
+    try {
+      await start(3001);
+    } catch {
+      // Ignore if already listening
+    }
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
   it('creates and retrieves health data', async () => {
     // 1. Check /score (returns camelCase)
     const scoreResponse = await fetch('http://localhost:3001/score');
 
     expect(scoreResponse.status).toBe(200);
 
-    const scoreBody = await scoreResponse.json();
+    const scoreBody = (await scoreResponse.json()) as { healthScore: number };
 
     expect(scoreBody).toHaveProperty('healthScore');
     expect(typeof scoreBody.healthScore).toBe('number');
@@ -19,7 +33,11 @@ describe('Health Monitor E2E', () => {
 
     expect(latestResponse.status).toBe(200);
 
-    const latestBody = await latestResponse.json();
+    const latestBody = (await latestResponse.json()) as {
+      cpu_usage: number;
+      memory_usage: number;
+      health_score: number;
+    };
 
     expect(latestBody).toHaveProperty('cpu_usage');
     expect(latestBody).toHaveProperty('memory_usage');
