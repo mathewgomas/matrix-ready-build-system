@@ -1,8 +1,10 @@
 'use client';
 
-import { useState, useEffect, type FormEvent } from 'react';
+import { useState, useSyncExternalStore, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import type { LoginResponse, ErrorResponse } from '@/types/auth';
+
+const emptySubscribe = () => () => {};
 
 export default function LoginPage() {
   const router = useRouter();
@@ -10,11 +12,13 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [hydrated, setHydrated] = useState(false);
 
-  useEffect(() => {
-    setHydrated(true);
-  }, []);
+  // Clean hydration subscription without calling setState in useEffect
+  const hydrated = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 
   const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
 
