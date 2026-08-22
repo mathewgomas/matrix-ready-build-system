@@ -12,3 +12,4 @@ git add .gitignore
 
 pnpm lint-staged
 
+pnpm quality
