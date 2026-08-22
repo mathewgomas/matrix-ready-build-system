@@ -3,7 +3,6 @@ import { app, start } from '../../src/index.js';
 
 describe('Health Monitor E2E', () => {
   beforeAll(async () => {
-    // Start server if not already listening
     try {
       await start(3001);
     } catch {
@@ -16,19 +15,21 @@ describe('Health Monitor E2E', () => {
   });
 
   it('creates and retrieves health data', async () => {
-    // 1. Check /score (returns camelCase)
+    // 1. Check /score
     const scoreResponse = await fetch('http://localhost:3001/score');
 
     expect(scoreResponse.status).toBe(200);
 
-    const scoreBody = (await scoreResponse.json()) as { healthScore: number };
+    const scoreBody = (await scoreResponse.json()) as {
+      healthScore: number;
+    };
 
     expect(scoreBody).toHaveProperty('healthScore');
     expect(typeof scoreBody.healthScore).toBe('number');
     expect(scoreBody.healthScore).toBeGreaterThanOrEqual(0);
     expect(scoreBody.healthScore).toBeLessThanOrEqual(100);
 
-    // 2. Check /history/latest (returns snake_case)
+    // 2. Check /history/latest
     const latestResponse = await fetch('http://localhost:3001/history/latest');
 
     expect(latestResponse.status).toBe(200);

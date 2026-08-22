@@ -144,7 +144,7 @@ app.get('/history/recent', async () => {
   return result.rows;
 });
 
-export const start = async (port = 3001) => {
+export const start = async (port = Number(process.env.PORT ?? 3002)) => {
   try {
     await testDatabaseConnection();
     await saveCurrentSnapshot();
