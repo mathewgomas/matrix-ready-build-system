@@ -41,9 +41,9 @@
     "build:web": "pnpm --filter web build",
     "build:api": "pnpm --filter api build",
     "validate:json": "bash validate-json.sh",
-    "db:migrate": "pnpm --filter api exec prisma migrate dev",
     "db:studio": "pnpm --filter api exec prisma studio",
-    "db:generate": "pnpm --filter api exec prisma generate",
+    "db:generate": "pnpm --filter api exec prisma generate --schema=../../prisma/schema.prisma",
+    "db:migrate": "pnpm --filter api exec prisma migrate dev --schema=../../prisma/schema.prisma",
     "test": "pnpm -r run test",
     "test:api": "pnpm --filter api test",
     "test:web": "pnpm --filter web test",
@@ -56,7 +56,7 @@
     "test:all": "pnpm -r run test && playwright test",
     "prepare": "husky"
   },
-  "l*nt-staged": {
+  "lint-staged": {
     "*.{js,jsx,ts,tsx}": [
       "prettier --write"
     ],
@@ -99,5 +99,12 @@
     "react-dom": "19.2.4",
     "sonner": "^2.0.7",
     "zod": "^4.4.3"
+  },
+  "pnpm": {
+    "overrides": {
+      "underscore": ">=1.13.8",
+      "sharp": ">=0.35.0",
+      "deepmerge-ts": ">=8.0.0"
+    }
   }
 }
