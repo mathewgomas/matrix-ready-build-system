@@ -5,7 +5,6 @@ bash scripts/validate-env.sh
 bash scripts/test-metrics.sh
 
 ./scripts/update_gitignore.sh
-
 ./scripts/check_gitignore_rules.sh
 
 git add .gitignore

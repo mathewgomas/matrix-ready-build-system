@@ -6,6 +6,7 @@
   "scripts": {
     "dev:clean": "fuser -k 3000/tcp 4000/tcp 2>/dev/null || true",
     "dev:start": "pnpm dev:clean && pnpm dev",
+    "cleanup:yaml": "bash scripts/cleanup-yaml.sh",
     "dev:ready": "pnpm install && pnpm quality && pnpm test",
     "release:check": "pnpm validate",
     "lint": "pnpm --filter web lint && pnpm --filter api lint",

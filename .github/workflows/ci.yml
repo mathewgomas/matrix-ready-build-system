@@ -1,12 +1,15 @@
 name: CI
-'on':
+
+on:
   push:
     branches:
       - main
   pull_request:
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     services:
       postgres:
         image: postgres:16
@@ -21,12 +24,14 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
+
     env:
       DATABASE_URL: postgresql://myapp_user:ci_password@localhost:5432/myapp
       JWT_SECRET: ci_test_secret
       FRONTEND_URL: http://localhost:3000
       NEXT_PUBLIC_API_URL: http://localhost:4000
       NODE_ENV: test
+
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -40,16 +45,22 @@ jobs:
           node-version: 22
           cache: pnpm
 
-      - name: Cache Turbo
-        uses: actions/cache@v4
-        with:
-          path: .turbo
-          key: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'turbo.json') }}
-          restore-keys: |
-            turbo-${{ runner.os }}-
+      - name: Create .env
+        run: |
+          cat > .env << EOF2
+          DATABASE_URL=postgresql://myapp_user:ci_password@localhost:5432/myapp?sslmode=require
+          JWT_SECRET=ci_test_secret
+          FRONTEND_URL=http://localhost:3000
+          NEXT_PUBLIC_API_URL=http://localhost:4000
+          NODE_ENV=test
+          EOF2
+
+      - name: Validate Environment
+        run: bash scripts/validate-env.sh
 
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
+
       - name: Test Environment Setup
         run: ./scripts/test-setup-env.sh
 
@@ -59,22 +70,22 @@ jobs:
       - name: Validate JSON
         run: pnpm validate:json
 
-      - name: Apply database migrations
+      - name: Apply Database Migrations
         run: pnpm --filter api exec prisma migrate deploy
 
-      - name: Seed database
+      - name: Seed Database
         run: node prisma/seed.js
 
       - name: Build
         run: pnpm build
 
-      - name: Run unit tests
+      - name: Run Unit Tests
         run: pnpm --filter api test
 
-      - name: Install Playwright browsers
+      - name: Install Playwright Browsers
         run: pnpm exec playwright install --with-deps chromium
 
-      - name: Run E2E tests
+      - name: Run E2E Tests
         env:
           JWT_SECRET: ci_test_secret
           DATABASE_URL: postgresql://myapp_user:ci_password@localhost:5432/myapp
@@ -82,7 +93,7 @@ jobs:
           NEXT_PUBLIC_API_URL: http://localhost:4000
         run: pnpm exec playwright test
 
-      - name: Upload Playwright report
+      - name: Upload Playwright Report
         if: always()
         uses: actions/upload-artifact@v4
         with:

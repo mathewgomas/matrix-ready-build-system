@@ -52,9 +52,12 @@ echo "✅ Formatting looks good"
 done
 
 # Check for HTML encoding
-if grep -qE '&amp;|&lt;|&gt;|&quot;' .env; then
+echo "DEBUG:"
+grep -nE '&amp;|&lt;|&gt;|&quot;' .env || true
+
+if grep -q '&amp;\|&lt;\|&gt;\|&quot;' .env; then
   echo "ERROR: HTML encoding detected"
-  grep -nE '&amp;|&lt;|&gt;|&quot;' .env
+  grep -nE '&|<|>|&quot;' .env
   exit 1
 fi
 
