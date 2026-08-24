@@ -1,16 +1,28 @@
-import { Pool } from 'pg';
+import pg from 'pg';
+import prismaPkg from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient } from '@prisma/client';
+import type { PrismaClient as PrismaClientType } from '@prisma/client';
+
+const { Pool } = (pg as any).default || pg;
+const { PrismaClient } = (prismaPkg as any).default || prismaPkg;
 
 const globalForPrisma = globalThis as unknown as {
-  prisma: PrismaClient | undefined;
+  prisma: PrismaClientType | undefined;
 };
 
 const connectionString = process.env.DATABASE_URL;
-const pool = new Pool({ connectionString });
+
+const pool = new Pool({
+  connectionString,
+  ssl:
+    connectionString?.includes('render.com') || process.env.NODE_ENV === 'production'
+      ? { rejectUnauthorized: false }
+      : undefined,
+});
+
 const adapter = new PrismaPg(pool);
 
-export const prisma =
+export const prisma: PrismaClientType =
   globalForPrisma.prisma ??
   new PrismaClient({
     adapter,

@@ -1,7 +1,7 @@
 import express, { type Request, type Response } from 'express';
 
 // Import the configured instance that safely loads dotenv first
-import prisma from '../lib/prisma.js';
+import { prisma } from '../lib/prisma.js';
 
 const router = express.Router();
 
