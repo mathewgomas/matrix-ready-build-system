@@ -1,6 +1,5 @@
 generator client {
-  provider        = "prisma-client-js"
-  previewFeatures = ["driverAdapters"]
+  provider = "prisma-client-js"
 }
 
 datasource db {
@@ -35,11 +34,11 @@ model QualityMetric {
   buildPass   Boolean
   lintPass    Boolean
   e2ePass     Boolean
-  coverage    Float?
-  commits     Int?
-  testStatus  String?
-  buildStatus String?
   createdAt   DateTime @default(now())
+  buildStatus String?
+  commits     Int?
+  coverage    Float?
+  testStatus  String?
 }
 
 model RequestLog {
@@ -52,4 +51,70 @@ model RequestLog {
   inputTok  Int      @default(0)
   outputTok Int      @default(0)
   createdAt DateTime @default(now())
+}
+
+model SystemMetric {
+  id             String   @id @default(cuid())
+  serviceName    String   @map("service_name")
+  uptimePercent  Float    @map("uptime_percent")
+  responseTimeMs Int      @map("response_time_ms")
+  errorRate      Float    @map("error_rate")
+  status         String
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@index([serviceName, createdAt])
+  @@map("system_metrics")
+}
+
+model UserMetric {
+  id               String   @id @default(cuid())
+  date             DateTime @unique @default(now()) @db.Date
+  newRegistrations Int      @default(0) @map("new_registrations")
+  loginSuccess     Int      @default(0) @map("login_success")
+  failedLogins     Int      @default(0) @map("failed_logins")
+  activeUsers      Int      @default(0) @map("active_users")
+  retentionRate    Float    @default(0.0) @map("retention_rate")
+  conversionRate   Float    @default(0.0) @map("conversion_rate")
+
+  @@map("user_metrics")
+}
+
+model AIMetric {
+  id           String   @id @default(cuid())
+  provider     String
+  model        String
+  requests     Int      @default(0)
+  tokens       Int      @default(0)
+  successCount Int      @default(0) @map("success_count")
+  failureCount Int      @default(0) @map("failure_count")
+  latencyMs    Int      @map("latency_ms")
+  cost         Decimal  @default(0.0000) @db.Decimal(10, 4)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([provider, createdAt])
+  @@map("ai_metrics")
+}
+
+model BillingMetric {
+  id                  String   @id @default(cuid())
+  date                DateTime @unique @default(now()) @db.Date
+  activeSubscriptions Int      @default(0) @map("active_subscriptions")
+  revenue             Decimal  @default(0.00) @db.Decimal(12, 2)
+  mrr                 Decimal  @default(0.00) @db.Decimal(12, 2)
+  failedPayments      Int      @default(0) @map("failed_payments")
+  churnRate           Float    @default(0.0) @map("churn_rate")
+
+  @@map("billing_metrics")
+}
+
+model ReleaseMetric {
+  id               String   @id @default(cuid())
+  buildId          String   @unique @map("build_id")
+  deploymentStatus String   @map("deployment_status")
+  unitCoverage     Float    @map("unit_coverage")
+  e2ePassRate      Float    @map("e2e_pass_rate")
+  failedBuilds     Int      @default(0) @map("failed_builds")
+  releaseDate      DateTime @default(now()) @map("release_date")
+
+  @@map("release_metrics")
 }

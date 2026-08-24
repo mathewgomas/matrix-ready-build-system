@@ -56,9 +56,10 @@ echo "Database host: $DB_HOST"
 
 echo "Checking for HTML-encoded values..."
 
-if grep -qE '&|<|>|"' .env; then
+
+if grep -qE '&(amp|lt|gt|quot|apos|#x?[0-9a-fA-F]+);|<|>|&quot;|&amp;' .env; then
   echo "❌ HTML encoded values detected:"
-  grep -nE '&|<|>|"' .env
+  grep -nE '&(amp|lt|gt|quot|apos|#x?[0-9a-fA-F]+);|<|>|&quot;|&amp;' .env
   exit 1
 fi
 
@@ -218,6 +219,41 @@ if [[ "$RUN_MIGRATIONS" == "true" ]] && pnpm run | grep -q "db:deploy"; then
   fi
 else
   echo "Skipping migrations (RUN_MIGRATIONS=false)"
+fi
+
+# --------------------------------------------------
+# Step 8b: Seed Database Metrics
+# --------------------------------------------------
+
+SEED=${SEED:-false}
+
+if [[ "$SEED" == "true" ]]; then
+  log "Step 8b: Seeding quality metrics"
+
+  SEED_OK=false
+
+  for i in {1..3}; do
+    echo "Seed attempt $i/3..."
+
+    if node prisma/seed-metrics.js; then
+      SEED_OK=true
+      echo "[SEED] succeeded on attempt $i"
+      echo "$(date '+%F %T'),SUCCESS,$i" >> logs/prisma-seed.log
+      echo "✅ Database seeded successfully"
+      break
+    fi
+
+    echo "[SEED] attempt $i failed at $(date)"
+    echo "$(date '+%F %T'),FAILED,$i" >> logs/prisma-seed-errors.log
+    echo "[SEED] retrying in 5 seconds..."
+    sleep 5
+  done
+
+  if ! $SEED_OK; then
+    fail "Seeding failed after 3 attempts"
+  fi
+else
+  echo "Skipping seeding (set SEED=true to seed metrics)"
 fi
 
 # --------------------------------------------------
