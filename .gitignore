@@ -109,3 +109,4 @@ fix-json.sh
 
 .venv
 */.venv
+.secrets

@@ -51,13 +51,13 @@ echo "✅ Formatting looks good"
   fi
 done
 
-# Check for HTML encoding
+# Check for actual HTML entities
 echo "DEBUG:"
-grep -nE '&amp;|&lt;|&gt;|&quot;' .env || true
+grep -nE '&(amp|lt|gt|quot|apos);' .env || true
 
-if grep -q '&amp;\|&lt;\|&gt;\|&quot;' .env; then
+if grep -qE '&(amp|lt|gt|quot|apos);' .env; then
   echo "ERROR: HTML encoding detected"
-  grep -nE '&|<|>|&quot;' .env
+  grep -nE '&(amp|lt|gt|quot|apos);' .env
   exit 1
 fi
 
