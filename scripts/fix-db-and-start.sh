@@ -56,9 +56,9 @@ echo "Database host: $DB_HOST"
 
 echo "Checking for HTML-encoded values..."
 
-if grep -qE '&amp;|&lt;|&gt;|&quot;' .env; then
+if grep -qE '&|<|>|"' .env; then
   echo "❌ HTML encoded values detected:"
-  grep -nE '&amp;|&lt;|&gt;|&quot;' .env
+  grep -nE '&|<|>|"' .env
   exit 1
 fi
 

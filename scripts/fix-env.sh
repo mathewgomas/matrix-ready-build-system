@@ -6,10 +6,10 @@ do
   [ -f "$file" ] || continue
 
   sed -i \
-  -e 's/&amp;/\&/g' \
-  -e 's/&lt;/</g' \
-  -e 's/&gt;/>/g' \
-  -e 's/&quot;/"/g' \
+  -e 's/&/\&/g' \
+  -e 's/</</g' \
+  -e 's/>/>/g' \
+  -e 's/"/"/g' \
   "$file"
 
   echo "✅ Fixed $file"

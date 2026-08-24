@@ -7,7 +7,7 @@ import { cpuScore, memoryScore, calculateHealthScore } from './scoring.js';
 
 import { register, requestCounter, healthScoreGauge } from './metrics.js';
 
-import { testDatabaseConnection, pool, saveHealthMetric } from './database.js';
+import { testDatabaseConnection, pool, saveHealthMetric, initDb } from './database.js';
 
 const app = Fastify({
   logger: true,
@@ -147,6 +147,7 @@ app.get('/history/recent', async () => {
 export const start = async (port = Number(process.env.PORT ?? 3002)) => {
   try {
     await testDatabaseConnection();
+    await initDb();
     await saveCurrentSnapshot();
     startScheduler();
 
