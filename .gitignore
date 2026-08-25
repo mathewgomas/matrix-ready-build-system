@@ -112,3 +112,4 @@ fix-json.sh
 .venv
 */.venv
 .secrets
+packages/database/src/generated/

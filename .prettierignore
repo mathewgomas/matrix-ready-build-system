@@ -12,3 +12,4 @@ apps/web/next-env.d.ts
 # Generated Prisma client
 packages/database/src/generated/
 
+packages/database/src/generated/
