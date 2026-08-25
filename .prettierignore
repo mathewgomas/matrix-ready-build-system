@@ -8,3 +8,7 @@ build
 journals/weekly/*.pdf
 
 apps/web/next-env.d.ts
+
+# Generated Prisma client
+packages/database/src/generated/
+

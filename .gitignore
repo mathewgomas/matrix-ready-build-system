@@ -45,7 +45,10 @@ artifacts/
 # ==========================================
 *.db
 *.db-journal
-/src/generated/prisma
+
+# Generated Prisma client
+packages/database/src/generated/
+
 
 # ==========================================
 # Testing, Logs & Reports
@@ -66,7 +69,6 @@ Thumbs.db
 *.png
 scripts/*.bak
 fix-json.sh
-add this
 
 # BEGIN AUTO-GENERATED RULES
 .venv/
