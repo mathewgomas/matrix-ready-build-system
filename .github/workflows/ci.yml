@@ -61,8 +61,17 @@ jobs:
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Check untracked source files
+        run: bash scripts/check-untracked-source.sh
+
       - name: Validate workspace structure
         run: bash scripts/check-workspace.sh
+
+      - name: Validate Workspace Links
+        run: bash scripts/check-workspace-links.sh
+
+      - name: Check Untracked Source Files
+        run: bash scripts/check-untracked-source.sh
 
       - name: Lint
         run: pnpm lint
