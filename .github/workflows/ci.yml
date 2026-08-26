@@ -61,6 +61,15 @@ jobs:
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Validate workspace structure
+        run: bash scripts/check-workspace.sh
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Build
+        run: pnpm build
+
       - name: Test Environment Setup
         run: ./scripts/test-setup-env.sh
 
