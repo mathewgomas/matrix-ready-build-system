@@ -51,15 +51,30 @@ if (missing.length > 0) {
 
 const app = express();
 
-// Middleware
+// Allowed Origins List
+const allowedOrigins = [
+  'http://localhost:3001',
+  'http://127.0.0.1:3001',
+  'https://matrix-db.onrender.com',
+];
+
+// Global Middleware
 app.use(
   cors({
-    origin: ['http://localhost:3001', 'https://matrix-db.onrender.com'],
+    origin: (origin, callback) => {
+      // Allow requests with no origin (like mobile apps, curl, or server-to-server)
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error('Blocked by CORS policy'));
+    },
     credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
   })
 );
-app.use(express.json());
 app.use(cookieParser());
+app.use(express.json());
 
 // Routes
 app.use('/api/quality', qualityRouter);

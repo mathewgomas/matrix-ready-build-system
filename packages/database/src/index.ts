@@ -1,6 +1,6 @@
 import pg from 'pg';
-import { PrismaClient } from './generated/client/index.js';
-import type { PrismaClient as PrismaClientType } from './generated/client/index.js';
+import { PrismaClient } from '@prisma/client';
+import type { PrismaClient as PrismaClientType } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 
 const { Pool } = (pg as any).default || pg;
@@ -32,4 +32,4 @@ if (process.env.NODE_ENV !== 'production') {
   globalForPrisma.prisma = prisma;
 }
 
-export * from './generated/client/index.js';
+export * from '@prisma/client';

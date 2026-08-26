@@ -3,6 +3,7 @@
 pnpm check:shell
 bash scripts/validate-env.sh
 bash scripts/test-metrics.sh
+bash scripts/check-workspace.sh
 
 ./scripts/update_gitignore.sh
 ./scripts/check_gitignore_rules.sh

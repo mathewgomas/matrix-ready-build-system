@@ -3,21 +3,20 @@ import { app, start } from '../../src/index.js';
 
 describe('Health Monitor E2E', () => {
   beforeAll(async () => {
-    try {
-      await start(3001);
-    } catch {
-      // Ignore if already listening
-    }
+    // Await start directly so startup failures fail fast with meaningful logs
+    await start(3001);
   });
 
   afterAll(async () => {
-    await app.close();
+    // Safely close if app and close() exist
+    if (app && typeof app.close === 'function') {
+      await app.close();
+    }
   });
 
   it('creates and retrieves health data', async () => {
     // 1. Check /score
     const scoreResponse = await fetch('http://localhost:3001/score');
-
     expect(scoreResponse.status).toBe(200);
 
     const scoreBody = (await scoreResponse.json()) as {
@@ -31,7 +30,6 @@ describe('Health Monitor E2E', () => {
 
     // 2. Check /history/latest
     const latestResponse = await fetch('http://localhost:3001/history/latest');
-
     expect(latestResponse.status).toBe(200);
 
     const latestBody = (await latestResponse.json()) as {
