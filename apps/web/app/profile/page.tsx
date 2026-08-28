@@ -12,7 +12,7 @@ export default function ProfilePage() {
 
   const getToken = () => {
     if (typeof window !== 'undefined') {
-      return localStorage.getItem('token');
+      return localStorage.getItem('auth_token');
     }
     return null;
   };
@@ -75,7 +75,10 @@ export default function ProfilePage() {
         {/* ✅ FIXED LOGOUT */}
         <button
           onClick={() => {
-            localStorage.removeItem('token');
+            localStorage.removeItem('auth_token');
+
+            document.cookie = 'auth_token=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+
             window.location.href = '/login';
           }}
           className="w-full mt-6 py-2 rounded bg-red-500 text-white"

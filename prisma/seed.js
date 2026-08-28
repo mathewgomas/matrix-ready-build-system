@@ -2,18 +2,28 @@ import bcrypt from 'bcryptjs';
 import prisma from '../apps/api/src/lib/prisma.js';
 
 async function main() {
-  const hashedPassword = await bcrypt.hash('123456', 10);
+  const hashedPassword = await bcrypt.hash('password123', 10);
 
   const freeUser = await prisma.user.upsert({
-    where: { email: 'free@demo.com' },
+    where: { email: 'admin@qualityops.io' },
     update: { password: hashedPassword, plan: 'FREE' },
-    create: { email: 'free@demo.com', password: hashedPassword, name: 'Free User', plan: 'FREE' },
+    create: {
+      email: 'admin@qualityops.io',
+      password: hashedPassword,
+      name: 'Free User',
+      plan: 'FREE',
+    },
   });
 
   const proUser = await prisma.user.upsert({
-    where: { email: 'pro@demo.com' },
+    where: { email: 'admin@qualityops.io' },
     update: { password: hashedPassword, plan: 'PRO' },
-    create: { email: 'pro@demo.com', password: hashedPassword, name: 'Pro User', plan: 'PRO' },
+    create: {
+      email: 'admin@qualityops.io',
+      password: hashedPassword,
+      name: 'Pro User',
+      plan: 'PRO',
+    },
   });
 
   console.log('✅ Seeded users');

@@ -2,12 +2,18 @@ import express, { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
 import os from 'node:os';
 import { z } from 'zod';
+import authRoutes from './routes/auth.routes.js';
 
 const app = express();
 const PORT = process.env.PORT || 4000;
 
+// 1. Parsers and middleware MUST be declared first
 app.use(cors());
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// 2. Route declarations follow after body parsers
+app.use('/api/auth', authRoutes);
 
 // --- General API Telemetry State ---
 const latencyBuffer: number[] = [];
@@ -112,33 +118,6 @@ app.post('/api/auth/register', (req: Request, res: Response) => {
     user: newUser,
     token: `jwt_session_${newUser.id}_${Date.now()}`,
   });
-});
-
-// Login
-app.post('/api/auth/login', (req: Request, res: Response) => {
-  const { email, password } = req.body;
-
-  if (!email || !password) {
-    res.status(400).json({ error: 'Email and password are required' });
-    return;
-  }
-
-  const user = registeredUsers.find((u) => u.email.toLowerCase() === email.toLowerCase());
-  if (user || (email === 'admin@qualityops.io' && password === 'password123')) {
-    res.json({
-      success: true,
-      user: user || {
-        id: 'usr_admin',
-        email: 'admin@qualityops.io',
-        name: 'Alex SRE',
-        organization: 'QualityOps Core',
-      },
-      token: `jwt_token_${Date.now()}`,
-    });
-    return;
-  }
-
-  res.status(401).json({ error: 'Invalid email or password' });
 });
 
 // ==========================================

@@ -69,15 +69,18 @@ export function useHealthCheck({ intervalMs = 3000, enabled = true }: UseHealthC
 
   const appendHistory = (newTelemetry: HealthTelemetry) => {
     setHistory((prev) => ({
-      p95: [...prev.p95.slice(-(MAX_HISTORY_POINTS - 1)), newTelemetry.performance.p95Ms],
+      p95: [...prev.p95.slice(-(MAX_HISTORY_POINTS - 1)), newTelemetry.performance?.p95Ms ?? 0],
       errorRate: [
         ...prev.errorRate.slice(-(MAX_HISTORY_POINTS - 1)),
-        newTelemetry.performance.errorRate5xx,
+        newTelemetry.performance?.errorRate5xx ?? 0,
       ],
-      apdex: [...prev.apdex.slice(-(MAX_HISTORY_POINTS - 1)), newTelemetry.performance.apdexScore],
+      apdex: [
+        ...prev.apdex.slice(-(MAX_HISTORY_POINTS - 1)),
+        newTelemetry.performance?.apdexScore ?? 1,
+      ],
       memoryRss: [
         ...prev.memoryRss.slice(-(MAX_HISTORY_POINTS - 1)),
-        newTelemetry.system.processMemory.rssMb,
+        newTelemetry.system?.processMemory?.rssMb ?? 0,
       ],
     }));
   };

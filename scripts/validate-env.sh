@@ -98,10 +98,13 @@ if [[ "$DATABASE_URL" == *"amp;"* ]]; then
   exit 1
 fi
 
-[[ "$DATABASE_URL" == *"sslmode=require"* ]] || {
-  echo "ERROR: DATABASE_URL missing sslmode=require"
-  exit 1
-}
+if [[ "$DATABASE_URL" != *"localhost"* ]] &&
+   [[ "$DATABASE_URL" != *"127.0.0.1"* ]]; then
+  [[ "$DATABASE_URL" == *"sslmode=require"* ]] || {
+    echo "ERROR: DATABASE_URL missing sslmode=require"
+    exit 1
+  }
+fi
 
 PSQL_URL=$(echo "$DATABASE_URL" \
   | sed 's/&connection_limit=[0-9]*//g' \

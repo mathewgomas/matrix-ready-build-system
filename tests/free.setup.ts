@@ -1,11 +1,19 @@
 import { test as setup, expect } from '@playwright/test';
-import { login } from './helpers/login';
+import { login } from './helpers/login.js';
+
+const authFile = 'playwright/.auth/free.json';
 
 setup('authenticate as free user', async ({ page }) => {
-  await login(page, 'free@demo.com', '123456');
+  // Use environment variables from .env.e2e with fallback
+  const email = process.env.E2E_FREE_EMAIL || 'free@demo.com';
+  const password = process.env.E2E_FREE_PASSWORD || '123456';
 
+  await login(page, email, password);
+
+  // Verify successful authentication and loaded dashboard state
   await expect(page).toHaveURL(/\/dashboard/);
   await expect(page.locator('h1')).toBeVisible();
 
-  await page.context().storageState({ path: 'playwright/.auth/free.json' });
+  // Save authenticated cookies and local/session storage
+  await page.context().storageState({ path: authFile });
 });

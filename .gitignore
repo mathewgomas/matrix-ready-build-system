@@ -49,6 +49,8 @@ artifacts/
 # Generated Prisma client
 packages/database/src/generated/
 
+# Ignore all session JSON files inside playwright/.auth
+playwright/.auth/*.json
 
 # ==========================================
 # Testing, Logs & Reports

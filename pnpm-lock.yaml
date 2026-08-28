@@ -115,15 +115,15 @@ importers:
 
   apps/api:
     dependencies:
-      '@prisma/client':
-        specifier: 7.9.1
-        version: 7.9.1(prisma@7.9.1(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(magicast@0.5.4)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(typescript@5.9.3))(typescript@5.9.3)
       '@repo/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
       '@repo/database':
         specifier: workspace:*
         version: link:../../packages/database
+      '@repo/schemas':
+        specifier: workspace:*
+        version: link:../../packages/schemas
       bcryptjs:
         specifier: ^3.0.3
         version: 3.0.3
@@ -262,6 +262,9 @@ importers:
         specifier: ^5.0.15
         version: 5.0.15(@types/react@19.2.18)(immer@11.1.17)(react@19.2.4)(use-sync-external-store@1.6.0(react@19.2.4))
     devDependencies:
+      '@repo/schemas':
+        specifier: workspace:*
+        version: link:../../packages/schemas
       '@types/node':
         specifier: ^22.0.0
         version: 22.20.1
@@ -317,6 +320,16 @@ importers:
       prisma:
         specifier: ^7.9.1
         version: 7.9.1(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(magicast@0.5.4)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(typescript@5.9.3)
+      typescript:
+        specifier: ^5.0.0
+        version: 5.9.3
+
+  packages/schemas:
+    dependencies:
+      zod:
+        specifier: ^3.23.8
+        version: 3.25.76
+    devDependencies:
       typescript:
         specifier: ^5.0.0
         version: 5.9.3
