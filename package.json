@@ -9,7 +9,6 @@
     "cleanup:yaml": "bash scripts/cleanup-yaml.sh",
     "dev:ready": "pnpm install && pnpm quality && pnpm test",
     "release:check": "pnpm validate",
-    "lint": "pnpm --filter web lint && pnpm --filter api lint",
     "format": "prettier --write .",
     "fix": "prettier --write .",
     "quality:fix": "pnpm fix && pnpm quality",
@@ -67,7 +66,9 @@
     "test:all": "pnpm -r run test && playwright test",
     "typecheck:web": "tsc -p apps/web --noEmit",
     "typecheck:api": "tsc -p apps/api --noEmit",
+    "lint": "pnpm --filter web lint && pnpm --filter api lint",
     "typecheck": "pnpm run typecheck:web && pnpm run typecheck:api",
+    "release:pr": "./scripts/release-pr.sh",
     "prepare": "husky"
   },
   "lint-staged": {
