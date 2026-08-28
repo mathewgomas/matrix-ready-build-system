@@ -35,6 +35,7 @@ This document guides GitHub Copilot sessions in this pnpm monorepo. For detailed
 - Lint: `pnpm lint` (API + Web)
 - Build: `pnpm build` (all packages via Turbo)
 - Full quality gate: `pnpm quality` (check:shell → check:package → metrics → format → lint → build)
+
 - Full validation: `pnpm validate` (quality + E2E role tests)
 
 ### Database
@@ -52,6 +53,7 @@ This document guides GitHub Copilot sessions in this pnpm monorepo. For detailed
 - **Entry:** `apps/api/src/server.js` (CommonJS-like entry, actual code is ESM)
 - **Structure:** Routes → Controllers → Services (Prisma queries)
 - **Auth:** JWT in Bearer tokens + cookies; dual registration paths
+
 - **Database:** PostgreSQL via Prisma ORM (shared schema in `prisma/schema.prisma`)
 - **Type checking:** `allowJs` enabled, `checkJs` disabled (not strict)
 - **Port:** 4000
@@ -60,6 +62,7 @@ This document guides GitHub Copilot sessions in this pnpm monorepo. For detailed
 
 - **Entry:** Next.js App Router in `apps/web/app/`
 - **Structure:** Pages → Components (`apps/web/components/`) → State/API (`apps/web/lib/`)
+
 - **API communication:** Next.config.ts rewrites `/api/*` to `localhost:4000` + `apps/web/lib/api.ts` for network config
 - **Type checking:** Strict TypeScript
 - **Alias:** Use `@/*` for imports (e.g., `@/components/Button`)
@@ -86,6 +89,7 @@ This document guides GitHub Copilot sessions in this pnpm monorepo. For detailed
 1. **ESM in API & Health Monitor:** Preserve ESM syntax (`import`/`export`); do not convert to CommonJS
 2. **Strict TS in Web & Health Monitor:** Maintain type safety; avoid `any`
 3. **API organization:** Keep route/controller/middleware boundaries; add tests alongside the package
+
 4. **Prisma changes:** Use Prisma CLI (`pnpm db:migrate`, `pnpm db:generate`); don't manually rewrite migrations
 5. **Workspace dependencies:** Reference as `workspace:*` in package.json (pnpm workspaces)
 6. **Aliased imports:** Web uses `@/*` imports; expand to full paths if copying code to other packages
@@ -96,11 +100,13 @@ This document guides GitHub Copilot sessions in this pnpm monorepo. For detailed
 
 - Treat `.env*` as sensitive; never commit or print
 - Required: `DATABASE_URL`, `JWT_SECRET`
+
 - Reference: `.env.example`, `scripts/validate-env.sh`
 
 ⚠️ **Authentication**
 
 - JWT + Bearer token + cookie dual transport
+
 - Server registration routes at `/api/auth/*` AND direct API routes
 - When modifying auth, check both web API config AND API routes for consistency
 
@@ -114,6 +120,7 @@ This document guides GitHub Copilot sessions in this pnpm monorepo. For detailed
 
 - Web next.config.ts rewrites requests to `localhost:4000`
 - `apps/web/lib/api.ts` sets actual API base URL (check for env overrides)
+
 - If changing web-to-API communication, update BOTH files
 
 ⚠️ **Generated files & artifacts**

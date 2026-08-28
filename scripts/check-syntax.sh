@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -e
 
-echo "Checking shell scripts..."
+echo "Checking TypeScript syntax..."
+pnpm typecheck
 
-find scripts -name "*.sh" -print0 |
-while IFS= read -r -d '' file; do
-  echo "Checking: $file"
-  bash -n "$file"
-done
+echo "Checking ESLint..."
+pnpm lint
 
-echo "✅ Syntax checks passed"
+echo "Syntax check passed"
+

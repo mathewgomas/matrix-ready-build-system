@@ -71,15 +71,15 @@ export default function DashboardPage() {
                 <h3 className="text-sm font-medium text-neutral-400">API Latency (p95)</h3>
                 <span
                   className={`text-xs font-semibold ${
-                    (data?.performance.p95Ms ?? 0) > 350 ? 'text-rose-400' : 'text-emerald-400'
+                    (data?.performance?.p95Ms ?? 0) > 350 ? 'text-rose-400' : 'text-emerald-400'
                   }`}
                 >
-                  p50: {data?.performance.p50Ms ?? 0} ms
+                  p50: {data?.performance?.p50Ms ?? 0} ms
                 </span>
               </div>
               <div className="mt-2 flex items-baseline justify-between">
                 <p className="text-2xl font-semibold text-white tracking-tight">
-                  {isLoading && !data ? '--' : `${data?.performance.p95Ms ?? 0} ms`}
+                  {isLoading && !data ? '--' : `${data?.performance?.p95Ms ?? 0} ms`}
                 </p>
                 <Sparkline
                   data={history.p95}
@@ -92,7 +92,7 @@ export default function DashboardPage() {
             </div>
             <div className="mt-4 flex justify-between text-[11px] text-neutral-500 border-t border-neutral-800/80 pt-3">
               <span>Target: &lt; 350 ms</span>
-              <span>Samples: {data?.performance.samples ?? 0}</span>
+              <span>Samples: {data?.performance?.samples ?? 0}</span>
             </div>
           </div>
 
@@ -102,12 +102,12 @@ export default function DashboardPage() {
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-medium text-neutral-400">HTTP 5xx Rate</h3>
                 <span className="text-xs font-semibold text-emerald-400">
-                  Apdex: {data?.performance.apdexScore ?? '1.00'}
+                  Apdex: {data?.performance?.apdexScore ?? '1.00'}
                 </span>
               </div>
               <div className="mt-2 flex items-baseline justify-between">
                 <p className="text-2xl font-semibold text-white tracking-tight">
-                  {isLoading && !data ? '--' : `${data?.performance.errorRate5xx ?? 0}%`}
+                  {isLoading && !data ? '--' : `${data?.performance?.errorRate5xx ?? 0}%`}
                 </p>
                 <Sparkline
                   data={history.errorRate}
@@ -120,7 +120,7 @@ export default function DashboardPage() {
             </div>
             <div className="mt-4 flex justify-between text-[11px] text-neutral-500 border-t border-neutral-800/80 pt-3">
               <span>Target: &lt; 0.10%</span>
-              <span>Total Reqs: {data?.performance.totalRequests ?? 0}</span>
+              <span>Total Reqs: {data?.performance?.totalRequests ?? 0}</span>
             </div>
           </div>
 
@@ -130,12 +130,12 @@ export default function DashboardPage() {
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-medium text-neutral-400">Memory RSS</h3>
                 <span className="text-xs font-mono text-neutral-400">
-                  Load: {data?.system.loadAverage1m ?? 0}
+                  Load: {data?.system?.loadAverage1m ?? 0}
                 </span>
               </div>
               <div className="mt-2 flex items-baseline justify-between">
                 <p className="text-2xl font-semibold text-white tracking-tight">
-                  {isLoading && !data ? '--' : `${data?.system.processMemory.rssMb ?? 0} MB`}
+                  {isLoading && !data ? '--' : `${data?.system?.processMemory?.rssMb ?? 0} MB`}
                 </p>
                 <Sparkline
                   data={history.memoryRss}
@@ -147,8 +147,8 @@ export default function DashboardPage() {
               </div>
             </div>
             <div className="mt-4 flex justify-between text-[11px] text-neutral-500 border-t border-neutral-800/80 pt-3">
-              <span>Heap: {data?.system.processMemory.heapUsedMb ?? 0} MB</span>
-              <span>Uptime: {data ? formatUptime(data.uptime.processSeconds) : '--'}</span>
+              <span>Heap: {data?.system?.processMemory?.heapUsedMb ?? 0} MB</span>
+              <span>Uptime: {formatUptime(data?.uptime?.processSeconds ?? 0)}</span>
             </div>
           </div>
         </div>
@@ -164,20 +164,21 @@ export default function DashboardPage() {
               <div className="flex justify-between border-b border-neutral-800/60 pb-2">
                 <span className="text-neutral-400">CPU Architecture</span>
                 <span className="font-mono text-neutral-200">
-                  {data?.system.cpuModel ?? '--'} ({data?.system.cpuCount ?? 0} Cores)
+                  {data?.system?.cpuModel ?? '--'} ({data?.system?.cpuCount ?? 0} Cores)
                 </span>
               </div>
               <div className="flex justify-between border-b border-neutral-800/60 pb-2">
                 <span className="text-neutral-400">System RAM Usage</span>
                 <span className="font-mono text-neutral-200">
-                  {data?.system.memory.usedMb ?? 0} MB / {data?.system.memory.totalMb ?? 0} MB (
-                  {data?.system.memory.usagePercentage ?? 0}%)
+                  {data?.system?.memory?.usedMb ?? 0} MB / {data?.system?.memory?.totalMb ?? 0} MB (
+                  {data?.system?.memory?.usagePercentage ?? 0}%)
                 </span>
               </div>
               <div className="flex justify-between pt-1">
                 <span className="text-neutral-400">Host OS Uptime</span>
-                <span className="font-mono text-neutral-200">
-                  {data ? formatUptime(data.uptime.systemSeconds) : '--'}
+                <span>
+                  Uptime:{' '}
+                  {data?.uptime?.processSeconds ? formatUptime(data.uptime.processSeconds) : '--'}
                 </span>
               </div>
             </div>
@@ -189,16 +190,16 @@ export default function DashboardPage() {
               <div className="flex justify-between border-b border-neutral-800/60 pb-2">
                 <span className="text-neutral-400">p50 (Median Response)</span>
                 <span className="font-mono text-emerald-400">
-                  {data?.performance.p50Ms ?? 0} ms
+                  {data?.performance?.p50Ms ?? 0} ms
                 </span>
               </div>
               <div className="flex justify-between border-b border-neutral-800/60 pb-2">
                 <span className="text-neutral-400">p95 (Tail Latency)</span>
-                <span className="font-mono text-amber-400">{data?.performance.p95Ms ?? 0} ms</span>
+                <span className="font-mono text-rose-400">{data?.performance?.p99Ms ?? 0} ms</span>
               </div>
               <div className="flex justify-between pt-1">
                 <span className="text-neutral-400">p99 (Peak Outliers)</span>
-                <span className="font-mono text-rose-400">{data?.performance.p99Ms ?? 0} ms</span>
+                <span className="font-mono text-rose-400">{data?.performance?.p99Ms ?? 0} ms</span>
               </div>
             </div>
           </div>

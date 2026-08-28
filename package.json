@@ -65,6 +65,9 @@
     "auth:refresh": "pnpm auth:free && pnpm auth:pro",
     "test:e2e:roles": "pnpm auth:refresh && playwright test --project=free --project=pro",
     "test:all": "pnpm -r run test && playwright test",
+    "typecheck:web": "tsc -p apps/web --noEmit",
+    "typecheck:api": "tsc -p apps/api --noEmit",
+    "typecheck": "pnpm run typecheck:web && pnpm run typecheck:api",
     "prepare": "husky"
   },
   "lint-staged": {

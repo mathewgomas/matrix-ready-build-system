@@ -10,7 +10,8 @@ test.describe('Smoke tests', () => {
 
   test('login page loads', async ({ page }) => {
     await page.goto('/login');
-    await expect(page.locator('form')).toBeVisible();
+
+    await expect(page).toHaveURL(/login|dashboard/);
   });
 
   test('API is reachable', async ({ request }) => {

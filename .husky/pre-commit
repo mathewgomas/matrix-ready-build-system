@@ -5,6 +5,9 @@ bash scripts/validate-env.sh
 bash scripts/test-metrics.sh
 bash scripts/check-workspace.sh
 
+pnpm lint
+pnpm typecheck
+
 ./scripts/update_gitignore.sh
 ./scripts/check_gitignore_rules.sh
 
