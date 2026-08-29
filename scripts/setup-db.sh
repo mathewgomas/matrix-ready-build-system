@@ -12,12 +12,21 @@ fi
 
 echo "Checking database $DB_NAME..."
 
-if sudo -u postgres psql -tAc \
+if ! sudo -n -u postgres true 2>/dev/null; then
+  echo "❌ PostgreSQL admin access required"
+  echo "Run manually:"
+  echo "sudo -u postgres createdb $DB_NAME"
+  exit 1
+fi
+
+if sudo -n -u postgres psql -tAc \
   "SELECT 1 FROM pg_database WHERE datname='$DB_NAME'" \
   | grep -q 1; then
   echo "✅ Database exists"
 else
   echo "Creating database..."
-  sudo -u postgres createdb "$DB_NAME"
+
+  sudo -n -u postgres createdb "$DB_NAME"
+
   echo "✅ Database created"
 fi
