@@ -17,6 +17,9 @@ if [ -n "$(git status --porcelain)" ]; then
     echo "Warning: uncommitted changes exist"
 fi
 
+echo "==> Running ShellCheck"
+pnpm check:shell
+
 echo "==> Running lint"
 pnpm lint
 

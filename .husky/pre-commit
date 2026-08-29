@@ -5,6 +5,7 @@ bash scripts/validate-env.sh
 bash scripts/test-metrics.sh
 bash scripts/check-workspace.sh
 
+pnpm shellcheck
 pnpm lint
 pnpm typecheck
 

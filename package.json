@@ -9,6 +9,7 @@
     "cleanup:yaml": "bash scripts/cleanup-yaml.sh",
     "dev:ready": "pnpm install && pnpm quality && pnpm test",
     "release:check": "pnpm validate",
+    "shellcheck": "bash scripts/check-shell.sh",
     "format": "prettier --write .",
     "fix": "prettier --write .",
     "quality:fix": "pnpm fix && pnpm quality",
