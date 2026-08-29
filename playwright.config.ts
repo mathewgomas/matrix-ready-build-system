@@ -23,7 +23,7 @@ export default defineConfig({
   webServer: [
     {
       command: 'pnpm --filter api dev',
-      url: 'http://127.0.0.1:4000/api/health',
+      url: 'http://127.0.0.1:4000/health',
       reuseExistingServer: !process.env.CI,
       timeout: 120 * 1000,
     },
