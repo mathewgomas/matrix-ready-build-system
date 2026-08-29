@@ -29,6 +29,10 @@ pnpm exec playwright test
 echo "==> Pushing branch"
 git push
 
+echo "==> Generating changelog"
+
+CHANGELOG=$(./scripts/generate-changelog.sh)
+
 echo "==> Checking for existing PR"
 
 PR_COUNT=$(gh pr list \
@@ -53,9 +57,10 @@ else
         echo "Creating PR for $BRANCH"
 
         gh pr create \
-            --base main \
-            --head "$BRANCH" \
-            --fill
+    --base main \
+    --head "$BRANCH" \
+    --title "$(git log -1 --pretty=%s)" \
+    --body "$CHANGELOG"
 
         PR_URL=$(gh pr list \
             --head "$BRANCH" \
