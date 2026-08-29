@@ -24,7 +24,7 @@
     "dev": "concurrently -k -p \"[{name}]\" -c \"blue.bold,green.bold\" -n \"API,WEB\" \"pnpm dev:api\" \"pnpm dev:web\"",
     "setup:db": "bash scripts/setup-db.sh",
     "bootstrap": "bash scripts/setup-db.sh && pnpm install && bash scripts/setup-prisma.sh && pnpm build",
-    "postinstall": "pnpm setup:db",
+    "postinstall": "echo postinstall complete",
     "db:seed": "node --env-file=.env ./prisma/seed.js",
     "ci:prepare": "rm -rf apps/web/.next .turbo",
     "fix-db": "bash scripts/fix-db-and-start.sh",
