@@ -1,8 +1,21 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+DRY_RUN=${DRY_RUN:-false}
+
+BRANCH=$(git branch --show-current)
+
+if [ "$BRANCH" = "main" ]; then
+    echo "Do not create PRs from main"
+    exit 1
+fi
+
 echo "==> Git status"
 git status --short
+
+if [ -n "$(git status --porcelain)" ]; then
+    echo "Warning: uncommitted changes exist"
+fi
 
 echo "==> Running lint"
 pnpm lint
@@ -16,25 +29,47 @@ pnpm exec playwright test
 echo "==> Pushing branch"
 git push
 
-BRANCH=$(git branch --show-current)
-
 echo "==> Checking for existing PR"
 
-if gh pr list \
+PR_COUNT=$(gh pr list \
     --head "$BRANCH" \
     --base main \
     --json number \
-    --jq 'length > 0' | grep -q true
-then
-    echo "PR already exists for $BRANCH"
-else
-    echo "Creating PR for $BRANCH"
+    --jq 'length')
 
-    gh pr create \
-        --base main \
+if [ "$PR_COUNT" -gt 0 ]; then
+    PR_URL=$(gh pr list \
         --head "$BRANCH" \
-        --fill
+        --base main \
+        --json url \
+        --jq '.[0].url')
+
+    echo "PR already exists:"
+    echo "$PR_URL"
+else
+    if [ "$DRY_RUN" = "true" ]; then
+        echo "[DRY RUN] Would create PR for $BRANCH"
+    else
+        echo "Creating PR for $BRANCH"
+
+        gh pr create \
+            --base main \
+            --head "$BRANCH" \
+            --fill
+
+        PR_URL=$(gh pr list \
+            --head "$BRANCH" \
+            --base main \
+            --json url \
+            --jq '.[0].url')
+
+        echo "Created:"
+        echo "$PR_URL"
+    fi
 fi
 
-
-echo "==> Done"
+echo
+echo "================================="
+echo "Branch : $BRANCH"
+echo "Status : SUCCESS"
+echo "================================="
