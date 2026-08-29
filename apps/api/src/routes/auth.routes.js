@@ -4,8 +4,6 @@ import jwt from 'jsonwebtoken';
 import { prisma } from '@repo/database';
 import { logout } from '../controllers/authController.js';
 
-console.log('DATABASE_URL=', process.env.DATABASE_URL);
-
 const router = express.Router();
 
 const JWT_SECRET = process.env.JWT_SECRET || 'secret';
