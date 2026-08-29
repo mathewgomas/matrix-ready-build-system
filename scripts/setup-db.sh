@@ -1,7 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-DB_NAME="qualityops"
+if [ -f .env ]; then
+  set -a
+  . ./.env
+  set +a
+fi
+
+: "${DATABASE_URL:?DATABASE_URL is not set}"
+
+DB_NAME="${DB_NAME:-${DATABASE_URL##*/}}"
+DB_NAME="${DB_NAME%%\?*}"
 
 echo "Checking PostgreSQL..."
 
