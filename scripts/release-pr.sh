@@ -42,6 +42,21 @@ PR_COUNT=$(gh pr list \
     --jq 'length')
 
 if [ "$PR_COUNT" -gt 0 ]; then
+    PR_NUMBER=$(gh pr list \
+        --head "$BRANCH" \
+        --base main \
+        --json number \
+        --jq '.[0].number')
+
+    echo "Updating PR description..."
+
+    if [ "$DRY_RUN" = "true" ]; then
+        echo "[DRY RUN] Would update PR #$PR_NUMBER"
+    else
+        gh pr edit "$PR_NUMBER" \
+            --body "$CHANGELOG"
+    fi
+
     PR_URL=$(gh pr list \
         --head "$BRANCH" \
         --base main \
@@ -50,7 +65,9 @@ if [ "$PR_COUNT" -gt 0 ]; then
 
     echo "PR already exists:"
     echo "$PR_URL"
+
 else
+
     if [ "$DRY_RUN" = "true" ]; then
         echo "[DRY RUN] Would create PR for $BRANCH"
     else
