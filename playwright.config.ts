@@ -1,11 +1,13 @@
 import dotenv from 'dotenv';
 import { defineConfig, devices } from '@playwright/test';
 
+// Load .env.e2e if present, otherwise fallback to standard .env
 dotenv.config({ path: '.env.e2e' });
+dotenv.config();
 
-if (!process.env.DATABASE_URL) {
-  throw new Error('DATABASE_URL missing in .env.e2e');
-}
+const databaseUrl =
+  process.env.DATABASE_URL ||
+  'postgresql://postgres:postgres@localhost:5432/matrix_zqsq?schema=public';
 
 export default defineConfig({
   workers: 1,
@@ -20,6 +22,7 @@ export default defineConfig({
     actionTimeout: 15 * 1000,
     navigationTimeout: 30 * 1000,
   },
+
   webServer: [
     {
       command: 'pnpm --filter api dev',
