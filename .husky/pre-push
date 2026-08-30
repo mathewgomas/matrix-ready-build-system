@@ -1,5 +1,9 @@
 #!/usr/bin/env sh
 
+# 1. Automated workspace snapshot
+pnpm ops:backup
+
+# 2. Formatting, quality, and full validation
 pnpm exec prettier --write .
 git add .
 

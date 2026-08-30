@@ -52,6 +52,9 @@ packages/database/src/generated/
 # Ignore all session JSON files inside playwright/.auth
 playwright/.auth/*.json
 
+#Ensure .recovery is appended
+.recovery/
+
 # ==========================================
 # Testing, Logs & Reports
 # ==========================================
