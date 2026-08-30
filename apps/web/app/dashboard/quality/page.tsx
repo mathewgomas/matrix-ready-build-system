@@ -1,358 +1,202 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { toast } from 'sonner';
-import Navbar from '@/components/Navbar';
-import {
-  ResponsiveContainer,
-  LineChart,
-  Line,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  CartesianGrid,
-  Legend,
-} from 'recharts';
+import React from 'react';
+import Link from 'next/link';
+import { useAITelemetry } from '@/lib/useAITelemetry';
+import { Sparkline } from '../components/Sparkline';
 
-interface QualityKPIs {
-  totalWeeks: number;
-  buildSuccessRate: number;
-  lintSuccessRate: number;
-  e2eSuccessRate: number;
-  avgCoverage: number | null;
-  totalCommits: number;
-  latest: {
-    week: string;
-    buildPass: boolean;
-    lintPass: boolean;
-    e2ePass: boolean;
-    coverage: number | null;
-    commits: number | null;
-    testStatus?: string;
-    buildStatus?: string;
-  } | null;
-}
-
-interface TimeseriesPoint {
-  week: string;
-  buildPass: number;
-  lintPass: number;
-  e2ePass: number;
-  coverage: number | null;
-  commits: number;
-  testStatus?: string;
-  buildStatus?: string;
-}
-
-const API = process.env.NEXT_PUBLIC_API_URL;
-
-export default function QualityDashboardPage() {
-  const router = useRouter();
-  const [kpis, setKpis] = useState<QualityKPIs | null>(null);
-  const [timeseries, setTimeseries] = useState<TimeseriesPoint[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [weeksLimit, setWeeksLimit] = useState(8);
-
-  useEffect(() => {
-    const fetchQualityData = async () => {
-      try {
-        const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
-        const headers: HeadersInit = {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        };
-
-        const [kpiRes, timeseriesRes] = await Promise.all([
-          fetch(`${API}/api/quality/kpis?limit=${weeksLimit}`, { credentials: 'include', headers }),
-          fetch(`${API}/api/quality/timeseries?limit=${weeksLimit}`, {
-            credentials: 'include',
-            headers,
-          }),
-        ]);
-
-        if (kpiRes.status === 401 || timeseriesRes.status === 401) {
-          router.push('/login');
-          return;
-        }
-
-        if (kpiRes.ok) {
-          const kpiData = await kpiRes.json();
-          setKpis(kpiData.data);
-        } else {
-          toast.error('Failed to load quality KPIs');
-        }
-
-        if (timeseriesRes.ok) {
-          const seriesData = await timeseriesRes.json();
-          setTimeseries(seriesData.data);
-        } else {
-          toast.error('Failed to load quality trend data');
-        }
-      } catch (err) {
-        console.error('Error loading quality dashboard:', err);
-        toast.error('Network error loading quality data');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchQualityData();
-  }, [router, weeksLimit]);
-
-  if (loading) {
-    return (
-      <div className="p-6 space-y-4 animate-pulse bg-gray-50 min-h-screen">
-        <div className="h-8 w-64 bg-gray-200 rounded"></div>
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <div className="h-28 bg-gray-200 rounded-xl"></div>
-          <div className="h-28 bg-gray-200 rounded-xl"></div>
-          <div className="h-28 bg-gray-200 rounded-xl"></div>
-          <div className="h-28 bg-gray-200 rounded-xl"></div>
-        </div>
-        <div className="h-72 bg-gray-200 rounded-xl"></div>
-      </div>
-    );
-  }
+export default function AIQualityPage() {
+  const { data, historyTtft, isLoading, refetch } = useAITelemetry({ intervalMs: 3000 });
 
   return (
-    <>
-      <Navbar />
-
-      <main className="p-6 bg-gray-50 min-h-screen space-y-6">
-        {/* Header */}
-        <div className="flex items-center justify-between flex-wrap gap-4">
+    <main className="min-h-screen bg-neutral-950 px-6 py-8 text-neutral-100">
+      <div className="mx-auto max-w-7xl space-y-6">
+        {/* Navigation & Header */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-neutral-800 pb-5">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Engineering Quality Center</h1>
-            <p className="text-sm text-gray-500">
-              Weekly build integrity, test passes, and test coverage metrics
-            </p>
+            <div className="flex items-center gap-2 text-xs text-neutral-400 mb-1">
+              <Link href="/dashboard" className="hover:text-neutral-200 transition">
+                Platform Dashboard
+              </Link>
+              <span>/</span>
+              <span className="text-indigo-400">Sprint 2 • AI Quality & Latency</span>
+            </div>
+            <h1 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
+              <span>🧠</span> AI Quality & Token Observability
+            </h1>
           </div>
 
           <div className="flex items-center gap-3">
-            <label className="text-sm font-medium text-gray-700">Time Window:</label>
-            <select
-              value={weeksLimit}
-              onChange={(e) => setWeeksLimit(Number(e.target.value))}
-              className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            <button
+              onClick={() => refetch()}
+              className="rounded-md bg-neutral-900 border border-neutral-800 px-3 py-1.5 text-xs text-neutral-300 hover:bg-neutral-800 transition"
             >
-              <option value={4}>Last 4 Weeks</option>
-              <option value={8}>Last 8 Weeks</option>
-              <option value={12}>Last 12 Weeks</option>
-            </select>
+              Refresh Feed
+            </button>
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-indigo-950/40 border border-indigo-800/60 px-3 py-1.5 text-xs text-indigo-300">
+              <span className="h-2 w-2 rounded-full bg-indigo-400 animate-pulse" />
+              Live Inference Stream
+            </span>
           </div>
         </div>
 
-        {/* KPI Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <KPICard
-            label="Build Success"
-            value={kpis?.buildSuccessRate != null ? `${kpis.buildSuccessRate}%` : '—'}
-            status={kpis?.buildSuccessRate && kpis.buildSuccessRate >= 95 ? 'good' : 'warn'}
-            subtext={`${kpis?.totalWeeks ?? 0} tracked cycles`}
-          />
-
-          <KPICard
-            label="E2E Pass Rate"
-            value={kpis?.e2eSuccessRate != null ? `${kpis.e2eSuccessRate}%` : '—'}
-            status={kpis?.e2eSuccessRate && kpis.e2eSuccessRate >= 90 ? 'good' : 'warn'}
-            subtext="Playwright suite runs"
-          />
-
-          <KPICard
-            label="Code Coverage"
-            value={kpis?.avgCoverage != null ? `${kpis.avgCoverage}%` : 'N/A'}
-            status={kpis?.avgCoverage && kpis.avgCoverage >= 80 ? 'good' : 'neutral'}
-            subtext="Average test coverage"
-          />
-
-          <KPICard
-            label="Total Commits"
-            value={kpis?.totalCommits ?? 0}
-            status="neutral"
-            subtext={`Latest week: ${kpis?.latest?.week ?? 'N/A'}`}
-          />
-        </div>
-
-        {/* Charts Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Coverage & Commits Chart */}
-          <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
-            <h2 className="text-base font-semibold text-gray-800 mb-4">
-              Code Coverage & Commit Velocity
-            </h2>
-            {timeseries.length > 0 ? (
-              <ResponsiveContainer width="100%" height={280}>
-                <BarChart data={timeseries}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                  <XAxis dataKey="week" stroke="#888888" fontSize={12} />
-                  <YAxis yAxisId="left" stroke="#888888" fontSize={12} unit="%" domain={[0, 100]} />
-                  <YAxis yAxisId="right" orientation="right" stroke="#888888" fontSize={12} />
-                  <Tooltip />
-                  <Legend />
-                  <Bar
-                    yAxisId="left"
-                    dataKey="coverage"
-                    name="Coverage (%)"
-                    fill="#3b82f6"
-                    radius={[4, 4, 0, 0]}
-                  />
-                  <Bar
-                    yAxisId="right"
-                    dataKey="commits"
-                    name="Commits"
-                    fill="#9333ea"
-                    radius={[4, 4, 0, 0]}
-                  />
-                </BarChart>
-              </ResponsiveContainer>
-            ) : (
-              <div className="h-64 flex items-center justify-center text-sm text-gray-400">
-                No quality data available for selected window.
+        {/* Top AI KPI Grid */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {/* Card 1: TTFT Latency */}
+          <div className="rounded-xl border border-neutral-800 bg-neutral-900/70 p-5 shadow-sm flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-medium text-neutral-400">Time to First Token (TTFT)</h3>
+                <span className="text-xs font-semibold text-indigo-400">
+                  Avg: {data?.metrics.avgTtftMs ?? '--'} ms
+                </span>
               </div>
-            )}
+              <div className="mt-2 flex items-baseline justify-between">
+                <p className="text-2xl font-semibold text-white tracking-tight">
+                  {isLoading && !data ? '--' : `${data?.metrics.p95TtftMs} ms`}
+                  <span className="text-xs text-neutral-500 font-normal ml-1">(p95)</span>
+                </p>
+                <Sparkline
+                  data={historyTtft}
+                  gradientId="ttftGradient"
+                  color="#818CF8"
+                  width={90}
+                  height={30}
+                />
+              </div>
+            </div>
+            <div className="mt-4 flex justify-between text-[11px] text-neutral-500 border-t border-neutral-800/80 pt-3">
+              <span>Target: &lt; 400 ms</span>
+              <span>Throughput: {data?.metrics.avgThroughputTps ?? 0} tps</span>
+            </div>
           </div>
 
-          {/* Verification Pipeline Consistency */}
-          <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
-            <h2 className="text-base font-semibold text-gray-800 mb-4">
-              Pipeline Pass Status (Build / Lint / E2E)
-            </h2>
-            {timeseries.length > 0 ? (
-              <ResponsiveContainer width="100%" height={280}>
-                <LineChart data={timeseries}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                  <XAxis dataKey="week" stroke="#888888" fontSize={12} />
-                  <YAxis
-                    stroke="#888888"
-                    fontSize={12}
-                    domain={[0, 1]}
-                    ticks={[0, 1]}
-                    tickFormatter={(v) => (v === 1 ? 'PASS' : 'FAIL')}
-                  />
-                  <Tooltip formatter={(value) => (Number(value) === 1 ? 'PASS' : 'FAIL')} />
-                  <Legend />
-                  <Line
-                    type="stepAfter"
-                    dataKey="buildPass"
-                    name="Build"
-                    stroke="#10b981"
-                    strokeWidth={2}
-                    dot={{ r: 3 }}
-                  />
-                  <Line
-                    type="stepAfter"
-                    dataKey="lintPass"
-                    name="Lint"
-                    stroke="#6366f1"
-                    strokeWidth={2}
-                    dot={{ r: 3 }}
-                  />
-                  <Line
-                    type="stepAfter"
-                    dataKey="e2ePass"
-                    name="E2E"
-                    stroke="#f59e0b"
-                    strokeWidth={2}
-                    dot={{ r: 3 }}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-            ) : (
-              <div className="h-64 flex items-center justify-center text-sm text-gray-400">
-                No pipeline history available.
-              </div>
-            )}
+          {/* Card 2: Guardrail Trip Rate */}
+          <div className="rounded-xl border border-neutral-800 bg-neutral-900/70 p-5 shadow-sm">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-medium text-neutral-400">Guardrail Trip Rate</h3>
+              <span
+                className={`text-xs font-semibold ${
+                  (data?.metrics.guardrailTripRate ?? 0) > 2.5
+                    ? 'text-rose-400'
+                    : 'text-emerald-400'
+                }`}
+              >
+                Target &lt; 2.0%
+              </span>
+            </div>
+            <p className="mt-2 text-2xl font-semibold text-white tracking-tight">
+              {isLoading && !data ? '--' : `${data?.metrics.guardrailTripRate}%`}
+            </p>
+            <div className="mt-4 flex justify-between text-[11px] text-neutral-500 border-t border-neutral-800/80 pt-3">
+              <span>Security & PII Filters</span>
+              <span>Status: Active</span>
+            </div>
+          </div>
+
+          {/* Card 3: Hallucination Rate */}
+          <div className="rounded-xl border border-neutral-800 bg-neutral-900/70 p-5 shadow-sm">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-medium text-neutral-400">Hallucination Index</h3>
+              <span className="text-xs font-semibold text-amber-400">Evaluator Flagged</span>
+            </div>
+            <p className="mt-2 text-2xl font-semibold text-white tracking-tight">
+              {isLoading && !data ? '--' : `${data?.metrics.hallucinationRate}%`}
+            </p>
+            <div className="mt-4 flex justify-between text-[11px] text-neutral-500 border-t border-neutral-800/80 pt-3">
+              <span>Target: &lt; 3.0%</span>
+              <span>Fallback Rate: {data?.metrics.fallbackRate ?? 0}%</span>
+            </div>
+          </div>
+
+          {/* Card 4: Token Consumption & Cost */}
+          <div className="rounded-xl border border-neutral-800 bg-neutral-900/70 p-5 shadow-sm">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-medium text-neutral-400">Estimated Cost</h3>
+              <span className="text-xs font-mono text-neutral-300">
+                {(data?.metrics.totalTokensBurned ?? 0).toLocaleString()} toks
+              </span>
+            </div>
+            <p className="mt-2 text-2xl font-semibold text-emerald-400 tracking-tight">
+              ${data?.metrics.totalCostUsd.toFixed(4) ?? '0.0000'}
+            </p>
+            <div className="mt-4 flex justify-between text-[11px] text-neutral-500 border-t border-neutral-800/80 pt-3">
+              <span>Total Inferences: {data?.metrics.totalInferences ?? 0}</span>
+              <span>Multi-Model Blend</span>
+            </div>
           </div>
         </div>
 
-        {/* Latest Week Inspection Table */}
-        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
-          <div className="px-5 py-4 border-b border-gray-200">
-            <h2 className="text-base font-semibold text-gray-800">Weekly Breakdown</h2>
+        {/* Live Inference Feed Table */}
+        <div className="rounded-xl border border-neutral-800 bg-neutral-900/60 p-6 overflow-hidden">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-base font-semibold text-white">Live Inference Traces</h2>
+            <span className="text-xs text-neutral-500">Auto-updating telemetry stream</span>
           </div>
+
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-gray-50 text-gray-600 border-b border-gray-200">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-neutral-800 text-neutral-400 uppercase tracking-wider bg-neutral-950/40">
                 <tr>
-                  <th className="px-5 py-3 font-medium">Week</th>
-                  <th className="px-5 py-3 font-medium">Build</th>
-                  <th className="px-5 py-3 font-medium">Lint</th>
-                  <th className="px-5 py-3 font-medium">E2E Tests</th>
-                  <th className="px-5 py-3 font-medium">Coverage</th>
-                  <th className="px-5 py-3 font-medium">Commits</th>
+                  <th className="py-3 px-4">Trace ID</th>
+                  <th className="py-3 px-4">Model</th>
+                  <th className="py-3 px-4">TTFT</th>
+                  <th className="py-3 px-4">Tokens (Prompt/Comp)</th>
+                  <th className="py-3 px-4">Speed</th>
+                  <th className="py-3 px-4">Cost</th>
+                  <th className="py-3 px-4">Status / Guardrails</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
-                {timeseries.map((row) => (
-                  <tr key={row.week} className="hover:bg-gray-50/80">
-                    <td className="px-5 py-3 font-mono font-medium text-gray-900">{row.week}</td>
-                    <td className="px-5 py-3">
-                      <StatusBadge
-                        passed={row.buildPass === 1}
-                        label={row.buildStatus || undefined}
-                      />
+              <tbody className="divide-y divide-neutral-800/60">
+                {data?.recentTraces.map((trace) => (
+                  <tr key={trace.id} className="hover:bg-neutral-800/30 transition">
+                    <td className="py-3 px-4 font-mono text-neutral-400">{trace.id}</td>
+                    <td className="py-3 px-4 font-medium text-neutral-200">{trace.model}</td>
+                    <td className="py-3 px-4">
+                      <span
+                        className={
+                          trace.timeToFirstTokenMs > 400
+                            ? 'text-amber-400 font-semibold'
+                            : 'text-neutral-300'
+                        }
+                      >
+                        {trace.timeToFirstTokenMs} ms
+                      </span>
                     </td>
-                    <td className="px-5 py-3">
-                      <StatusBadge passed={row.lintPass === 1} />
+                    <td className="py-3 px-4 font-mono text-neutral-400">
+                      {trace.promptTokens} / {trace.completionTokens} ({trace.totalTokens})
                     </td>
-                    <td className="px-5 py-3">
-                      <StatusBadge passed={row.e2ePass === 1} label={row.testStatus || undefined} />
+                    <td className="py-3 px-4 text-neutral-300">{trace.tokensPerSecond} tps</td>
+                    <td className="py-3 px-4 text-emerald-400 font-mono">
+                      ${trace.costUsd.toFixed(5)}
                     </td>
-                    <td className="px-5 py-3 text-gray-700">
-                      {row.coverage != null ? `${row.coverage}%` : '—'}
+                    <td className="py-3 px-4">
+                      {trace.status === 'guardrail_blocked' ? (
+                        <span className="inline-flex items-center gap-1 rounded bg-rose-950/60 border border-rose-800/80 px-2 py-0.5 text-[11px] text-rose-300">
+                          Blocked: {trace.guardrailReason}
+                        </span>
+                      ) : trace.hallucinationFlagged ? (
+                        <span className="inline-flex items-center gap-1 rounded bg-amber-950/60 border border-amber-800/80 px-2 py-0.5 text-[11px] text-amber-300">
+                          Hallucination Flag
+                        </span>
+                      ) : trace.fallbackTriggered ? (
+                        <span className="inline-flex items-center gap-1 rounded bg-indigo-950/60 border border-indigo-800/80 px-2 py-0.5 text-[11px] text-indigo-300">
+                          Fallback Route
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 text-emerald-400">
+                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                          Success
+                        </span>
+                      )}
                     </td>
-                    <td className="px-5 py-3 text-gray-700">{row.commits}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         </div>
-      </main>
-    </>
-  );
-}
-
-function KPICard({
-  label,
-  value,
-  status,
-  subtext,
-}: {
-  label: string;
-  value: string | number;
-  status: 'good' | 'warn' | 'neutral';
-  subtext: string;
-}) {
-  const statusColors = {
-    good: 'text-emerald-600',
-    warn: 'text-amber-600',
-    neutral: 'text-blue-600',
-  };
-
-  return (
-    <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
-      <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">{label}</p>
-      <p className={`text-2xl font-bold mt-1 ${statusColors[status]}`}>{value}</p>
-      <p className="text-xs text-gray-400 mt-1">{subtext}</p>
-    </div>
-  );
-}
-
-function StatusBadge({ passed, label }: { passed: boolean; label?: string }) {
-  if (passed) {
-    return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">
-        {label || 'PASS'}
-      </span>
-    );
-  }
-  return (
-    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800">
-      {label || 'FAIL'}
-    </span>
+      </div>
+    </main>
   );
 }

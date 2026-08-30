@@ -1,8 +1,17 @@
 #!/usr/bin/env sh
 
+# 1. Automated workspace snapshot
+pnpm ops:backup
+
+# 2. Validation & quality checks
 pnpm check:shell
 bash scripts/validate-env.sh
 bash scripts/test-metrics.sh
+bash scripts/check-workspace.sh
+
+pnpm shellcheck
+pnpm lint
+pnpm typecheck
 
 ./scripts/update_gitignore.sh
 ./scripts/check_gitignore_rules.sh

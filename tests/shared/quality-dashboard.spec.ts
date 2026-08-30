@@ -1,64 +1,50 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('Quality Dashboard', () => {
+test.describe('AI Quality Dashboard', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/dashboard/quality');
-    await expect(page.locator('h1')).toHaveText('Engineering Quality Center', {
-      timeout: 15000,
-    });
+
+    await expect(page.locator('h1')).toContainText('AI Quality & Token Observability');
   });
 
-  test('displays the dashboard header and description', async ({ page }) => {
-    await expect(page.locator('h1')).toBeVisible();
-    await expect(
-      page.getByText('Weekly build integrity, test passes, and test coverage metrics')
-    ).toBeVisible();
+  test('renders dashboard header', async ({ page }) => {
+    await expect(page.getByText('AI Quality & Token Observability')).toBeVisible();
+
+    await expect(page.getByText('Live Inference Stream')).toBeVisible();
   });
 
-  test('renders all core quality KPI cards', async ({ page }) => {
-    const kpiLabels = ['Build Success', 'E2E Pass Rate', 'Code Coverage', 'Total Commits'];
+  test('renders KPI cards', async ({ page }) => {
+    const cards = [
+      'Time to First Token (TTFT)',
+      'Guardrail Trip Rate',
+      'Hallucination Index',
+      'Estimated Cost',
+    ];
 
-    for (const label of kpiLabels) {
-      await expect(page.getByText(label, { exact: true })).toBeVisible();
+    for (const card of cards) {
+      await expect(page.getByText(card)).toBeVisible();
     }
   });
 
-  test('renders visual analytics charts or empty state', async ({ page }) => {
-    await expect(
-      page.getByRole('heading', { name: 'Code Coverage & Commit Velocity' })
-    ).toBeVisible();
-    await expect(
-      page.getByRole('heading', { name: 'Pipeline Pass Status (Build / Lint / E2E)' })
-    ).toBeVisible();
+  test('renders inference traces table', async ({ page }) => {
+    await expect(page.getByRole('heading', { name: 'Live Inference Traces' })).toBeVisible();
 
-    // Validates either rendered Recharts container or fallback state
-    const hasCharts = await page
-      .locator('.recharts-responsive-container')
-      .first()
-      .isVisible()
-      .catch(() => false);
-    if (!hasCharts) {
-      await expect(page.getByText('No quality data available for selected window.')).toBeVisible();
+    const headers = [
+      'Trace ID',
+      'Model',
+      'TTFT',
+      'Tokens (Prompt/Comp)',
+      'Speed',
+      'Cost',
+      'Status / Guardrails',
+    ];
+
+    for (const header of headers) {
+      await expect(page.locator('table')).toContainText(header);
     }
   });
 
-  test('allows changing time window filter', async ({ page }) => {
-    const select = page.locator('select');
-    await expect(select).toBeVisible();
-
-    await select.selectOption('12');
-    await expect(select).toHaveValue('12');
-
-    await select.selectOption('4');
-    await expect(select).toHaveValue('4');
-  });
-
-  test('renders weekly breakdown table structure', async ({ page }) => {
-    await expect(page.getByText('Weekly Breakdown')).toBeVisible();
-
-    const tableHeaders = ['Week', 'Build', 'Lint', 'E2E Tests', 'Coverage', 'Commits'];
-    for (const header of tableHeaders) {
-      await expect(page.locator('table thead').getByText(header, { exact: true })).toBeVisible();
-    }
+  test('shows refresh button', async ({ page }) => {
+    await expect(page.getByRole('button', { name: 'Refresh Feed' })).toBeVisible();
   });
 });

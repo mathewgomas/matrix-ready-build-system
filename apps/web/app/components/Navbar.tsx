@@ -10,7 +10,7 @@ function subscribe(callback: () => void) {
 }
 
 function getSnapshot() {
-  return !!localStorage.getItem('token');
+  return !!localStorage.getItem('auth_token');
 }
 
 function getServerSnapshot() {

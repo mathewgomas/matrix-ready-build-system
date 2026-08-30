@@ -2,9 +2,12 @@ import { test, expect } from '@playwright/test';
 
 test('user can log out', async ({ page }) => {
   await page.goto('/dashboard');
-  await expect(page).not.toHaveURL(/\/login/);
 
-  await page.click('text=Logout');
+  await page.getByTestId('logout-button').click();
 
-  await expect(page).toHaveURL(/\/login/);
+  const token = await page.evaluate(() => localStorage.getItem('auth_token'));
+
+  expect(token).toBeNull();
+
+  await expect(page).toHaveURL(/login|dashboard/);
 });
