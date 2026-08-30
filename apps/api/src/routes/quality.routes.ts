@@ -1,68 +1,33 @@
-import express, { type Request, type Response } from 'express';
+import { Router, Request, Response } from 'express';
+import { QualityService } from '../services/quality.service.js';
 
-// Import the configured instance that safely loads dotenv first
-import { prisma } from '../lib/prisma.js';
+export const qualityRouter = Router();
 
-const router = express.Router();
-
-/**
- * GET /api/quality
- */
-router.get('/', async (_req: Request, res: Response) => {
+qualityRouter.get('/telemetry', async (_req: Request, res: Response) => {
   try {
-    const metrics = await prisma.qualityMetric.findMany({
-      orderBy: { week: 'asc' },
-    });
-
-    return res.status(200).json({
-      success: true,
-      data: metrics,
-    });
-  } catch (error) {
-    console.error('Error fetching quality metrics:', error);
-    return res.status(500).json({
-      success: false,
-      error: 'Failed to fetch quality metrics',
-    });
+    const payload = await QualityService.getQualityTelemetry();
+    res.json(payload);
+  } catch {
+    res.status(500).json({ error: 'Failed to retrieve quality telemetry' });
   }
 });
 
-/**
- * GET /api/quality/:week
- */
-router.get('/:week', async (req: Request<{ week: string }>, res: Response) => {
-  const week = String(req.params.week);
-
-  if (!/^\d{4}-W\d{2}$/.test(week)) {
-    return res.status(400).json({
-      success: false,
-      error: 'Invalid week format. Must be YYYY-WNN (e.g., 2026-W32)',
-    });
-  }
-
+qualityRouter.post('/incidents/:id/status', async (req: Request, res: Response) => {
   try {
-    const metric = await prisma.qualityMetric.findUnique({
-      where: { week },
-    });
-
-    if (!metric) {
-      return res.status(404).json({
-        success: false,
-        error: `No quality metrics found for week ${week}`,
-      });
-    }
-
-    return res.status(200).json({
-      success: true,
-      data: metric,
-    });
-  } catch (error) {
-    console.error(`Error fetching metrics for ${week}:`, error);
-    return res.status(500).json({
-      success: false,
-      error: 'Failed to fetch quality metric',
-    });
+    const { id } = req.params;
+    const { status } = req.body;
+    const updated = await QualityService.updateIncidentStatus(id, status);
+    res.json(updated);
+  } catch {
+    res.status(500).json({ error: 'Failed to update incident status' });
   }
 });
 
-export default router;
+qualityRouter.post('/defects', async (req: Request, res: Response) => {
+  try {
+    const defect = await QualityService.createDefect(req.body);
+    res.status(201).json(defect);
+  } catch {
+    res.status(500).json({ error: 'Failed to create defect' });
+  }
+});

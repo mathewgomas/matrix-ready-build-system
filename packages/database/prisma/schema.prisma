@@ -52,3 +52,59 @@ model RequestLog {
   outputTok Int      @default(0)
   createdAt DateTime @default(now())
 }
+
+model Incident {
+  id                String    @id @default(cuid())
+  title             String
+  severity          String    @default("SEV-2")
+  status            String    @default("INVESTIGATING")
+  service           String
+  impactedEndpoints String[]  @default([])
+  mttdMinutes       Float     @default(0)
+  mttaMinutes       Float     @default(0)
+  mttrMinutes       Float     @default(0)
+  commander         String
+  createdAt         DateTime  @default(now())
+  resolvedAt        DateTime?
+}
+
+model Defect {
+  id              String   @id @default(cuid())
+  title           String
+  type            String   @default("REGRESSION")
+  priority        String   @default("P1")
+  status          String   @default("OPEN")
+  escapedToProd   Boolean  @default(false)
+  affectedVersion String
+  assignedTo      String
+  reopenCount     Int      @default(0)
+  reportedAt      DateTime @default(now())
+}
+
+model ExecutiveSnapshot {
+  id                     String   @id @default(cuid())
+  eqiScore               Float
+  eqiGrade               String
+  availabilityScore      Float
+  performanceScore       Float
+  releaseSafetyScore     Float
+  remediationScore       Float
+  aiReliabilityScore     Float
+  targetSla              Float    @default(99.9)
+  currentAttainment      Float
+  totalBudgetMinutes     Float
+  budgetRemainingMinutes Float
+  burnRateFactor         Float
+  burnState              String
+  createdAt              DateTime @default(now())
+}
+
+model Release {
+  id            String   @id @default(cuid())
+  version       String   @unique
+  status        String   @default("DEPLOYED")
+  rollbackCount Int      @default(0)
+  successRate   Float    @default(100.0)
+  leadTimeHours Float    @default(1.5)
+  deployedAt    DateTime @default(now())
+}
