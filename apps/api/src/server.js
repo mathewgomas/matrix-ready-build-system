@@ -1,23 +1,8 @@
-import path from 'path';
-import { fileURLToPath } from 'url';
-import dotenv from 'dotenv';
+import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import bcrypt from 'bcryptjs';
-
-// Setup file paths and load env
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-// Resolve path to root or app .env file
-const envPath = path.resolve(__dirname, '../../../.env');
-const dotenvResult = dotenv.config({ path: envPath });
-
-// Fallback to default .env loading if resolved path isn't present
-if (dotenvResult.error) {
-  dotenv.config();
-}
 
 import qualityRouter from './routes/quality.routes.js';
 import dashboardRouter from './routes/dashboard.routes.js';

@@ -5,39 +5,52 @@ ACTION="${1:-all}"
 RECOVERY_ROOT=".recovery"
 
 heal_ports() {
-  echo "🧹 [1/4] Terminating processes on ports 3000, 3001, 4000..."
+  echo "🧹 Terminating processes on ports 3000, 3001, 4000..."
   fuser -k 3000/tcp 3001/tcp 4000/tcp 2>/dev/null || true
   echo "✅ Ports freed."
 }
 
 heal_env() {
-  echo "🔄 [2/4] Restoring .env files from backup..."
-  if [ -d "$RECOVERY_ROOT/env" ]; then
-    [ -f "$RECOVERY_ROOT/env/.env.bak" ] && cp -v "$RECOVERY_ROOT/env/.env.bak" .env
-    [ -f "$RECOVERY_ROOT/env/apps_api_.env.bak" ] && cp -v "$RECOVERY_ROOT/env/apps_api_.env.bak" apps/api/.env
-    [ -f "$RECOVERY_ROOT/env/apps_web_.env.local.bak" ] && cp -v "$RECOVERY_ROOT/env/apps_web_.env.local.bak" apps/web/.env.local
-    echo "✅ Environment files restored."
-  else
-    echo "⚠️ No .recovery/env backup directory found."
+  echo "🔄 Restoring and syncing environment configuration..."
+
+  # 1. Restore from backup if present
+  if [ -f "$RECOVERY_ROOT/env/.env.bak" ]; then
+    echo "📦 Restoring .env from $RECOVERY_ROOT/env/.env.bak..."
+    cp -f "$RECOVERY_ROOT/env/.env.bak" .env
+  elif [ -f "scripts/setup-env.sh" ]; then
+    echo "⚙️ No backup found; running setup-env.sh..."
+    bash scripts/setup-env.sh >/dev/null 2>&1 || true
+  fi
+
+  # 2. Run validator if available
+  if [ -f "scripts/validate-env.sh" ]; then
+    bash scripts/validate-env.sh >/dev/null 2>&1 || true
+  fi
+
+  # 3. Guarded sync to apps/api/.env
+  if [ -f .env ] && [ -d "apps/api" ]; then
+    cp -f .env apps/api/.env
+    echo "✅ Synced .env -> apps/api/.env"
   fi
 }
 
 heal_schema() {
-  echo "🔄 [3/4] Restoring Prisma schema..."
+  echo "🔄 Restoring Prisma schema..."
   if [ -f "$RECOVERY_ROOT/prisma/schema.latest.prisma.bak" ]; then
-    cp -v "$RECOVERY_ROOT/prisma/schema.latest.prisma.bak" prisma/schema.prisma
+    cp -v "$RECOVERY_ROOT/prisma/schema.latest.prisma.bak" packages/database/prisma/schema.prisma
   fi
   echo "⚙️ Regenerating Prisma client..."
-  pnpm db:generate
+  pnpm --filter @repo/database exec prisma generate
   echo "✅ Schema and client healed."
 }
 
 heal_workspace() {
   heal_ports
-  echo "🧼 [4/4] Purging build caches..."
+  heal_env
+  echo "🧼 Purging build caches..."
   rm -rf apps/web/.next .turbo
   heal_schema
-  echo "✅ Full workspace healed and ready."
+  echo "✅ Full workspace healed."
 }
 
 case "$ACTION" in
@@ -47,7 +60,6 @@ case "$ACTION" in
   all)    heal_workspace ;;
   *)
     echo "❌ Unknown action: $ACTION"
-    echo "Usage: bash scripts/recovery/self-heal.sh [ports|env|schema|all]"
     exit 1
     ;;
 esac
