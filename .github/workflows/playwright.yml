@@ -17,16 +17,14 @@ jobs:
         run: npm install -g pnpm && pnpm install
       - name: Setup test environment
         run: |
-          if [ ! -f .env.e2e ]; then
-            echo "DATABASE_URL=postgresql://postgres:postgres@localhost:5432/matrix_zqsq?schema=public" >> .env.e2e
-            echo "E2E_FREE_EMAIL=free@demo.com" >> .env.e2e
-            echo "E2E_FREE_PASSWORD=123456" >> .env.e2e
-            echo "E2E_PRO_EMAIL=pro@demo.com" >> .env.e2e
-            echo "E2E_PRO_PASSWORD=123456" >> .env.e2e
-          fi
-          if [ ! -f .env ]; then
-            cp .env.e2e .env
-          fi
+          touch .env .env.local .env.e2e
+          touch apps/api/.env apps/api/.env.local
+          touch apps/web/.env apps/web/.env.local
+          echo "DATABASE_URL=postgresql://postgres:postgres@localhost:5432/matrix_zqsq?schema=public" >> .env.e2e
+          echo "E2E_FREE_EMAIL=free@demo.com" >> .env.e2e
+          echo "E2E_FREE_PASSWORD=123456" >> .env.e2e
+          echo "E2E_PRO_EMAIL=pro@demo.com" >> .env.e2e
+          echo "E2E_PRO_PASSWORD=123456" >> .env.e2e
       - name: Install Playwright Browsers
         run: pnpm exec playwright install --with-deps
       - name: Run Playwright tests
