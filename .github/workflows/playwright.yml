@@ -40,10 +40,11 @@ jobs:
 
       - name: Setup environment files
         run: |
-          mkdir -p apps/api apps/web
+          mkdir -p apps/api apps/web packages/database
           touch .env .env.local .env.e2e
           touch apps/api/.env apps/api/.env.local
           touch apps/web/.env apps/web/.env.local
+          touch packages/database/.env
           cat << 'ENVFILE' > .env.e2e
           DATABASE_URL=postgresql://myapp_user:ci_password@localhost:5432/myapp
           JWT_SECRET=ci_test_secret
@@ -55,12 +56,15 @@ jobs:
           cp .env.e2e .env
           cp .env.e2e apps/api/.env
           cp .env.e2e apps/web/.env
+          cp .env.e2e packages/database/.env
 
-      - name: Generate Prisma Client & Migrate
+      - name: Generate Prisma Client & Sync Database Schema
+        env:
+          DATABASE_URL: postgresql://myapp_user:ci_password@localhost:5432/myapp
         run: |
-          pnpm --filter @repo/database exec prisma generate || true
-          pnpm --filter @repo/database exec prisma migrate deploy || true
-          pnpm tsx packages/database/prisma/seed.ts || true
+          pnpm --filter @repo/database exec prisma generate --schema=./prisma/schema.prisma
+          pnpm --filter @repo/database exec prisma db push --schema=./prisma/schema.prisma --accept-data-loss
+          pnpm --filter @repo/database exec tsx prisma/seed.ts
 
       - name: Install Playwright Browsers
         run: pnpm exec playwright install --with-deps chromium
