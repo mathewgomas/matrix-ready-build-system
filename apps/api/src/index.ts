@@ -4,6 +4,7 @@ import authRouter from './routes/auth.routes.js';
 import userRouter from './routes/user.routes.js';
 import { executiveRouter } from './routes/executive.routes.js';
 import { qualityRouter } from './routes/quality.routes.js';
+import { aiRouter } from './routes/ai.routes.js';
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -21,6 +22,7 @@ app.use('/api/auth', authRouter);
 app.use('/api/users', userRouter);
 app.use('/api/executive', executiveRouter);
 app.use('/api/quality', qualityRouter);
+app.use('/api/ai', aiRouter);
 
 app.listen(PORT, () => {
   console.log(`[API] Server running on http://localhost:${PORT}`);

@@ -17,8 +17,9 @@ export interface ChaosControlCardProps {
 }
 
 export function ChaosControlCard({ onConfigChange, onSettingsChange }: ChaosControlCardProps) {
-  const auth = useAuth() as Record<string, any>;
-  const isPro = auth?.user?.plan === 'PRO' || auth?.plan === 'PRO';
+  const { token } = useAuth();
+
+  const isPro = Boolean(token);
 
   const [settings, setSettings] = useState<ChaosSettings>({
     trafficRps: 8,

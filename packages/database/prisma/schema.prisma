@@ -108,3 +108,31 @@ model Release {
   leadTimeHours Float    @default(1.5)
   deployedAt    DateTime @default(now())
 }
+
+model InferenceLog {
+  id              String             @id @default(cuid())
+  model           String
+  promptTokens    Int                @default(0)
+  completionTokens Int               @default(0)
+  totalTokens     Int                @default(0)
+  latencyMs       Int
+  ttftMs          Int?
+  costUsd         Float              @default(0)
+  status          String             @default("SUCCESS")
+  errorMessage    String?
+  createdAt       DateTime           @default(now())
+  evaluations     EvaluationResult[]
+}
+
+model EvaluationResult {
+  id             String       @id @default(cuid())
+  inferenceId    String
+  hallucinationScore Float    @default(0)
+  groundingScore Float        @default(1.0)
+  toxicityScore  Float        @default(0)
+  latencyScore   Float        @default(1.0)
+  overallScore   Float        @default(1.0)
+  verdict        String       @default("PASS")
+  createdAt      DateTime     @default(now())
+  inference      InferenceLog @relation(fields: [inferenceId], references: [id], onDelete: Cascade)
+}

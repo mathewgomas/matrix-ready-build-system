@@ -4,3 +4,4 @@ export * from './log.js';
 export * from './metric.js';
 
 export { z } from 'zod';
+export * from './inference.js';
