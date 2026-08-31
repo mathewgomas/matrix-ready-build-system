@@ -1,207 +1,173 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useAuth } from '../../context/AuthContext';
 
-interface SimulatorConfig {
-  enabled: boolean;
-  requestsPerSecond: number;
-  errorRatePercentage: number;
-  spikeProbability: number;
+export interface ChaosSettings {
+  trafficRps: number;
+  errorRatePercent: number;
   baseLatencyMs: number;
+  spikeProbabilityPercent: number;
+  isPaused: boolean;
 }
 
-interface ChaosControlCardProps {
-  initialConfig?: SimulatorConfig;
-  onConfigChange?: () => void;
+export interface ChaosControlCardProps {
+  onConfigChange?: () => void | Promise<void>;
+  onSettingsChange?: (settings: ChaosSettings) => void;
 }
 
-export function ChaosControlCard({ initialConfig, onConfigChange }: ChaosControlCardProps) {
-  const [config, setConfig] = useState<SimulatorConfig>(
-    initialConfig || {
-      enabled: true,
-      requestsPerSecond: 8,
-      errorRatePercentage: 2,
-      spikeProbability: 0.08,
-      baseLatencyMs: 25,
+export function ChaosControlCard({ onConfigChange, onSettingsChange }: ChaosControlCardProps) {
+  const auth = useAuth() as Record<string, any>;
+  const isPro = auth?.user?.plan === 'PRO' || auth?.plan === 'PRO';
+
+  const [settings, setSettings] = useState<ChaosSettings>({
+    trafficRps: 8,
+    errorRatePercent: 2,
+    baseLatencyMs: 25,
+    spikeProbabilityPercent: 8,
+    isPaused: false,
+  });
+
+  const updateSetting = <K extends keyof ChaosSettings>(key: K, value: ChaosSettings[K]) => {
+    if (!isPro) return;
+    const next = { ...settings, [key]: value };
+    setSettings(next);
+    onSettingsChange?.(next);
+    void onConfigChange?.();
+  };
+
+  const setPreset = (preset: 'HEALTHY' | 'SPIKE' | 'OUTAGE') => {
+    if (!isPro) return;
+    let next: ChaosSettings;
+    if (preset === 'HEALTHY') {
+      next = {
+        trafficRps: 10,
+        errorRatePercent: 0,
+        baseLatencyMs: 20,
+        spikeProbabilityPercent: 0,
+        isPaused: false,
+      };
+    } else if (preset === 'SPIKE') {
+      next = {
+        trafficRps: 60,
+        errorRatePercent: 8,
+        baseLatencyMs: 80,
+        spikeProbabilityPercent: 35,
+        isPaused: false,
+      };
+    } else {
+      next = {
+        trafficRps: 2,
+        errorRatePercent: 65,
+        baseLatencyMs: 450,
+        spikeProbabilityPercent: 80,
+        isPaused: false,
+      };
     }
-  );
-
-  const [, setIsUpdating] = useState(false);
-
-  const updateConfig = async (newConfig: Partial<SimulatorConfig>) => {
-    const updated = { ...config, ...newConfig };
-    setConfig(updated);
-    setIsUpdating(true);
-
-    try {
-      await fetch('/api/simulator/config', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(updated),
-      });
-      if (onConfigChange) onConfigChange();
-    } catch (err) {
-      console.error('Failed to update chaos config', err);
-    } finally {
-      setIsUpdating(false);
-    }
+    setSettings(next);
+    onSettingsChange?.(next);
+    void onConfigChange?.();
   };
 
   return (
-    <div className="rounded-xl border border-neutral-800 bg-neutral-900/70 p-6 shadow-sm">
-      <div className="flex items-center justify-between border-b border-neutral-800 pb-4">
-        <div>
-          <h2 className="text-base font-semibold text-white flex items-center gap-2">
-            <span>⚡</span> Chaos & Traffic Controller
-          </h2>
-          <p className="text-xs text-neutral-400">
-            Dynamically inject latency spikes and errors to test system resilience
-          </p>
+    <div
+      data-testid="chaos-control-card"
+      className="p-5 rounded-xl border border-slate-800 bg-slate-900/60 backdrop-blur-sm relative overflow-hidden"
+    >
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 font-bold text-sm">
+            ⚡
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <h3 className="font-semibold text-slate-100 text-sm">Chaos & Traffic Controller</h3>
+              {!isPro && (
+                <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/30">
+                  PRO ONLY
+                </span>
+              )}
+            </div>
+            <p className="text-xs text-slate-400">
+              Dynamically inject latency spikes and errors to test system resilience
+            </p>
+          </div>
         </div>
 
         <button
-          onClick={() => updateConfig({ enabled: !config.enabled })}
+          type="button"
+          disabled={!isPro}
+          onClick={() => updateSetting('isPaused', !settings.isPaused)}
           className={`px-3 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-2 ${
-            config.enabled
-              ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40 hover:bg-rose-500/30'
-              : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30'
+            !isPro
+              ? 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed'
+              : settings.isPaused
+                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30'
+                : 'bg-rose-500/20 text-rose-300 border border-rose-500/40 hover:bg-rose-500/30'
           }`}
         >
-          <span
-            className={`h-2 w-2 rounded-full ${config.enabled ? 'bg-rose-400 animate-pulse' : 'bg-emerald-400'}`}
-          />
-          {config.enabled ? 'Pause Traffic' : 'Resume Traffic'}
+          {settings.isPaused ? 'Resume Traffic' : 'Pause Traffic'}
         </button>
       </div>
 
-      <div className="mt-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {/* 1. Requests Per Second */}
-        <div className="space-y-2">
-          <div className="flex justify-between text-xs">
-            <label htmlFor="rps-range" className="text-neutral-400 font-medium">
-              Traffic (RPS)
-            </label>
-            <span className="font-mono text-neutral-200">{config.requestsPerSecond} req/s</span>
-          </div>
-          <input
-            id="rps-range"
-            type="range"
-            min="1"
-            max="40"
-            value={config.requestsPerSecond}
-            onChange={(e) => updateConfig({ requestsPerSecond: Number(e.target.value) })}
-            className="w-full h-1.5 bg-neutral-800 rounded-lg appearance-none cursor-pointer accent-indigo-500"
-          />
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+        <div className="p-3 rounded-lg bg-slate-950/40 border border-slate-800/80">
+          <span className="text-[11px] text-slate-400 block mb-1">Traffic (RPS)</span>
+          <span className="text-sm font-bold text-slate-200">{settings.trafficRps} req/s</span>
         </div>
-
-        {/* 2. Injected Error Rate */}
-        <div className="space-y-2">
-          <div className="flex justify-between text-xs">
-            <label htmlFor="error-range" className="text-neutral-400 font-medium">
-              Injected Error 5xx
-            </label>
-            <span
-              className={`font-mono ${config.errorRatePercentage > 10 ? 'text-rose-400' : 'text-neutral-200'}`}
-            >
-              {config.errorRatePercentage}%
-            </span>
-          </div>
-          <input
-            id="error-range"
-            type="range"
-            min="0"
-            max="50"
-            step="1"
-            value={config.errorRatePercentage}
-            onChange={(e) => updateConfig({ errorRatePercentage: Number(e.target.value) })}
-            className="w-full h-1.5 bg-neutral-800 rounded-lg appearance-none cursor-pointer accent-amber-500"
-          />
+        <div className="p-3 rounded-lg bg-slate-950/40 border border-slate-800/80">
+          <span className="text-[11px] text-slate-400 block mb-1">Injected Error 5xx</span>
+          <span className="text-sm font-bold text-slate-200">{settings.errorRatePercent}%</span>
         </div>
-
-        {/* 3. Base Latency */}
-        <div className="space-y-2">
-          <div className="flex justify-between text-xs">
-            <label htmlFor="base-latency-range" className="text-neutral-400 font-medium">
-              Base Latency
-            </label>
-            <span className="font-mono text-neutral-200">{config.baseLatencyMs} ms</span>
-          </div>
-          <input
-            id="base-latency-range"
-            type="range"
-            min="10"
-            max="300"
-            step="5"
-            value={config.baseLatencyMs}
-            onChange={(e) => updateConfig({ baseLatencyMs: Number(e.target.value) })}
-            className="w-full h-1.5 bg-neutral-800 rounded-lg appearance-none cursor-pointer accent-emerald-500"
-          />
+        <div className="p-3 rounded-lg bg-slate-950/40 border border-slate-800/80">
+          <span className="text-[11px] text-slate-400 block mb-1">Base Latency</span>
+          <span className="text-sm font-bold text-slate-200">{settings.baseLatencyMs} ms</span>
         </div>
-
-        {/* 4. Spike Probability */}
-        <div className="space-y-2">
-          <div className="flex justify-between text-xs">
-            <label htmlFor="spike-probability-range" className="text-neutral-400 font-medium">
-              Spike Probability
-            </label>
-            <span className="font-mono text-neutral-200">
-              {Math.round(config.spikeProbability * 100)}%
-            </span>
-          </div>
-          <input
-            id="spike-probability-range"
-            type="range"
-            min="0"
-            max="0.5"
-            step="0.02"
-            value={config.spikeProbability}
-            onChange={(e) => updateConfig({ spikeProbability: Number(e.target.value) })}
-            className="w-full h-1.5 bg-neutral-800 rounded-lg appearance-none cursor-pointer accent-purple-500"
-          />
+        <div className="p-3 rounded-lg bg-slate-950/40 border border-slate-800/80">
+          <span className="text-[11px] text-slate-400 block mb-1">Spike Probability</span>
+          <span className="text-sm font-bold text-slate-200">
+            {settings.spikeProbabilityPercent}%
+          </span>
         </div>
       </div>
 
-      {/* Preset Quick Actions */}
-      <div className="mt-5 flex flex-wrap items-center gap-2 pt-4 border-t border-neutral-800/80">
-        <span className="text-[11px] text-neutral-500 uppercase tracking-wider font-semibold mr-1">
+      <div className="flex items-center gap-2 pt-2 border-t border-slate-800/60">
+        <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
           Preset Scenarios:
         </span>
         <button
-          onClick={() =>
-            updateConfig({
-              requestsPerSecond: 5,
-              errorRatePercentage: 0,
-              spikeProbability: 0.02,
-              baseLatencyMs: 15,
-            })
-          }
-          className="rounded bg-neutral-800 px-2.5 py-1 text-xs text-neutral-300 hover:bg-neutral-700 transition"
+          type="button"
+          disabled={!isPro}
+          onClick={() => setPreset('HEALTHY')}
+          className={`px-2.5 py-1 rounded text-xs transition border ${
+            !isPro
+              ? 'bg-slate-800 text-slate-500 border-slate-700 cursor-not-allowed'
+              : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'
+          }`}
         >
           🌿 Healthy Baseline
         </button>
         <button
-          onClick={() =>
-            updateConfig({
-              requestsPerSecond: 25,
-              errorRatePercentage: 1,
-              spikeProbability: 0.15,
-              baseLatencyMs: 80,
-            })
-          }
-          className="rounded bg-neutral-800 px-2.5 py-1 text-xs text-amber-300 hover:bg-neutral-700 transition"
+          type="button"
+          disabled={!isPro}
+          onClick={() => setPreset('SPIKE')}
+          className={`px-2.5 py-1 rounded text-xs transition border ${
+            !isPro
+              ? 'bg-slate-800 text-slate-500 border-slate-700 cursor-not-allowed'
+              : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'
+          }`}
         >
           ⚡ High Load Spike
         </button>
         <button
-          onClick={() =>
-            updateConfig({
-              requestsPerSecond: 15,
-              errorRatePercentage: 30,
-              spikeProbability: 0.35,
-              baseLatencyMs: 200,
-            })
-          }
-          className="rounded bg-rose-950/40 border border-rose-900/60 px-2.5 py-1 text-xs text-rose-300 hover:bg-rose-900/50 transition"
+          type="button"
+          disabled={!isPro}
+          onClick={() => setPreset('OUTAGE')}
+          className={`px-2.5 py-1 rounded text-xs transition border ${
+            !isPro
+              ? 'bg-slate-800 text-slate-500 border-slate-700 cursor-not-allowed'
+              : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'
+          }`}
         >
           🔥 Outage Simulation
         </button>
