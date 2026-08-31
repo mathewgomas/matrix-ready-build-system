@@ -100,13 +100,21 @@ model ExecutiveSnapshot {
 }
 
 model Release {
-  id            String   @id @default(cuid())
-  version       String   @unique
-  status        String   @default("DEPLOYED")
-  rollbackCount Int      @default(0)
-  successRate   Float    @default(100.0)
-  leadTimeHours Float    @default(1.5)
-  deployedAt    DateTime @default(now())
+  id                String   @id @default(cuid())
+  version           String   @unique
+  commitSha         String
+  branch            String
+  environment       String
+  status            String   @default("DEPLOYED")
+  rollbackCount     Int      @default(0)
+  successRate       Float    @default(100.0)
+  leadTimeHours     Float    @default(1.5)
+  canaryTrafficPct  Int      @default(0)
+  canaryErrorRate   Float    @default(0)
+  canaryLatencyP95  Float    @default(0)
+  isCanaryHealthy   Boolean  @default(true)
+  rolledBackAt      DateTime?
+  deployedAt        DateTime @default(now())
 }
 
 model InferenceLog {
