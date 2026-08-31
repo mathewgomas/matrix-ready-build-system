@@ -31,17 +31,17 @@ export default function ReleaseGovernancePage() {
   useEffect(() => {
     let cancelled = false;
 
-    async function loadGovernance() {
+    const loadGovernance = async () => {
       try {
         setLoading(true);
 
         const res = await fetch(`${API_BASE}/api/releases/governance`);
 
         if (!res.ok) {
-          throw new Error(`HTTP ${res.status} failed to fetch governance`);
+          throw new Error(`HTTP ${res.status} failed to fetch governance data`);
         }
 
-        const json = await res.json();
+        const json: ReleaseGovernancePayload = await res.json();
 
         if (!cancelled) {
           setData(json);
@@ -56,7 +56,7 @@ export default function ReleaseGovernancePage() {
           setLoading(false);
         }
       }
-    }
+    };
 
     void loadGovernance();
 
