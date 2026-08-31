@@ -3,25 +3,33 @@ import { prisma } from '../src/index.js';
 async function main() {
   console.log('🌱 Starting QualityOps database seed...');
 
+  const demoPasswordHash = '$2b$10$jz9iwmZYo1yAx8XsdppNEuesVXpqF2Prx94m2g17Q1AK2n1CIPGhS';
+
   // 1. Seed Demo Users
   const freeUser = await prisma.user.upsert({
     where: { email: 'free@demo.com' },
-    update: {},
+    update: {
+      password: demoPasswordHash,
+      plan: 'FREE',
+    },
     create: {
       email: 'free@demo.com',
       name: 'Free Demo User',
-      password: 'ci_password_hash_placeholder',
+      password: demoPasswordHash,
       plan: 'FREE',
     },
   });
 
   const proUser = await prisma.user.upsert({
     where: { email: 'pro@demo.com' },
-    update: {},
+    update: {
+      password: demoPasswordHash,
+      plan: 'PRO',
+    },
     create: {
       email: 'pro@demo.com',
       name: 'Pro Demo User',
-      password: 'ci_password_hash_placeholder',
+      password: demoPasswordHash,
       plan: 'PRO',
     },
   });
