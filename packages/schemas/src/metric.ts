@@ -125,3 +125,53 @@ export type Incident = z.infer<typeof incidentSchema>;
 export type DefectItem = z.infer<typeof defectItemSchema>;
 export type QualityCenterPayload = z.infer<typeof qualityCenterPayloadSchema>;
 export type ExecutiveTelemetryPayload = z.infer<typeof executiveTelemetryPayloadSchema>;
+
+// --- AI Quality & Inference Telemetry Schemas ---
+
+export const traceInferenceSchema = z.object({
+  model: z.string().min(1),
+  promptTokens: z.number().int().nonnegative(),
+  completionTokens: z.number().int().nonnegative(),
+  totalTokens: z.number().int().nonnegative().optional(),
+  latencyMs: z.number().int().nonnegative(),
+  ttftMs: z.number().int().nonnegative().optional(),
+  costUsd: z.number().nonnegative().optional(),
+  status: z.enum(['SUCCESS', 'ERROR', 'TIMEOUT']).default('SUCCESS'),
+  errorMessage: z.string().optional(),
+  evaluations: z
+    .object({
+      hallucinationScore: z.number().min(0).max(1).optional(),
+      groundingScore: z.number().min(0).max(1).optional(),
+      toxicityScore: z.number().min(0).max(1).optional(),
+    })
+    .optional(),
+});
+
+export const aiQualitySummarySchema = z.object({
+  metrics: z.object({
+    totalInferences: z.number(),
+    averageLatencyMs: z.number(),
+    averageTtftMs: z.number(),
+    p95LatencyMs: z.number(),
+    totalCostUsd: z.number(),
+    errorRate: z.number(),
+    groundingAccuracy: z.number(),
+    hallucinationRate: z.number(),
+  }),
+  recentTraces: z.array(
+    z.object({
+      id: z.string(),
+      model: z.string(),
+      promptTokens: z.number(),
+      completionTokens: z.number(),
+      latencyMs: z.number(),
+      costUsd: z.number(),
+      status: z.string(),
+      overallScore: z.number().optional(),
+      createdAt: z.string(),
+    })
+  ),
+});
+
+export type TraceInferenceInput = z.infer<typeof traceInferenceSchema>;
+export type AiQualitySummary = z.infer<typeof aiQualitySummarySchema>;
