@@ -117,3 +117,99 @@ main()
   .finally(async () => {
     await prisma.$disconnect();
   });
+
+// Seed Billing & Multi-Tenancy
+async function seedBilling() {
+  await prisma.usageRecord.deleteMany({});
+  await prisma.apiKey.deleteMany({});
+  await prisma.invoice.deleteMany({});
+  await prisma.project.deleteMany({});
+  await prisma.organization.deleteMany({});
+
+  const org = await prisma.organization.create({
+    data: {
+      name: 'Acme Quality Corp',
+      slug: 'acme-corp',
+      plan: 'PRO',
+      spendingLimitUsd: 300.0,
+      currentSpendUsd: 112.45,
+    },
+  });
+
+  const projProd = await prisma.project.create({
+    data: {
+      orgId: org.id,
+      name: 'Production LLM Gateway',
+      slug: 'prod-llm-gateway',
+      tokenBudget: 20000000,
+      tokensUsed: 8450000,
+    },
+  });
+
+  const projStaging = await prisma.project.create({
+    data: {
+      orgId: org.id,
+      name: 'Staging Evaluation Pipeline',
+      slug: 'staging-evals',
+      tokenBudget: 5000000,
+      tokensUsed: 1200000,
+    },
+  });
+
+  // Daily Usage across last 14 days
+  for (let d = 14; d >= 0; d--) {
+    const usageDate = new Date(Date.now() - d * 24 * 60 * 60 * 1000);
+    const tokensIn = Math.floor(Math.random() * 400000) + 150000;
+    const tokensOut = Math.floor(Math.random() * 200000) + 80000;
+    const costUsd = Number(((tokensIn * 0.003 + tokensOut * 0.012) / 1000).toFixed(4));
+    const reqCount = Math.floor(Math.random() * 1200) + 400;
+
+    await prisma.usageRecord.create({
+      data: {
+        projectId: projProd.id,
+        date: usageDate,
+        tokensIn,
+        tokensOut,
+        costUsd,
+        reqCount,
+      },
+    });
+  }
+
+  // Seed Historical Invoices
+  await prisma.invoice.createMany({
+    data: [
+      {
+        orgId: org.id,
+        invoiceNumber: 'INV-2026-08',
+        amountUsd: 142.8,
+        status: 'PAID',
+        periodStart: new Date('2026-08-01'),
+        periodEnd: new Date('2026-08-31'),
+        paidAt: new Date('2026-08-31'),
+      },
+      {
+        orgId: org.id,
+        invoiceNumber: 'INV-2026-07',
+        amountUsd: 128.5,
+        status: 'PAID',
+        periodStart: new Date('2026-07-01'),
+        periodEnd: new Date('2026-07-31'),
+        paidAt: new Date('2026-07-31'),
+      },
+      {
+        orgId: org.id,
+        invoiceNumber: 'INV-2026-06',
+        amountUsd: 94.2,
+        status: 'PAID',
+        periodStart: new Date('2026-06-01'),
+        periodEnd: new Date('2026-06-30'),
+        paidAt: new Date('2026-06-30'),
+      },
+    ],
+  });
+
+  console.log('✓ Seeded Billing Organizations, Projects, Daily Usage & Invoices');
+}
+
+seedBilling().catch((e) => console.error(e));
