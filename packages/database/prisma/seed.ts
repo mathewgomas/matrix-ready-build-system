@@ -213,3 +213,134 @@ async function seedBilling() {
 }
 
 seedBilling().catch((e) => console.error(e));
+
+// Seed Reliability & Incident Management
+async function seedReliability() {
+  await prisma.incidentEvent.deleteMany({});
+  await prisma.incident.deleteMany({});
+  await prisma.serviceLevelObjective.deleteMany({});
+  await prisma.alertRule.deleteMany({});
+
+  // 1. Seed Service Level Objectives
+  await prisma.serviceLevelObjective.createMany({
+    data: [
+      {
+        name: 'API Gateway Availability (99.9%)',
+        service: 'api',
+        metricTarget: 99.9,
+        timeWindowDays: 30,
+        currentSli: 99.95,
+        errorBudgetRemaining: 74.2,
+        burnRate: 0.9,
+        status: 'HEALTHY',
+      },
+      {
+        name: 'Inference Latency Target (< 350ms)',
+        service: 'ai-gateway',
+        metricTarget: 99.0,
+        targetLatencyMs: 350,
+        timeWindowDays: 30,
+        currentSli: 98.4,
+        errorBudgetRemaining: 42.0,
+        burnRate: 1.8,
+        status: 'WARNING',
+      },
+      {
+        name: 'Evaluation Pipeline Ingestion (99.5%)',
+        service: 'eval-worker',
+        metricTarget: 99.5,
+        timeWindowDays: 30,
+        currentSli: 99.82,
+        errorBudgetRemaining: 91.5,
+        burnRate: 0.4,
+        status: 'HEALTHY',
+      },
+    ],
+  });
+
+  // 2. Seed Incidents
+  const activeInc = await prisma.incident.create({
+    data: {
+      incidentNumber: 'INC-1042',
+      title: 'Elevated Token Latency on Upstream LLM Gateway',
+      severity: 'SEV_2',
+      status: 'IDENTIFIED',
+      impactScope: 'AI Quality Inference Tracing (US-East)',
+      commander: 'mathe@demo.com',
+      summary: 'Upstream rate limits causing p95 latency spike to 620ms.',
+      events: {
+        create: [
+          {
+            message: 'Automated alert triggered: p95 latency exceeded 350ms threshold',
+            type: 'STATUS_CHANGE',
+            author: 'Alert Engine',
+            timestamp: new Date(Date.now() - 45 * 60 * 1000),
+          },
+          {
+            message: 'Identified token throttles on primary Claude model provider',
+            type: 'ROOT_CAUSE',
+            author: 'Incident Commander',
+            timestamp: new Date(Date.now() - 20 * 60 * 1000),
+          },
+        ],
+      },
+    },
+  });
+
+  const resolvedInc = await prisma.incident.create({
+    data: {
+      incidentNumber: 'INC-1041',
+      title: 'Transient 503 Spike in Chaos Controller Proxy',
+      severity: 'SEV_3',
+      status: 'RESOLVED',
+      impactScope: 'Chaos Injection Testbed',
+      commander: 'pro@demo.com',
+      summary: 'Mock proxy circuit breaker tripped during high-load scenario test.',
+      rootCause: 'Connection pool saturation under 50 RPS burst injection',
+      startedAt: new Date(Date.now() - 24 * 60 * 60 * 1000),
+      resolvedAt: new Date(Date.now() - 23 * 60 * 60 * 1000),
+      events: {
+        create: [
+          {
+            message: 'Incident resolved following connection pool limit increase to 200',
+            type: 'MITIGATION',
+            author: 'pro@demo.com',
+            timestamp: new Date(Date.now() - 23 * 60 * 60 * 1000),
+          },
+        ],
+      },
+    },
+  });
+
+  // 3. Seed Alert Rules
+  await prisma.alertRule.createMany({
+    data: [
+      {
+        name: 'API 5xx Error Spike',
+        metric: 'error_5xx_rate',
+        condition: 'GREATER_THAN',
+        threshold: 1.0,
+        durationSec: 180,
+        channel: 'SLACK',
+        targetUrl: 'https://hooks.slack.com/services/qualityops/alerts',
+        isEnabled: true,
+      },
+      {
+        name: 'SLO Error Budget Rapid Burn',
+        metric: 'burn_rate',
+        condition: 'GREATER_THAN',
+        threshold: 2.0,
+        durationSec: 300,
+        channel: 'PAGERDUTY',
+        targetUrl: 'https://events.pagerduty.com/v2/enqueue',
+        isEnabled: true,
+      },
+    ],
+  });
+
+  console.log(
+    `✓ Seeded Reliability SLOs, Incidents (${activeInc.incidentNumber}, ${resolvedInc.incidentNumber}), and Alert Rules`
+  );
+}
+
+seedReliability().catch((e) => console.error(e));

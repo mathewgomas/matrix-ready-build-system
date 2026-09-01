@@ -53,21 +53,6 @@ model RequestLog {
   createdAt DateTime @default(now())
 }
 
-model Incident {
-  id                String    @id @default(cuid())
-  title             String
-  severity          String    @default("SEV-2")
-  status            String    @default("INVESTIGATING")
-  service           String
-  impactedEndpoints String[]  @default([])
-  mttdMinutes       Float     @default(0)
-  mttaMinutes       Float     @default(0)
-  mttrMinutes       Float     @default(0)
-  commander         String
-  createdAt         DateTime  @default(now())
-  resolvedAt        DateTime?
-}
-
 model Defect {
   id              String   @id @default(cuid())
   title           String
@@ -206,4 +191,59 @@ model Invoice {
   pdfUrl          String?
   createdAt       DateTime     @default(now())
   org             Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+}
+
+model ServiceLevelObjective {
+  id              String   @id @default(cuid())
+  name            String
+  service         String   @default("api")
+  metricTarget    Float    @default(99.9) // e.g. 99.9%
+  timeWindowDays  Int      @default(30)
+  targetLatencyMs Float?   // e.g. < 350ms
+  currentSli      Float    @default(99.95)
+  errorBudgetRemaining Float @default(85.4) // percentage
+  burnRate        Float    @default(1.1)  // 1.0 = baseline burn
+  status          String   @default("HEALTHY") // HEALTHY, WARNING, EXHAUSTED
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Incident {
+  id              String          @id @default(cuid())
+  incidentNumber  String          @unique // e.g. INC-1042
+  title           String
+  severity        String          @default("SEV_2") // SEV_1, SEV_2, SEV_3, SEV_4
+  status          String          @default("INVESTIGATING") // INVESTIGATING, IDENTIFIED, MONITORING, RESOLVED
+  impactScope     String          @default("API Latency Degradation")
+  commander       String          @default("mathe@demo.com")
+  summary         String?
+  rootCause       String?
+  startedAt       DateTime        @default(now())
+  resolvedAt      DateTime?
+  events          IncidentEvent[]
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+}
+
+model IncidentEvent {
+  id          String   @id @default(cuid())
+  incidentId  String
+  message     String
+  type        String   @default("STATUS_CHANGE") // STATUS_CHANGE, ACTION_ITEM, MITIGATION, ROOT_CAUSE
+  author      String   @default("Incident Commander")
+  timestamp   DateTime @default(now())
+  incident    Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+}
+
+model AlertRule {
+  id          String   @id @default(cuid())
+  name        String
+  metric      String   // latency_p95, error_5xx_rate, hallucination_rate
+  condition   String   @default("GREATER_THAN")
+  threshold   Float
+  durationSec Int      @default(300)
+  channel     String   @default("SLACK") // SLACK, PAGERDUTY, WEBHOOK, EMAIL
+  targetUrl   String?
+  isEnabled   Boolean  @default(true)
+  createdAt   DateTime @default(now())
 }
