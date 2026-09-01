@@ -1,3 +1,5 @@
+import { z } from 'zod';
+
 export type ReleaseStatus = 'SUCCESS' | 'FAILED' | 'ROLLED_BACK' | 'CANARY_ACTIVE';
 
 export interface ReleaseItem {
@@ -30,11 +32,13 @@ export interface ReleaseGovernancePayload {
   recentReleases: ReleaseItem[];
 }
 
-export interface CreateReleaseInput {
-  version: string;
-  commitSha: string;
-  branch: string;
-  environment: string;
-  leadTimeHours: number;
-  canaryTrafficPct: number;
-}
+export const createReleaseSchema = z.object({
+  version: z.string().min(1),
+  commitSha: z.string().min(1),
+  branch: z.string().min(1),
+  environment: z.string().min(1),
+  leadTimeHours: z.number(),
+  canaryTrafficPct: z.number(),
+});
+
+export type CreateReleaseInput = z.infer<typeof createReleaseSchema>;

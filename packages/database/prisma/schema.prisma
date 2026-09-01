@@ -144,3 +144,66 @@ model EvaluationResult {
   createdAt      DateTime     @default(now())
   inference      InferenceLog @relation(fields: [inferenceId], references: [id], onDelete: Cascade)
 }
+
+model Organization {
+  id              String         @id @default(cuid())
+  name            String
+  slug            String         @unique
+  plan            String         @default("PRO") // FREE, PRO, ENTERPRISE
+  spendingLimitUsd Float         @default(250.0)
+  currentSpendUsd  Float         @default(0.0)
+  createdAt       DateTime       @default(now())
+  projects        Project[]
+  invoices        Invoice[]
+}
+
+model Project {
+  id              String         @id @default(cuid())
+  orgId           String
+  name            String
+  slug            String
+  tokenBudget     Int            @default(10000000)
+  tokensUsed      Int            @default(0)
+  createdAt       DateTime       @default(now())
+  org             Organization   @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  apiKeys         ApiKey[]
+  usageRecords    UsageRecord[]
+
+  @@unique([orgId, slug])
+}
+
+model ApiKey {
+  id          String   @id @default(cuid())
+  projectId   String
+  name        String
+  keyPrefix   String
+  hashedKey   String
+  lastUsedAt  DateTime?
+  createdAt   DateTime @default(now())
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model UsageRecord {
+  id          String   @id @default(cuid())
+  projectId   String
+  date        DateTime @default(now())
+  tokensIn    Int      @default(0)
+  tokensOut   Int      @default(0)
+  costUsd     Float    @default(0.0)
+  reqCount    Int      @default(0)
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model Invoice {
+  id              String       @id @default(cuid())
+  orgId           String
+  invoiceNumber   String       @unique
+  amountUsd       Float
+  status          String       @default("PAID") // PAID, PENDING, OVERDUE
+  periodStart     DateTime
+  periodEnd       DateTime
+  paidAt          DateTime?
+  pdfUrl          String?
+  createdAt       DateTime     @default(now())
+  org             Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+}

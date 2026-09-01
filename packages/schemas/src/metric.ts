@@ -175,3 +175,50 @@ export const aiQualitySummarySchema = z.object({
 
 export type TraceInferenceInput = z.infer<typeof traceInferenceSchema>;
 export type AiQualitySummary = z.infer<typeof aiQualitySummarySchema>;
+
+// --- Billing & Multi-Tenant Telemetry Schemas ---
+
+export const billingOverviewSchema = z.object({
+  plan: z.enum(['FREE', 'PRO', 'ENTERPRISE']),
+  spendingLimitUsd: z.number(),
+  currentSpendUsd: z.number(),
+  spendingProgressPct: z.number(),
+  totalTokensUsed: z.number(),
+  tokenBudget: z.number(),
+  budgetProgressPct: z.number(),
+  dailyUsage: z.array(
+    z.object({
+      date: z.string(),
+      tokens: z.number(),
+      costUsd: z.number(),
+      requests: z.number(),
+    })
+  ),
+  projects: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      slug: z.string(),
+      tokensUsed: z.number(),
+      costUsd: z.number(),
+      tokenBudget: z.number(),
+    })
+  ),
+  invoices: z.array(
+    z.object({
+      id: z.string(),
+      invoiceNumber: z.string(),
+      amountUsd: z.number(),
+      status: z.enum(['PAID', 'PENDING', 'OVERDUE']),
+      period: z.string(),
+      paidAt: z.string().optional().nullable(),
+    })
+  ),
+});
+
+export const updateSpendingLimitSchema = z.object({
+  spendingLimitUsd: z.number().positive().min(10).max(50000),
+});
+
+export type BillingOverview = z.infer<typeof billingOverviewSchema>;
+export type UpdateSpendingLimitInput = z.infer<typeof updateSpendingLimitSchema>;
