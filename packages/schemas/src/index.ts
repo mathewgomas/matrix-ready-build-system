@@ -8,3 +8,4 @@ export * from './inference.js';
 export * from './release.js';
 export * from './reliability.js';
 export * from './finops.js';
+export * from './governance.js';
