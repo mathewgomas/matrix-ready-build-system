@@ -7,3 +7,4 @@ export { z } from 'zod';
 export * from './inference.js';
 export * from './release.js';
 export * from './reliability.js';
+export * from './finops.js';

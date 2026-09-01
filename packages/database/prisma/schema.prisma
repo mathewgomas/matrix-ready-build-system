@@ -247,3 +247,24 @@ model AlertRule {
   isEnabled   Boolean  @default(true)
   createdAt   DateTime @default(now())
 }
+
+model ModelPricingRate {
+  id              String   @id @default(cuid())
+  provider        String   // openai, anthropic, google, meta
+  modelIdentifier String   @unique // gpt-4o, claude-3-5-sonnet, gemini-1.5-pro
+  inputPricePer1M Float    // USD per 1M input tokens
+  outputPricePer1M Float   // USD per 1M output tokens
+  latencyBaselineMs Float  @default(200.0)
+  qualityScore    Float    @default(90.0) // EQI benchmark
+  updatedAt       DateTime @updatedAt
+}
+
+model FinOpsSnapshot {
+  id                  String   @id @default(cuid())
+  date                DateTime @default(now())
+  totalCostUsd        Float
+  projectedMonthEndUsd Float
+  grossMarginPct      Float
+  anomalyCount        Int      @default(0)
+  costPerInferenceAvg Float
+}

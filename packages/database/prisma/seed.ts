@@ -344,3 +344,52 @@ async function seedReliability() {
 }
 
 seedReliability().catch((e) => console.error(e));
+
+// Seed FinOps & Model Pricing Rates
+async function seedFinOps() {
+  await prisma.modelPricingRate.deleteMany({});
+  await prisma.finOpsSnapshot.deleteMany({});
+
+  await prisma.modelPricingRate.createMany({
+    data: [
+      {
+        provider: 'openai',
+        modelIdentifier: 'gpt-4o',
+        inputPricePer1M: 5.0,
+        outputPricePer1M: 15.0,
+        latencyBaselineMs: 240.0,
+        qualityScore: 94.2,
+      },
+      {
+        provider: 'anthropic',
+        modelIdentifier: 'claude-3-5-sonnet',
+        inputPricePer1M: 3.0,
+        outputPricePer1M: 15.0,
+        latencyBaselineMs: 280.0,
+        qualityScore: 95.8,
+      },
+      {
+        provider: 'google',
+        modelIdentifier: 'gemini-1.5-pro',
+        inputPricePer1M: 3.5,
+        outputPricePer1M: 10.5,
+        latencyBaselineMs: 210.0,
+        qualityScore: 92.4,
+      },
+    ],
+  });
+
+  await prisma.finOpsSnapshot.create({
+    data: {
+      totalCostUsd: 112.45,
+      projectedMonthEndUsd: 285.5,
+      grossMarginPct: 68.4,
+      anomalyCount: 1,
+      costPerInferenceAvg: 0.0034,
+    },
+  });
+
+  console.log('✓ Seeded Model Pricing Rates & FinOps Baseline Snapshots');
+}
+
+seedFinOps().catch((e) => console.error(e));
