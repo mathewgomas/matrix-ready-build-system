@@ -393,3 +393,147 @@ async function seedFinOps() {
 }
 
 seedFinOps().catch((e) => console.error(e));
+
+// Seed AI Governance, Policies, Audits & Prompt Reviews
+async function seedGovernance() {
+  await prisma.complianceViolation.deleteMany({});
+  await prisma.auditEvent.deleteMany({});
+  await prisma.promptReview.deleteMany({});
+  await prisma.dataClassification.deleteMany({});
+  await prisma.governancePolicy.deleteMany({});
+
+  const org = await prisma.organization.findFirst();
+  const orgId = org ? org.id : 'demo-org-id';
+
+  // 1. Governance Policies
+  const polPii = await prisma.governancePolicy.create({
+    data: {
+      name: 'Automated PII Masking & Redaction',
+      category: 'PII',
+      description:
+        'Enforce real-time masking for SSN, National IDs, Credit Cards, and Email addresses',
+      severity: 'CRITICAL',
+      action: 'REDACT',
+      isEnabled: true,
+    },
+  });
+
+  const polModel = await prisma.governancePolicy.create({
+    data: {
+      name: 'Restricted Model Usage Guardrail',
+      category: 'MODEL_RESTRICTION',
+      description:
+        'Prevent unapproved external LLM providers from processing customer payment payloads',
+      severity: 'HIGH',
+      action: 'BLOCK',
+      isEnabled: true,
+    },
+  });
+
+  await prisma.governancePolicy.create({
+    data: {
+      name: 'System Prompt Injection Shield',
+      category: 'SAFETY',
+      description:
+        'Filter malicious prompt overrides and jailbreak signatures before upstream inference',
+      severity: 'HIGH',
+      action: 'BLOCK',
+      isEnabled: true,
+    },
+  });
+
+  // 2. Data Classifications
+  await prisma.dataClassification.createMany({
+    data: [
+      {
+        label: 'PUBLIC',
+        color: '#10b981',
+        description: 'Marketing copy and public documentation',
+        allowedModels: 'gpt-4o,claude-3-5-sonnet,gemini-1.5-pro',
+        enforceRedact: false,
+      },
+      {
+        label: 'RESTRICTED',
+        color: '#f43f5e',
+        description: 'Financial transactions, customer PII, and API secrets',
+        allowedModels: 'claude-3-5-sonnet',
+        enforceRedact: true,
+      },
+    ],
+  });
+
+  // 3. Prompt Reviews
+  await prisma.promptReview.createMany({
+    data: [
+      {
+        promptPreview: 'User requested batch validation of billing SSN: 123-45-XXXX and CC numbers',
+        modelRequested: 'gpt-4o',
+        riskScore: 84.5,
+        piiDetected: true,
+        piiTypes: 'SSN, CREDIT_CARD',
+        status: 'FLAGGED',
+      },
+      {
+        promptPreview: 'Analyze system architecture logs for memory leak diagnosis in proxy worker',
+        modelRequested: 'claude-3-5-sonnet',
+        riskScore: 12.0,
+        piiDetected: false,
+        piiTypes: 'NONE',
+        status: 'APPROVED',
+        reviewerEmail: 'mathe@demo.com',
+        reviewedAt: new Date(Date.now() - 2 * 60 * 60 * 1000),
+      },
+    ],
+  });
+
+  // 4. Compliance Violations
+  await prisma.complianceViolation.create({
+    data: {
+      policyId: polPii.id,
+      actorEmail: 'free@demo.com',
+      violationType: 'PII_LEAK_ATTEMPT',
+      detail: 'Raw customer tax identification number detected in chat session context',
+      severity: 'CRITICAL',
+      mitigation: 'Prompt payload intercepted and masked by PII Redaction Proxy',
+    },
+  });
+
+  await prisma.complianceViolation.create({
+    data: {
+      policyId: polModel.id,
+      actorEmail: 'pro@demo.com',
+      violationType: 'FORBIDDEN_MODEL_CALL',
+      detail: 'Direct invocation of unapproved preview model in production pipeline',
+      severity: 'HIGH',
+      mitigation: 'Traffic redirected to certified Claude 3.5 Sonnet cluster',
+    },
+  });
+
+  // 5. Audit Events
+  if (org) {
+    await prisma.auditEvent.createMany({
+      data: [
+        {
+          orgId,
+          actorEmail: 'mathe@demo.com',
+          action: 'POLICY_OVERRIDE',
+          resource: 'claude-3-5-sonnet',
+          metadata: '{"reason": "Emergency incident triage", "incident": "INC-1042"}',
+          ipAddress: '192.168.1.10',
+        },
+        {
+          orgId,
+          actorEmail: 'pro@demo.com',
+          action: 'PII_REDACTED',
+          resource: 'prompt-stream-gateway',
+          metadata: '{"redactedFields": ["email", "credit_card"]}',
+          ipAddress: '10.0.4.15',
+        },
+      ],
+    });
+  }
+
+  console.log('✓ Seeded Governance Policies, Classifications, Prompt Reviews, and Audit Events');
+}
+
+seedGovernance().catch((e) => console.error(e));
