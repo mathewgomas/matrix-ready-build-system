@@ -8,6 +8,7 @@ import { aiRouter } from './routes/ai.routes.js';
 import { releaseRouter } from './routes/release.routes.js';
 import { billingRouter } from './routes/billing.routes.js';
 import { reliabilityRouter } from './routes/reliability.routes.js';
+import { finopsRouter } from './routes/finops.routes.js';
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -29,6 +30,7 @@ app.use('/api/ai', aiRouter);
 app.use('/api/releases', releaseRouter);
 app.use('/api/billing', billingRouter);
 app.use('/api/reliability', reliabilityRouter);
+app.use('/api/finops', finopsRouter);
 
 app.listen(PORT, () => {
   console.log(`[API] Server running on http://localhost:${PORT}`);
