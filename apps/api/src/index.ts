@@ -1,3 +1,4 @@
+import cookieParser from 'cookie-parser';
 import express from 'express';
 import cors from 'cors';
 import authRouter from './routes/auth.routes.js';
@@ -13,10 +14,12 @@ import { governanceRouter } from './routes/governance.routes.js';
 import { experimentsRouter } from './routes/experiments.routes.js';
 
 const app = express();
+app.set('trust proxy', 1);
 const PORT = process.env.PORT || 4000;
 
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
+app.use(cookieParser());
 
 app.get('/health', (_req, res) => {
   res.json({ status: 'healthy', timestamp: new Date().toISOString() });
