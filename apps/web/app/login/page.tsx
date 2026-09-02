@@ -32,10 +32,19 @@ export default function LoginPage() {
         body: JSON.stringify({ email: email.trim(), password }),
       });
 
-      const data = await res.json();
+      const contentType = res.headers.get('content-type') || '';
+
+      let data: { token: string; user: Record<string, unknown>; error?: string };
+
+      if (contentType.includes('application/json')) {
+        data = await res.json();
+      } else {
+        const text = await res.text();
+        throw new Error(text || `HTTP ${res.status}`);
+      }
 
       if (!res.ok) {
-        throw new Error(data.error || 'Invalid credentials');
+        throw new Error(data?.error || 'Invalid credentials');
       }
 
       // 1. Set Cookie (Accessible by Next.js Server & Middleware)
@@ -62,8 +71,8 @@ export default function LoginPage() {
   };
 
   const fillDemoCredentials = () => {
-    setEmail('admin@qualityops.io');
-    setPassword('password123');
+    setEmail('pro@demo.com');
+    setPassword('123456');
     setErrorMessage(null);
   };
 
@@ -96,6 +105,8 @@ export default function LoginPage() {
           )}
 
           <form
+            action="#"
+            method="POST"
             onSubmit={handleSubmit}
             className="space-y-4"
             data-hydrated={isHydrated ? 'true' : undefined}
@@ -111,17 +122,7 @@ export default function LoginPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@qualityops.io"
-                className="w-full rounded-lg bg-neutral-950 border border-neutral-800 px-3.5 py-2.5 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition"
-              />
-              <input
-                id="password"
-                name="password"
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
+                placeholder="name@company.com"
                 className="w-full rounded-lg bg-neutral-950 border border-neutral-800 px-3.5 py-2.5 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition"
               />
             </div>
@@ -137,6 +138,7 @@ export default function LoginPage() {
               </div>
               <input
                 id="password"
+                name="password"
                 type="password"
                 required
                 value={password}

@@ -380,3 +380,61 @@ model ComplianceViolation {
   @@index([createdAt])
   @@index([severity])
 }
+
+// ==========================================
+// Milestone 8: Experimentation Platform
+// ==========================================
+
+enum ExperimentStatus {
+  DRAFT
+  RUNNING
+  CONCLUDED
+  ARCHIVED
+}
+
+model Experiment {
+  id           String           @id @default(cuid())
+  name         String
+  hypothesis   String
+  targetMetric String
+  status       ExperimentStatus @default(DRAFT)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  variants ExperimentVariant[]
+  samples  ExperimentSample[]
+}
+
+model ExperimentVariant {
+  id            String @id @default(cuid())
+  experimentId  String
+  name          String
+  model         String
+  trafficWeight Int
+  config        Json?
+
+  experiment Experiment         @relation(fields: [experimentId], references: [id], onDelete: Cascade)
+  samples    ExperimentSample[]
+
+  @@index([experimentId])
+}
+
+model ExperimentSample {
+  id           String @id @default(cuid())
+  experimentId String
+  variantId    String
+
+  latencyMs     Float
+  tokenCost     Float
+  hallucination Float
+  winScore      Float
+
+  createdAt DateTime @default(now())
+
+  experiment Experiment        @relation(fields: [experimentId], references: [id], onDelete: Cascade)
+  variant    ExperimentVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  @@index([experimentId])
+  @@index([variantId])
+  @@index([createdAt])
+}

@@ -537,3 +537,84 @@ async function seedGovernance() {
 }
 
 seedGovernance().catch((e) => console.error(e));
+
+// Seed Experimentation Platform (A/B Model Routing)
+async function seedExperiments() {
+  await prisma.experimentSample.deleteMany({});
+  await prisma.experimentVariant.deleteMany({});
+  await prisma.experiment.deleteMany({});
+
+  const experiment = await prisma.experiment.create({
+    data: {
+      name: 'Production LLM Router Optimization (GPT-4o vs Claude 3.5 vs Gemini 1.5)',
+      hypothesis:
+        'Claude 3.5 Sonnet decreases hallucination while reducing latency compared to GPT-4o baseline.',
+      targetMetric: 'Hallucination Rate & Cost-Per-Inference',
+      status: 'RUNNING',
+    },
+  });
+
+  const varA = await prisma.experimentVariant.create({
+    data: {
+      experimentId: experiment.id,
+      name: 'Variant A (Baseline)',
+      model: 'gpt-4o',
+      trafficWeight: 50,
+      config: { temperature: 0.2, topP: 0.95 },
+    },
+  });
+
+  const varB = await prisma.experimentVariant.create({
+    data: {
+      experimentId: experiment.id,
+      name: 'Variant B (Challenger 1)',
+      model: 'claude-3-5-sonnet',
+      trafficWeight: 25,
+      config: { temperature: 0.2, topP: 0.9 },
+    },
+  });
+
+  const varC = await prisma.experimentVariant.create({
+    data: {
+      experimentId: experiment.id,
+      name: 'Variant C (Challenger 2)',
+      model: 'gemini-1.5-pro',
+      trafficWeight: 25,
+      config: { temperature: 0.3, topP: 0.8 },
+    },
+  });
+
+  const samples = [];
+  // Generate 75 realistic telemetry samples per variant
+  for (let i = 0; i < 75; i++) {
+    samples.push({
+      experimentId: experiment.id,
+      variantId: varA.id,
+      latencyMs: 310 + Math.random() * 40,
+      tokenCost: 0.0052,
+      hallucination: 0.035 + Math.random() * 0.015,
+      winScore: 0.62 + Math.random() * 0.15,
+    });
+    samples.push({
+      experimentId: experiment.id,
+      variantId: varB.id,
+      latencyMs: 185 + Math.random() * 25,
+      tokenCost: 0.0031,
+      hallucination: 0.008 + Math.random() * 0.006,
+      winScore: 0.88 + Math.random() * 0.1,
+    });
+    samples.push({
+      experimentId: experiment.id,
+      variantId: varC.id,
+      latencyMs: 240 + Math.random() * 35,
+      tokenCost: 0.0028,
+      hallucination: 0.022 + Math.random() * 0.01,
+      winScore: 0.74 + Math.random() * 0.12,
+    });
+  }
+
+  await prisma.experimentSample.createMany({ data: samples });
+  console.log('✓ Seeded Experimentation Platform, Variants, and Multi-Model Samples');
+}
+
+seedExperiments().catch((e) => console.error(e));

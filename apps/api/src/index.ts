@@ -10,6 +10,7 @@ import { billingRouter } from './routes/billing.routes.js';
 import { reliabilityRouter } from './routes/reliability.routes.js';
 import { finopsRouter } from './routes/finops.routes.js';
 import { governanceRouter } from './routes/governance.routes.js';
+import { experimentsRouter } from './routes/experiments.routes.js';
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -17,12 +18,10 @@ const PORT = process.env.PORT || 4000;
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
 
-// Health check
 app.get('/health', (_req, res) => {
   res.json({ status: 'healthy', timestamp: new Date().toISOString() });
 });
 
-// Mounted Routes
 app.use('/api/auth', authRouter);
 app.use('/api/users', userRouter);
 app.use('/api/executive', executiveRouter);
@@ -33,6 +32,7 @@ app.use('/api/billing', billingRouter);
 app.use('/api/reliability', reliabilityRouter);
 app.use('/api/finops', finopsRouter);
 app.use('/api/governance', governanceRouter);
+app.use('/api/experiments', experimentsRouter);
 
 app.listen(PORT, () => {
   console.log(`[API] Server running on http://localhost:${PORT}`);
