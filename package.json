@@ -65,8 +65,6 @@
     "validate:json": "bash validate-json.sh",
     "validate:all": "bash scripts/validate-all.sh",
     "db:studio": "pnpm --filter api exec prisma studio",
-    "db:generate": "pnpm --filter api exec prisma generate --schema=../../prisma/schema.prisma",
-    "db:migrate": "pnpm --filter api exec prisma migrate dev --schema=../../prisma/schema.prisma",
     "test": "pnpm -r run test",
     "test:api": "pnpm --filter api test",
     "test:web": "pnpm --filter web test",
@@ -130,7 +128,8 @@
   },
   "pnpm": {
     "overrides": {
-      "deepmerge-ts": ">=8.0.0"
+      "deepmerge-ts": "^8.0.0",
+      "mysql2": "^3.22.0"
     }
   }
 }
