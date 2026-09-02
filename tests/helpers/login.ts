@@ -6,30 +6,31 @@ export async function login(page: Page, username: string, password: string) {
     timeout: 60000,
   });
 
-  // Wait for hydration flag if present
+  // Ensure client component has mounted and attached React event handlers
   await page.waitForSelector('form[data-hydrated="true"]', {
-    timeout: 15000,
+    timeout: 20000,
   });
 
-  const emailInput = page.locator('input[name="email"]');
-  const passwordInput = page.locator('input[name="password"]');
+  const emailInput = page.locator('input[name="email"], input[type="email"]');
+  const passwordInput = page.locator('input[name="password"], input[type="password"]');
   const submitButton = page.getByRole('button', {
-    name: /login|sign in/i,
+    name: /sign in|login/i,
   });
 
-  await expect(emailInput).toBeVisible();
-  await expect(passwordInput).toBeVisible();
+  await expect(emailInput).toBeVisible({ timeout: 15000 });
+  await expect(passwordInput).toBeVisible({ timeout: 15000 });
 
   await emailInput.fill(username);
   await passwordInput.fill(password);
-  await submitButton.click();
-  await page.waitForTimeout(3000);
 
-  console.log('Current URL:', page.url());
+  await Promise.all([
+    page.waitForURL('**/dashboard', {
+      waitUntil: 'domcontentloaded',
+      timeout: 30000,
+    }),
+    submitButton.click(),
+  ]);
 
-  const bodyText = await page.locator('body').innerText();
-  console.log(bodyText);
-  // Use 'domcontentloaded' or 'commit' with a 30s timeout for cold dev compiles
   await page.waitForURL('**/dashboard', {
     waitUntil: 'domcontentloaded',
     timeout: 30000,

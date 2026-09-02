@@ -17,6 +17,7 @@ import dbState from './lib/dbState.js';
 import { attemptReconnect } from './lib/database.js';
 import prisma from './lib/prisma.js';
 import { logRequest } from './lib/logRequest.js';
+import { experimentsRouter } from './routes/experiments.routes.js';
 
 // Environment Variable Guard
 const requiredVars = ['DATABASE_URL', 'JWT_SECRET'];
@@ -69,6 +70,8 @@ app.use('/api/payment', paymentRouter);
 app.use('/api/metrics', metricsRouter);
 app.use('/api/export', exportRoutes);
 app.use('/api/dashboard', protect, dashboardRouter);
+
+app.use('/api/experiments', experimentsRouter);
 
 // Health & Readiness Endpoints
 app.get('/health', (req, res) => {
