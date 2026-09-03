@@ -19,7 +19,7 @@
     "start:fixed": "./scripts/fix-db-and-start.sh",
     "clean:dev": "bash scripts/clean-dev.sh",
     "check:env": "bash scripts/validate-env.sh",
-    "dev:api": "pnpm tsx apps/api/src/server.js",
+    "dev:api": "pnpm tsx apps/api/src/index.ts",
     "dev:web": "pnpm --filter web dev",
     "dev": "concurrently -k -p \"[{name}]\" -c \"blue.bold,green.bold\" -n \"API,WEB\" \"pnpm dev:api\" \"pnpm dev:web\"",
     "setup:db": "bash scripts/setup-db.sh",
