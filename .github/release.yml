@@ -1,0 +1,26 @@
+changelog:
+  categories:
+    - title: '🔐 Auth & Security'
+      labels:
+        - security
+        - auth
+
+    - title: '📊 Observability'
+      labels:
+        - observability
+
+    - title: '🧪 Experimentation Platform'
+      labels:
+        - experimentation
+
+    - title: '⚙️ Infrastructure'
+      labels:
+        - infra
+
+    - title: '✅ Tests'
+      labels:
+        - test
+
+    - title: '📚 Documentation'
+      labels:
+        - documentation
