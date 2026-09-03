@@ -6,27 +6,28 @@ import { AuthService } from '../services/auth.service.js';
 
 export const authRouter = Router();
 
-const isTestEnv =
-  process.env.NODE_ENV === 'test' ||
-  Boolean(process.env.CI) ||
-  Boolean(process.env.PLAYWRIGHT_TEST);
+const isProduction = process.env.NODE_ENV === 'production';
 
-// Strict rate limit for production: 10 attempts per 15 minutes. Permissive during automated testing.
+// Strict rate limit in production; permissive in development/testing or on localhost
 const authRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: isTestEnv ? 2000 : 10,
+  max: isProduction ? 10 : 5000,
   standardHeaders: true,
   legacyHeaders: false,
   validate: { xForwardedForHeader: false },
+  skip: (req) =>
+    !isProduction || req.ip === '127.0.0.1' || req.ip === '::1' || req.ip === '::ffff:127.0.0.1',
   message: { error: 'Too many authentication attempts. Please try again in 15 minutes.' },
 });
 
 const refreshRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: isTestEnv ? 5000 : 30,
+  max: isProduction ? 30 : 10000,
   standardHeaders: true,
   legacyHeaders: false,
   validate: { xForwardedForHeader: false },
+  skip: (req) =>
+    !isProduction || req.ip === '127.0.0.1' || req.ip === '::1' || req.ip === '::ffff:127.0.0.1',
   message: { error: 'Too many refresh attempts. Please re-authenticate.' },
 });
 
@@ -46,7 +47,6 @@ authRouter.post('/login', authRateLimiter, async (req: Request, res: Response) =
     }
 
     const valid = await bcrypt.compare(password, user.password);
-
     if (!valid) {
       res.status(401).json({ error: 'Invalid email or password' });
       return;
