@@ -1,3 +1,5 @@
+import { getPrometheusMetrics } from './services/metrics.service.js';
+import cookieParser from 'cookie-parser';
 import express from 'express';
 import cors from 'cors';
 import authRouter from './routes/auth.routes.js';
@@ -13,16 +15,27 @@ import { governanceRouter } from './routes/governance.routes.js';
 import { experimentsRouter } from './routes/experiments.routes.js';
 
 const app = express();
+app.set('trust proxy', 1);
 const PORT = process.env.PORT || 4000;
 
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
+app.use(cookieParser());
 
 app.get('/health', (_req, res) => {
   res.json({ status: 'healthy', timestamp: new Date().toISOString() });
 });
 
 app.use('/api/auth', authRouter);
+
+app.get('/metrics', async (_req, res) => {
+  try {
+    res.setHeader('Content-Type', 'text/plain; version=0.0.4');
+    res.send(await getPrometheusMetrics());
+  } catch (err) {
+    res.status(500).send(String(err));
+  }
+});
 app.use('/api/users', userRouter);
 app.use('/api/executive', executiveRouter);
 app.use('/api/quality', qualityRouter);

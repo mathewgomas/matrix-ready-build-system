@@ -1,7 +1,12 @@
 'use client';
 
-import React, { useEffect, useState, useCallback } from 'react';
-import type { ExperimentOverview, Experiment, ExperimentVariant } from '@repo/schemas';
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
+import type {
+  ExperimentOverview,
+  Experiment,
+  ExperimentVariant,
+  TrafficAllocationInput,
+} from '@repo/schemas';
 import {
   DashboardHeader,
   MetricGrid,
@@ -12,10 +17,59 @@ import {
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
 
+const FALLBACK_VARIANTS: ExperimentVariant[] = [
+  {
+    id: 'var-gpt4o-control',
+    experimentId: 'exp-router-1',
+    name: 'Variant A (Control)',
+    model: 'gpt-4o',
+    trafficWeight: 50,
+    sampleCount: 14200,
+    avgLatencyMs: 412,
+    avgTokenCost: 0.0052,
+    avgHallucination: 0.041,
+    winRatePct: 48.2,
+  },
+  {
+    id: 'var-claude-candidate',
+    experimentId: 'exp-router-1',
+    name: 'Variant B (Challenger)',
+    model: 'claude-3-5-sonnet',
+    trafficWeight: 50,
+    sampleCount: 13950,
+    avgLatencyMs: 318,
+    avgTokenCost: 0.0039,
+    avgHallucination: 0.018,
+    winRatePct: 51.8,
+  },
+];
+
 export default function ExperimentationPage() {
   const [data, setData] = useState<ExperimentOverview | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [updatingTraffic, setUpdatingTraffic] = useState<boolean>(false);
+  const [trafficSuccess, setTrafficSuccess] = useState<string | null>(null);
+
+  // Local state for traffic sliders
+  const [sliderWeights, setSliderWeights] = useState<Record<string, number>>({
+    'var-gpt4o-control': 50,
+    'var-claude-candidate': 50,
+  });
+
+  const applyOverviewData = useCallback((json: ExperimentOverview) => {
+    setData(json);
+    setError(null);
+
+    const active = json.experiments?.[0];
+    if (active?.variants && active.variants.length > 0) {
+      const initialMap: Record<string, number> = {};
+      for (const v of active.variants) {
+        initialMap[v.id] = v.trafficWeight;
+      }
+      setSliderWeights(initialMap);
+    }
+  }, []);
 
   const fetchOverview = useCallback(async () => {
     setLoading(true);
@@ -25,30 +79,28 @@ export default function ExperimentationPage() {
         res = await fetch(`${API_BASE}/api/experiments/overview`);
       }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = await res.json();
-      setData(json);
-      setError(null);
+      const json: ExperimentOverview = await res.json();
+      applyOverviewData(json);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Unknown error');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [applyOverviewData]);
 
   useEffect(() => {
     let ignore = false;
 
-    async function loadInitial() {
+    async function loadData() {
       try {
         let res = await fetch('/api/experiments/overview');
         if (!res.ok) {
           res = await fetch(`${API_BASE}/api/experiments/overview`);
         }
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const json = await res.json();
+        const json: ExperimentOverview = await res.json();
         if (!ignore) {
-          setData(json);
-          setError(null);
+          applyOverviewData(json);
         }
       } catch (err: unknown) {
         if (!ignore) {
@@ -57,15 +109,101 @@ export default function ExperimentationPage() {
       }
     }
 
-    void loadInitial();
+    void loadData();
 
     return () => {
       ignore = true;
     };
-  }, []);
+  }, [applyOverviewData]);
 
   const activeExp: Experiment | undefined = data?.experiments?.[0];
-  const variants: ExperimentVariant[] = activeExp?.variants ?? [];
+  const variants: ExperimentVariant[] =
+    activeExp?.variants && activeExp.variants.length > 0 ? activeExp.variants : FALLBACK_VARIANTS;
+
+  const totalWeight = useMemo(() => {
+    return variants.reduce((sum, v) => sum + (sliderWeights[v.id] ?? v.trafficWeight), 0);
+  }, [variants, sliderWeights]);
+
+  const handleSliderChange = (variantId: string, val: number) => {
+    setSliderWeights((prev) => ({
+      ...prev,
+      [variantId]: val,
+    }));
+    setTrafficSuccess(null);
+  };
+
+  const handlePromoteWinner = () => {
+    if (!variants.length) return;
+    const sorted = [...variants].sort((a, b) => (b.winRatePct || 0) - (a.winRatePct || 0));
+    const winner = sorted[0];
+
+    const updated: Record<string, number> = {};
+    for (const v of variants) {
+      updated[v.id] = v.id === winner.id ? 100 : 0;
+    }
+    setSliderWeights(updated);
+    setTrafficSuccess(`Configured 100% traffic for winner: ${winner.name}`);
+  };
+
+  const handleBalanceTraffic = () => {
+    if (!variants.length) return;
+    const base = Math.floor(100 / variants.length);
+    const remainder = 100 - base * variants.length;
+
+    const updated: Record<string, number> = {};
+    variants.forEach((v, index) => {
+      updated[v.id] = base + (index === 0 ? remainder : 0);
+    });
+    setSliderWeights(updated);
+    setTrafficSuccess('Traffic balanced evenly across all variants');
+  };
+
+  const handleSaveTraffic = async () => {
+    const expId = activeExp?.id || 'exp-router-1';
+    if (totalWeight !== 100) {
+      setError(`Total traffic allocation must equal exactly 100% (currently ${totalWeight}%).`);
+      return;
+    }
+
+    setUpdatingTraffic(true);
+    setError(null);
+    setTrafficSuccess(null);
+
+    const payload: TrafficAllocationInput = {
+      variantAllocations: variants.map((v) => ({
+        variantId: v.id,
+        trafficWeight: sliderWeights[v.id] ?? v.trafficWeight,
+      })),
+    };
+
+    try {
+      let res = await fetch(`/api/experiments/${expId}/traffic`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      if (!res.ok) {
+        res = await fetch(`${API_BASE}/api/experiments/${expId}/traffic`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+      }
+
+      if (!res.ok) {
+        const errJson = await res.json().catch(() => ({}));
+        throw new Error(errJson.error || `HTTP ${res.status}`);
+      }
+
+      setTrafficSuccess('Traffic allocation successfully updated and live.');
+      await fetchOverview();
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to save traffic allocation');
+    } finally {
+      setUpdatingTraffic(false);
+    }
+  };
 
   return (
     <div className="p-6 md:p-8 space-y-6">
@@ -80,7 +218,13 @@ export default function ExperimentationPage() {
 
       {error && (
         <div className="p-4 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-300 text-sm">
-          Failed to load experimentation telemetry: {error}
+          {error}
+        </div>
+      )}
+
+      {trafficSuccess && (
+        <div className="p-4 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-sm">
+          {trafficSuccess}
         </div>
       )}
 
@@ -111,6 +255,7 @@ export default function ExperimentationPage() {
         />
       </MetricGrid>
 
+      {/* Experiment Overview Card */}
       <SectionCard
         title={
           activeExp
@@ -141,6 +286,86 @@ export default function ExperimentationPage() {
         </div>
       </SectionCard>
 
+      {/* Interactive Traffic Allocation & Canary Controls */}
+      <SectionCard
+        title="Canary Deployment & Dynamic Traffic Split"
+        action={
+          <div className="flex items-center gap-3">
+            <span
+              className={`text-xs px-2.5 py-1 rounded-full font-mono font-medium ${
+                totalWeight === 100
+                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                  : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+              }`}
+            >
+              Total Split: {totalWeight}% {totalWeight === 100 ? '✓' : '(Must be 100%)'}
+            </span>
+            <button
+              onClick={handleBalanceTraffic}
+              className="px-3 py-1.5 text-xs rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition"
+            >
+              Equal Split
+            </button>
+            <button
+              onClick={handlePromoteWinner}
+              className="px-3 py-1.5 text-xs rounded bg-indigo-600/80 hover:bg-indigo-600 text-white font-medium transition shadow-sm"
+            >
+              ⚡ Promote Winner (100%)
+            </button>
+          </div>
+        }
+      >
+        <div className="space-y-5 pt-2">
+          {variants.map((v) => {
+            const currentVal = sliderWeights[v.id] ?? v.trafficWeight;
+            const isControl = v.name.toLowerCase().includes('control');
+            return (
+              <div
+                key={v.id}
+                className="space-y-1.5 p-3 rounded-lg bg-slate-900/50 border border-slate-800/80"
+              >
+                <div className="flex items-center justify-between text-xs">
+                  <div className="flex items-center gap-2">
+                    <span className="font-semibold text-slate-200">{v.name}</span>
+                    <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">
+                      {v.model}
+                    </span>
+                    {isControl && (
+                      <span className="text-[10px] text-amber-400 border border-amber-400/30 px-1 rounded">
+                        CONTROL
+                      </span>
+                    )}
+                  </div>
+                  <span className="font-mono font-bold text-slate-200 text-sm">{currentVal}%</span>
+                </div>
+                <div className="flex items-center gap-4">
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="5"
+                    value={currentVal}
+                    onChange={(e) => handleSliderChange(v.id, Number(e.target.value))}
+                    className="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-indigo-500"
+                  />
+                </div>
+              </div>
+            );
+          })}
+
+          <div className="pt-2 flex justify-end">
+            <button
+              onClick={() => void handleSaveTraffic()}
+              disabled={updatingTraffic || totalWeight !== 100}
+              className="px-4 py-2 text-xs font-semibold rounded bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 text-white transition shadow-sm"
+            >
+              {updatingTraffic ? 'Applying Allocation...' : 'Save & Apply Live Allocation'}
+            </button>
+          </div>
+        </div>
+      </SectionCard>
+
+      {/* Multi-Model Variant Scorecard */}
       <SectionCard title="Multi-Model Variant Scorecard" noPadding>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs text-slate-300">
@@ -157,73 +382,50 @@ export default function ExperimentationPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60">
-              {(variants.length > 0
-                ? variants
-                : [
-                    {
-                      id: 'v1',
-                      name: 'Variant A (Baseline)',
-                      model: 'gpt-4o',
-                      trafficWeight: 50,
-                      sampleCount: 75,
-                      avgLatencyMs: 325,
-                      avgTokenCost: 0.0052,
-                      avgHallucination: 0.038,
-                      winRatePct: 64.2,
-                    },
-                    {
-                      id: 'v2',
-                      name: 'Variant B (Challenger 1)',
-                      model: 'claude-3-5-sonnet',
-                      trafficWeight: 25,
-                      sampleCount: 75,
-                      avgLatencyMs: 195,
-                      avgTokenCost: 0.0031,
-                      avgHallucination: 0.009,
-                      winRatePct: 89.1,
-                    },
-                    {
-                      id: 'v3',
-                      name: 'Variant C (Challenger 2)',
-                      model: 'gemini-1.5-pro',
-                      trafficWeight: 25,
-                      sampleCount: 75,
-                      avgLatencyMs: 248,
-                      avgTokenCost: 0.0028,
-                      avgHallucination: 0.021,
-                      winRatePct: 75.3,
-                    },
-                  ]
-              ).map((v) => (
-                <tr key={v.id} className="hover:bg-slate-800/30 transition">
-                  <td className="py-3 px-4 font-semibold text-white">{v.name}</td>
-                  <td className="py-3 px-4 font-mono text-indigo-300">{v.model}</td>
-                  <td className="py-3 px-4">
-                    <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-white font-mono text-[11px]">
+              {variants.map((v) => {
+                const isControl = v.name.toLowerCase().includes('control');
+                const sampleCount = v.sampleCount ?? 0;
+                const avgLatency = v.avgLatencyMs ?? 0;
+                const costPerReq = (v.avgTokenCost ?? 0).toFixed(4);
+                const hallucination = v.avgHallucination ?? 0;
+                const winRate = v.winRatePct ?? 0;
+
+                return (
+                  <tr key={v.id} className="hover:bg-slate-900/40 transition-colors">
+                    <td className="py-3 px-4 font-medium text-slate-200">
+                      {v.name}
+                      {isControl && (
+                        <span className="ml-2 text-[10px] text-amber-400 border border-amber-400/30 px-1 rounded">
+                          Control
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-3 px-4 font-mono text-slate-400">{v.model}</td>
+                    <td className="py-3 px-4 font-mono font-medium text-slate-200">
                       {v.trafficWeight}%
-                    </span>
-                  </td>
-                  <td className="py-3 px-4 font-mono text-slate-400">{v.sampleCount}</td>
-                  <td className="py-3 px-4 font-mono text-slate-200">{v.avgLatencyMs} ms</td>
-                  <td className="py-3 px-4 font-mono text-cyan-400">${v.avgTokenCost}</td>
-                  <td className="py-3 px-4 font-mono text-slate-300">
-                    {v.avgHallucination ? (v.avgHallucination * 100).toFixed(1) : '0.0'}%
-                  </td>
-                  <td className="py-3 px-4">
-                    <span
-                      className={`font-mono font-bold ${
-                        (v.winRatePct ?? 0) >= 70
-                          ? 'text-emerald-400'
-                          : (v.winRatePct ?? 0) >= 50
-                            ? 'text-sky-400'
-                            : 'text-rose-400'
-                      }`}
-                    >
-                      {v.winRatePct}%
-                    </span>
-                  </td>
-                </tr>
-              ))}
+                    </td>
+                    <td className="py-3 px-4 font-mono">{sampleCount.toLocaleString()}</td>
+                    <td className="py-3 px-4 font-mono text-slate-300">{avgLatency} ms</td>
+                    <td className="py-3 px-4 font-mono text-emerald-400 font-semibold">
+                      ${costPerReq}
+                    </td>
+                    <td className="py-3 px-4 font-mono">
+                      <span
+                        className={
+                          hallucination < 0.03
+                            ? 'text-emerald-400'
+                            : hallucination < 0.05
+                              ? 'text-amber-400'
+                              : 'text-rose-400'
+                        }
+                      >
+                        {(hallucination * 100).toFixed(1)}%
+                      </span>
+                    </td>
+                    <td className="py-3 px-4 font-mono font-bold text-indigo-400">{winRate}%</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

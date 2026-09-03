@@ -24,6 +24,11 @@ test.describe('A/B Experimentation Platform Dashboard', () => {
   test('renders variant scorecard table with traffic allocations and models', async ({ page }) => {
     await page.goto('/dashboard/experimentation');
 
+    await page.waitForResponse(
+      (response) =>
+        response.url().includes('/api/experiments/overview') && response.status() === 200
+    );
+
     await expect(page.locator('text=Multi-Model Variant Scorecard')).toBeVisible({
       timeout: 15000,
     });

@@ -11,3 +11,11 @@ test('API is reachable', async () => {
   expect(res.status()).toBeLessThan(500);
   await context.dispose();
 });
+
+test('Prometheus /metrics endpoint returns valid exposition format', async ({ request }) => {
+  const res = await request.get('http://localhost:4000/metrics');
+  expect(res.ok()).toBeTruthy();
+  const body = await res.text();
+  expect(body).toContain('qualityops_');
+  expect(body).toContain('experiment_variant_');
+});
