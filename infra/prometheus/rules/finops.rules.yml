@@ -1,0 +1,22 @@
+groups:
+  - name: finops_alerts
+    rules:
+      - alert: BudgetBurnRateHigh
+        expr: rate(finops_cost_total[1h]) > 20
+        for: 15m
+        labels:
+          severity: warning
+          component: finops
+        annotations:
+          summary: 'High budget burn rate detected (tenant: {{ $labels.tenant }})'
+          description: 'Inference cost burn rate is {{ $value }} USD/s over the last 1h (exceeds $20/hr sustained equivalent).'
+
+      - alert: CostSpikeDetected
+        expr: rate(finops_cost_total[15m]) > 2.5 * rate(finops_cost_total[24h])
+        for: 10m
+        labels:
+          severity: critical
+          component: finops
+        annotations:
+          summary: 'Abnormal cost spike detected (model: {{ $labels.model }})'
+          description: '15-minute cost rate is running at over 2.5x the 24-hour baseline rate.'

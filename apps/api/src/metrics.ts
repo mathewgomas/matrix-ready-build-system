@@ -38,3 +38,24 @@ export const experimentVariantTokenCost = new client.Gauge({
   labelNames: ['variant_id', 'model'],
   registers: [register],
 });
+
+export const finopsCostTotal = new client.Counter({
+  name: 'finops_cost_total',
+  help: 'Total cumulative inference cost in USD',
+  labelNames: ['tenant', 'provider', 'model'],
+  registers: [register],
+});
+
+export const finopsTokensTotal = new client.Counter({
+  name: 'finops_tokens_total',
+  help: 'Total cumulative tokens consumed (prompt + completion)',
+  labelNames: ['tenant', 'provider', 'model', 'type'],
+  registers: [register],
+});
+
+export const finopsRequestsTotal = new client.Counter({
+  name: 'finops_requests_total',
+  help: 'Total number of inference requests evaluated for cost',
+  labelNames: ['tenant', 'provider', 'model'],
+  registers: [register],
+});

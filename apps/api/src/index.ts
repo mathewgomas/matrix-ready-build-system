@@ -1,4 +1,5 @@
 import { tracingMiddleware } from './middleware/tracingMiddleware.js';
+import { finopsMiddleware } from './middleware/finopsMiddleware.js';
 import './telemetry.js';
 import { getPrometheusMetrics } from './services/metrics.service.js';
 import cookieParser from 'cookie-parser';
@@ -21,6 +22,7 @@ app.set('trust proxy', 1);
 const PORT = process.env.PORT || 4000;
 
 app.use(tracingMiddleware);
+app.use(finopsMiddleware);
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
 app.use(cookieParser());

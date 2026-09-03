@@ -458,3 +458,30 @@ model RefreshToken {
   @@index([userId])
   @@index([tokenHash])
 }
+
+
+model ModelRateCard {
+  id              String   @id @default(cuid())
+  provider        String
+  model           String   @unique
+  inputCostPer1k  Float
+  outputCostPer1k Float
+  effectiveFrom   DateTime @default(now())
+  createdAt       DateTime @default(now())
+
+  @@index([provider, model])
+}
+
+model CostUsage {
+  id               String   @id @default(cuid())
+  tenantId         String
+  model            String
+  promptTokens     Int
+  completionTokens Int
+  totalCost        Float
+  createdAt        DateTime @default(now())
+
+
+  @@index([tenantId, createdAt])
+  @@index([model, createdAt])
+}
