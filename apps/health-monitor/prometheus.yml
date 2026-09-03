@@ -13,3 +13,6 @@ scrape_configs:
     static_configs:
       - targets:
           - '172.27.65.204:3001'
+
+rule_files:
+  - /etc/prometheus/rules/*.rules.yml
