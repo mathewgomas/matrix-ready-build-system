@@ -1,6 +1,6 @@
+import './telemetry.js';
 import { tracingMiddleware } from './middleware/tracingMiddleware.js';
 import { finopsMiddleware } from './middleware/finopsMiddleware.js';
-import './telemetry.js';
 import { getPrometheusMetrics } from './services/metrics.service.js';
 import cookieParser from 'cookie-parser';
 import express from 'express';
