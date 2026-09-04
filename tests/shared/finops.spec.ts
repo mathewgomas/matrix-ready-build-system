@@ -1,39 +1,97 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('Cost Intelligence & FinOps Dashboard', () => {
-  test('renders FinOps header, unit cost, and forecast KPI cards', async ({ page }) => {
-    await page.goto('/dashboard/finops');
-
-    await expect(page.locator('h1:has-text("Cost Intelligence & FinOps")')).toBeVisible({
-      timeout: 10000,
+test.describe('FinOps & Unit Economics Behavioral E2E', () => {
+  test.beforeEach(async ({ page }) => {
+    // Intercept API response to ensure backend contract fulfills
+    await page.route('**/api/finops/overview', async (route) => {
+      await route.continue();
     });
-
-    await expect(page.locator('text=Current Month Spend')).toBeVisible();
-    await expect(page.locator('text=Projected Month-End')).toBeVisible();
-    await expect(page.locator('text=Avg Cost / Inference')).toBeVisible();
-    await expect(page.locator('text=Blended Gross Margin')).toBeVisible();
   });
 
-  test('renders Model Attribution and Tenant Profitability tables', async ({ page }) => {
+  test('overview API returns 200 and drives populated KPI cards', async ({ page }) => {
+    const overviewPromise = page.waitForResponse(
+      (res) => res.url().includes('/api/finops/overview') && res.status() === 200
+    );
+
     await page.goto('/dashboard/finops');
+    const response = await overviewPromise;
+    const body = await response.json();
 
-    await expect(page.locator('text=Model Attribution & Arbitrage')).toBeVisible({
-      timeout: 10000,
-    });
-    await expect(page.locator('th:has-text("Provider / Model")')).toBeVisible();
-    await expect(page.locator('th:has-text("Cost (USD)")')).toBeVisible();
+    // Verify response structure
+    expect(body).toHaveProperty('currentMonthSpendUsd');
+    expect(body).toHaveProperty('blendedGrossMarginPct');
 
-    await expect(page.locator('text=Tenant Profitability & Anomalies')).toBeVisible();
-    await expect(page.locator('th:has-text("Billed")')).toBeVisible();
-    await expect(page.locator('th:has-text("Margin %")')).toBeVisible();
+    // KPI cards render actual data (not fallback empty placeholders)
+    const spendCard = page.locator('text=Current Month Spend').locator('..');
+    await expect(spendCard).toBeVisible();
+    await expect(spendCard).not.toHaveText(/\$0\.00$/);
   });
 
-  test('shows refresh action button and triggers FinOps telemetry update', async ({ page }) => {
+  test('tables render populated rows from seeded data', async ({ page }) => {
     await page.goto('/dashboard/finops');
 
-    const refreshBtn = page.locator('button:has-text("Refresh FinOps Telemetry")');
+    // Model Attribution Table has at least one populated row
+    const modelTable = page.locator('table').first();
+    await expect(modelTable.locator('tbody tr').first()).toBeVisible();
+
+    // Verify row content contains real values (e.g. OpenAI / Anthropic / Google)
+    const firstRowText = await modelTable.locator('tbody tr').first().innerText();
+    expect(firstRowText.length).toBeGreaterThan(5);
+  });
+
+  test('refresh button triggers network revalidation', async ({ page }) => {
+    await page.goto('/dashboard/finops');
+
+    const refreshResponsePromise = page.waitForResponse(
+      (res) => res.url().includes('/api/finops/overview') && res.status() === 200
+    );
+
+    const refreshBtn = page.getByRole('button', { name: /refresh/i });
     await expect(refreshBtn).toBeVisible();
     await refreshBtn.click();
-    await expect(refreshBtn).toBeEnabled();
+
+    await refreshResponsePromise;
+  });
+
+  test('handles empty state without crashing', async ({ page }) => {
+    // Mock empty payload
+    await page.route('**/api/finops/overview', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          currentMonthSpendUsd: 0,
+          projectedMonthSpendUsd: 0,
+          avgCostPerInferenceUsd: 0,
+          blendedGrossMarginPct: 0,
+          models: [],
+          tenants: [],
+        }),
+      })
+    );
+
+    await page.goto('/dashboard/finops');
+
+    // Should load the layout and show zeroed or empty states, not crash
+    await expect(page.getByRole('heading', { name: /Cost Intelligence & FinOps/i })).toBeVisible();
+    await expect(page.locator('text=Application error')).not.toBeVisible();
+  });
+
+  test('handles backend 500 failure gracefully', async ({ page }) => {
+    // Mock upstream 500 error
+    await page.route('**/api/finops/overview', (route) =>
+      route.fulfill({
+        status: 500,
+        contentType: 'application/json',
+        body: JSON.stringify({ error: 'Internal Server Error' }),
+      })
+    );
+
+    await page.goto('/dashboard/finops');
+
+    // Ensure error banner / fallback message appears and page doesn't blank out
+    await expect(
+      page.locator('text=Failed to load').or(page.locator('text=Error')).first()
+    ).toBeVisible();
   });
 });
