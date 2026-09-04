@@ -1,25 +1,55 @@
 services:
   app:
     user: '${LOCAL_UID}:${LOCAL_GID}'
-
     build:
       context: .
       dockerfile: Dockerfile.dev
-
     working_dir: /workspace
-
     ports:
       - '3000:3000'
       - '4000:4000'
-
     env_file:
       - .env
-
     volumes:
       - .:/workspace
       - pnpm-store:/home/node/.local/share/pnpm/store
-
     command: tail -f /dev/null
+
+  tempo:
+    image: grafana/tempo:2.4.1
+    command: ['-config.file=/etc/tempo.yml']
+    volumes:
+      - ./infra/tempo/tempo.yml:/etc/tempo.yml
+    ports:
+      - '3200:3200' # Tempo UI/API
+      - '4317:4317' # OTLP gRPC
+      - '4318:4318' # OTLP HTTP
+
+  prometheus:
+    image: prom/prometheus:v2.51.0
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    volumes:
+      - ./infra/prometheus:/etc/prometheus
+    ports:
+      - '9090:9090'
+
+  grafana:
+    image: grafana/grafana:10.4.1
+    environment:
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+      - GF_AUTH_DISABLE_LOGIN_FORM=true
+    volumes:
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning
+    ports:
+      - '3001:3000'
+    depends_on:
+      - tempo
+      - prometheus
 
 volumes:
   pnpm-store:
