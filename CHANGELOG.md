@@ -1,5 +1,72 @@
 # Changelog
 
+## [1.3.0](https://github.com/mathewgomas/matrix-ready-build-system/compare/v1.2.0...v1.3.0) (2026-09-04)
+
+
+### Features
+
+* add health check route ([a919729](https://github.com/mathewgomas/matrix-ready-build-system/commit/a9197290771aacfc09a92b010f066bfdfbbec98c))
+* add marketing landing page ([ddd2fd4](https://github.com/mathewgomas/matrix-ready-build-system/commit/ddd2fd4e27a7879ed6927373482c1daa72a96736))
+* add payment route and update backend + dashboard ([134785d](https://github.com/mathewgomas/matrix-ready-build-system/commit/134785d934312b37575ea51d7cf6fac9b7ed3cca))
+* add phase 1 quality dashboard and metrics ([9228f64](https://github.com/mathewgomas/matrix-ready-build-system/commit/9228f640f47fb28439cfc110ba3992aa7e962faf))
+* add profile editing form ([d1dff3e](https://github.com/mathewgomas/matrix-ready-build-system/commit/d1dff3e0530ef91b6bbe029f6490d7d543204cf0))
+* add protected navigation and account pages ([29e0b75](https://github.com/mathewgomas/matrix-ready-build-system/commit/29e0b7576eccf26ba6e18d503f93d38af71a827e))
+* add protected settings billing and admin pages ([32494c1](https://github.com/mathewgomas/matrix-ready-build-system/commit/32494c15103ddc1047f7cf6924421b0d80d2ce13))
+* **admin:** create dashboard route structure ([b73bfc8](https://github.com/mathewgomas/matrix-ready-build-system/commit/b73bfc87ed9445a2713827590799e385f6b4943f))
+* **admin:** create dashboard route structure ([cbe8878](https://github.com/mathewgomas/matrix-ready-build-system/commit/cbe88789d71658dea20bef77264f7b5069d4a7b1))
+* **ai-quality:** inference tracing API, evaluation pipeline, and telemetry dashboard ([#20](https://github.com/mathewgomas/matrix-ready-build-system/issues/20)) ([2cd7d88](https://github.com/mathewgomas/matrix-ready-build-system/commit/2cd7d885a0de548b6f887342ffe5045d99e1c6e3))
+* **api,e2e:** implement dashboard telemetry backend & role guard tests ([#19](https://github.com/mathewgomas/matrix-ready-build-system/issues/19)) ([e964c37](https://github.com/mathewgomas/matrix-ready-build-system/commit/e964c370b61c9f5b12a51b90e54d52a6690e7cad))
+* **billing-monitor:** implement multi-tenant metering, spending guardrails, and billing telemetry ([#22](https://github.com/mathewgomas/matrix-ready-build-system/issues/22)) ([d68dc86](https://github.com/mathewgomas/matrix-ready-build-system/commit/d68dc861fbac642bc23d4edfb821eb6f528790e5))
+* **experimentation:** complete Milestone 8 A/B model routing and scorecards ([#27](https://github.com/mathewgomas/matrix-ready-build-system/issues/27)) ([8e6d99c](https://github.com/mathewgomas/matrix-ready-build-system/commit/8e6d99cca54b09c673209d2f92d25610ceac0174))
+* **finops:** complete Milestone 6 model cost attribution, unit economics, and burn-rate rules ([#34](https://github.com/mathewgomas/matrix-ready-build-system/issues/34)) ([454d0d0](https://github.com/mathewgomas/matrix-ready-build-system/commit/454d0d01f0b835fc027df6f76f02f2bc02b98cbe))
+* **finops:** implement model cost attribution, unit economics, and spend forecasting ([#24](https://github.com/mathewgomas/matrix-ready-build-system/issues/24)) ([457d7c4](https://github.com/mathewgomas/matrix-ready-build-system/commit/457d7c4493ec03c8699003ec5708cdc9b9abe42d))
+* **governance:** implement AI compliance, PII redaction, prompt risk inspection, and navigation shell ([#25](https://github.com/mathewgomas/matrix-ready-build-system/issues/25)) ([3bcad85](https://github.com/mathewgomas/matrix-ready-build-system/commit/3bcad854c57d159d23d5e2d3b3db0d4b4a7cc836))
+* **observability:** implement v1.1.0 telemetry, declarative grafana dashboards, and prometheus alerts ([#29](https://github.com/mathewgomas/matrix-ready-build-system/issues/29)) ([833453d](https://github.com/mathewgomas/matrix-ready-build-system/commit/833453da7b7589b2e87af76ff1c8d86de70a14b3))
+* production readiness, auth hardening, Prometheus observability, and canary traffic controls ([#28](https://github.com/mathewgomas/matrix-ready-build-system/issues/28)) ([ae304d0](https://github.com/mathewgomas/matrix-ready-build-system/commit/ae304d0d47b2bb9a214eea3fbd654660cca11dc2))
+* **release-governance:** DORA metrics engine, canary gatekeeper, and automated rollback controls ([#21](https://github.com/mathewgomas/matrix-ready-build-system/issues/21)) ([79443b3](https://github.com/mathewgomas/matrix-ready-build-system/commit/79443b35f3f1485c155b1013ef1521b175670c96))
+* **reliability:** implement SLO error budgets, automated incident command, and SRE dashboard ([#23](https://github.com/mathewgomas/matrix-ready-build-system/issues/23)) ([aa262f6](https://github.com/mathewgomas/matrix-ready-build-system/commit/aa262f6e74f3c8197984d73044f3f9479a1d82a1))
+* **reporting:** add dashboard metrics and auth token response ([dcdbd50](https://github.com/mathewgomas/matrix-ready-build-system/commit/dcdbd50907c0e59e1fd62aa37b95c9168982d669))
+* **ui:** global AppShell rollout, unified navigation, and dashboard layout ([#26](https://github.com/mathewgomas/matrix-ready-build-system/issues/26)) ([5ed5059](https://github.com/mathewgomas/matrix-ready-build-system/commit/5ed5059981fe54aa28ea644a75d6a3bce31a7344))
+
+
+### Bug Fixes
+
+* **actions:** repair metrics workflow yaml ([#30](https://github.com/mathewgomas/matrix-ready-build-system/issues/30)) ([dc1b9e2](https://github.com/mathewgomas/matrix-ready-build-system/commit/dc1b9e2a289b7100d9903ad4660b9d223fe53651))
+* add build script for database prisma generation ([3c82dbe](https://github.com/mathewgomas/matrix-ready-build-system/commit/3c82dbe805e54c87025658c08fa3d14c69a7aa17))
+* **api:** align prisma import/export conventions in quality routes ([d9697d0](https://github.com/mathewgomas/matrix-ready-build-system/commit/d9697d0ec6bbe96206f69ca3baba2cdaa27acad1))
+* **api:** use cjs-safe default import for PrismaClient and pg Pool ([8645a75](https://github.com/mathewgomas/matrix-ready-build-system/commit/8645a75c5d22a58334aee0cdea2a4f36386b61c7))
+* **auth:** wait for hydration before Playwright login ([9dbdb03](https://github.com/mathewgomas/matrix-ready-build-system/commit/9dbdb03318d9a3237c981fae0cbba5bdd0c527f3))
+* **auth:** wait for hydration before Playwright login ([2826caa](https://github.com/mathewgomas/matrix-ready-build-system/commit/2826caa05e4524201db0f470b1e3d7f774b95bec))
+* bind server to 0.0.0.0 for Render ([2e54a2a](https://github.com/mathewgomas/matrix-ready-build-system/commit/2e54a2acb466c49ea00ff516070a5db001432176))
+* **ci:** make quality metrics ingest resilient with secret fallback and curl retries ([#31](https://github.com/mathewgomas/matrix-ready-build-system/issues/31)) ([a8a3c4a](https://github.com/mathewgomas/matrix-ready-build-system/commit/a8a3c4acd9329f45bec88626cb3f1f5caf97c62e))
+* clean metrics routes + logging ([99f1fc3](https://github.com/mathewgomas/matrix-ready-build-system/commit/99f1fc3b9bfee33b52b28dbb57d66880f4de4730))
+* clean server (remove duplicates + fix syntax) ([cd72d3b](https://github.com/mathewgomas/matrix-ready-build-system/commit/cd72d3b0125beda8dc651a60c51581162cc4f61a))
+* correct broken prisma logging syntax ([31b3ef8](https://github.com/mathewgomas/matrix-ready-build-system/commit/31b3ef8f5a9a089d686ff094d755c3ff65706803))
+* correct logical operators in nextauth ([ccae5d9](https://github.com/mathewgomas/matrix-ready-build-system/commit/ccae5d91a9f645b8c95eed022579e6c540ab6433))
+* correct LoginResponse type narrowing in login handler ([42e9715](https://github.com/mathewgomas/matrix-ready-build-system/commit/42e9715e7b7ed37f6fb449e6a4c4edc9d18f0f28))
+* correct render postgres ssl connection ([7a3e1b5](https://github.com/mathewgomas/matrix-ready-build-system/commit/7a3e1b5f253f25878080411246440a8b1d3e5179))
+* correct try-catch syntax and safe DB update ([a5e0ff5](https://github.com/mathewgomas/matrix-ready-build-system/commit/a5e0ff5ebc1789429420c6077e79b6e2c49241b9))
+* cors preflight typo ([12f38b9](https://github.com/mathewgomas/matrix-ready-build-system/commit/12f38b9d764a89c9222062f361441248570733fd))
+* **db:** resolve pg-adapter auth, env loading order, and e2e seed accounts ([#18](https://github.com/mathewgomas/matrix-ready-build-system/issues/18)) ([2cfcaca](https://github.com/mathewgomas/matrix-ready-build-system/commit/2cfcaca496da6d208b0774d6087084a5a7cf4b40))
+* **e2e:** align test ports, resolve dashboard hydration and auth token passing ([24dc9a3](https://github.com/mathewgomas/matrix-ready-build-system/commit/24dc9a3275f9ffc428e985c9398402d5a753df71))
+* enable cors + fix register ([3806d44](https://github.com/mathewgomas/matrix-ready-build-system/commit/3806d44b513bb09a6b4a223c55d1d7088082f411))
+* **monorepo:** add workspace dependencies, transpilePackages, and db build configs ([bb0e2d0](https://github.com/mathewgomas/matrix-ready-build-system/commit/bb0e2d04729e80e44c9c1c884060e1d321c1713f))
+* patch vulnerabilities (form-data, postcss) ([e62a993](https://github.com/mathewgomas/matrix-ready-build-system/commit/e62a993b57830e059f8eaedad05fe150cd1048dd))
+* **pnpm:** configure hoisted node-linker for prisma runtime resolution ([e114455](https://github.com/mathewgomas/matrix-ready-build-system/commit/e114455a06768c92028cb2b992833d7100a6215a))
+* **prisma:** update imports and ignore generated client artifacts ([acfa68e](https://github.com/mathewgomas/matrix-ready-build-system/commit/acfa68e37bebc49d9aa47a7f647b9eaa8c3ca39a))
+* proper cors headers ([79afe5d](https://github.com/mathewgomas/matrix-ready-build-system/commit/79afe5dd4e96154fa2251279a9a66ffdd9138c50))
+* **release:** add release-please config and manifest for v1.1.0 ([#32](https://github.com/mathewgomas/matrix-ready-build-system/issues/32)) ([8a5cfd9](https://github.com/mathewgomas/matrix-ready-build-system/commit/8a5cfd98ed32e23accb41e1b4375b2312b17e792))
+* remove invalid root config causing JSON5 error ([5f5a00f](https://github.com/mathewgomas/matrix-ready-build-system/commit/5f5a00f6307c79ccd926ff71b5220d66c640899b))
+* repair health monitor e2e tests ([22e67e9](https://github.com/mathewgomas/matrix-ready-build-system/commit/22e67e9461eac31b942293d6f5c43e24b115bd16))
+* simplify pnpm workspace for Vercel ([ca53337](https://github.com/mathewgomas/matrix-ready-build-system/commit/ca53337b3bea97c55c4103027537e8e35f205535))
+* **test:** resolve syntax error and race condition in profile.spec.ts ([aacafa9](https://github.com/mathewgomas/matrix-ready-build-system/commit/aacafa905e91c15f7a90136a3d287d14bea2ccb1))
+* update nextauth configuration ([a1292b9](https://github.com/mathewgomas/matrix-ready-build-system/commit/a1292b99cb478f2922a02417d7c0f6db66d28464))
+* **web:** configure tailwind postcss ([6d41834](https://github.com/mathewgomas/matrix-ready-build-system/commit/6d4183444ce92b50a95afbf1d71349a5baf39177))
+* **web:** install zustand and remove unused Rocket import ([0ffff59](https://github.com/mathewgomas/matrix-ready-build-system/commit/0ffff595325e182f61822b2cffcc1dace6cce118))
+* **web:** migrate admin sidebar to next/link and resolve type errors ([80a85ef](https://github.com/mathewgomas/matrix-ready-build-system/commit/80a85efb9eda02ae3597770ed3b174861cc7c623))
+* **web:** prevent users page prerender auth failure ([e5d8e8e](https://github.com/mathewgomas/matrix-ready-build-system/commit/e5d8e8e1a14377a74f9e8e2bde97fe28168113b9))
+* **web:** resolve lint errors for hydration and unused imports ([752a2f3](https://github.com/mathewgomas/matrix-ready-build-system/commit/752a2f37358379ec8583f8ce082b639a781909a7))
+
 ## [1.2.0](https://github.com/mathewgomas/matrix-ready-build-system/compare/v1.1.0...v1.2.0) (2026-09-03)
 
 
