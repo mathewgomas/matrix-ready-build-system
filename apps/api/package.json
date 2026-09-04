@@ -20,6 +20,7 @@
     "@opentelemetry/semantic-conventions": "^1.43.0",
     "@repo/api-client": "workspace:*",
     "@repo/database": "workspace:*",
+    "@repo/observability": "workspace:*",
     "@repo/schemas": "workspace:*",
     "bcryptjs": "^3.0.3",
     "cookie-parser": "^1.4.7",
