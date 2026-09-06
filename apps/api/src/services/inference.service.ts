@@ -1,5 +1,8 @@
 import { prisma } from '@repo/database';
+import { withSpan } from '@repo/observability';
+import { traceLLMCall } from '../lib/aiTracer.js';
 import type { TraceInferenceInput, AiQualitySummary } from '@repo/schemas';
+import { finopsCostTotal, finopsRequestsTotal, finopsTokensTotal } from '../metrics.js';
 
 interface RawTraceRow {
   id: string;
@@ -21,51 +24,120 @@ interface RawTraceRow {
   }>;
 }
 
+function inferProvider(model: string): string {
+  const m = model.toLowerCase();
+  if (m.includes('gpt') || m.includes('o1') || m.includes('o3') || m.includes('davinci'))
+    return 'openai';
+  if (m.includes('claude')) return 'anthropic';
+  if (m.includes('gemini')) return 'google';
+  return 'custom-llm';
+}
+
 export class InferenceService {
   static async logTrace(input: TraceInferenceInput) {
-    const totalTokens = input.totalTokens ?? input.promptTokens + input.completionTokens;
+    return withSpan('InferenceService.logTrace', async (serviceSpan) => {
+      const totalTokens = input.totalTokens ?? input.promptTokens + input.completionTokens;
 
-    // Estimate baseline cost per 1k tokens if not provided (e.g. gpt-4o / claude-3.5 tier)
-    const costUsd =
-      input.costUsd ??
-      Number(((input.promptTokens * 0.005 + input.completionTokens * 0.015) / 1000).toFixed(6));
+      const costUsd =
+        input.costUsd ??
+        Number(((input.promptTokens * 0.005 + input.completionTokens * 0.015) / 1000).toFixed(6));
 
-    const trace = await prisma.inferenceLog.create({
-      data: {
-        model: input.model,
-        promptTokens: input.promptTokens,
-        completionTokens: input.completionTokens,
-        totalTokens,
-        latencyMs: input.latencyMs,
-        ttftMs: input.ttftMs ?? null,
-        costUsd,
-        status: input.status ?? 'SUCCESS',
-        errorMessage: input.errorMessage ?? null,
-        ...(input.evaluations
-          ? {
-              evaluations: {
-                create: {
-                  hallucinationScore: input.evaluations.hallucinationScore ?? 0,
-                  groundingScore: input.evaluations.groundingScore ?? 1.0,
-                  toxicityScore: input.evaluations.toxicityScore ?? 0,
-                  overallScore: Number(
-                    (
-                      (input.evaluations.groundingScore ?? 1.0) * 0.6 +
-                      (1 - (input.evaluations.hallucinationScore ?? 0)) * 0.4
-                    ).toFixed(2)
-                  ),
-                  verdict: (input.evaluations.hallucinationScore ?? 0) > 0.3 ? 'FLAGGED' : 'PASS',
-                },
-              },
-            }
-          : {}),
-      },
-      include: {
-        evaluations: true,
-      },
+      const provider = inferProvider(input.model);
+
+      serviceSpan.setAttributes({
+        'gen_ai.system': provider,
+        'gen_ai.request.model': input.model,
+        'finops.cost_usd': costUsd,
+      });
+
+      // Outbound SPAN_KIND_CLIENT wrapper targeting peer.service = provider
+      return traceLLMCall(
+        {
+          provider,
+          model: input.model,
+          costUsd,
+        },
+        async () => {
+          const trace = await prisma.inferenceLog.create({
+            data: {
+              model: input.model,
+              promptTokens: input.promptTokens,
+              completionTokens: input.completionTokens,
+              totalTokens,
+              latencyMs: input.latencyMs,
+              ttftMs: input.ttftMs ?? null,
+              costUsd,
+              status: input.status ?? 'SUCCESS',
+              errorMessage: input.errorMessage ?? null,
+              ...(input.evaluations
+                ? {
+                    evaluations: {
+                      create: {
+                        hallucinationScore: input.evaluations.hallucinationScore ?? 0,
+                        groundingScore: input.evaluations.groundingScore ?? 1.0,
+                        toxicityScore: input.evaluations.toxicityScore ?? 0,
+                        overallScore: Number(
+                          (
+                            (input.evaluations.groundingScore ?? 1.0) * 0.6 +
+                            (1 - (input.evaluations.hallucinationScore ?? 0)) * 0.4
+                          ).toFixed(2)
+                        ),
+                        verdict:
+                          (input.evaluations.hallucinationScore ?? 0) > 0.3 ? 'FLAGGED' : 'PASS',
+                      },
+                    },
+                  }
+                : {}),
+            },
+            include: {
+              evaluations: true,
+            },
+          });
+
+          finopsRequestsTotal.inc({
+            tenant: 'default-tenant',
+            provider,
+            model: input.model,
+          });
+
+          finopsCostTotal.inc(
+            {
+              tenant: 'default-tenant',
+              provider,
+              model: input.model,
+            },
+            costUsd
+          );
+
+          finopsTokensTotal.inc(
+            {
+              tenant: 'default-tenant',
+              provider,
+              model: input.model,
+              type: 'prompt',
+            },
+            input.promptTokens
+          );
+
+          finopsTokensTotal.inc(
+            {
+              tenant: 'default-tenant',
+              provider,
+              model: input.model,
+              type: 'completion',
+            },
+            input.completionTokens
+          );
+
+          return {
+            ...trace,
+            promptTokens: input.promptTokens,
+            completionTokens: input.completionTokens,
+            costUsd,
+          };
+        }
+      );
     });
-
-    return trace;
   }
 
   static async getQualitySummary(): Promise<AiQualitySummary> {
@@ -121,11 +193,21 @@ export class InferenceService {
       model: t.model,
       promptTokens: t.promptTokens,
       completionTokens: t.completionTokens,
+      totalTokens: t.totalTokens,
       latencyMs: t.latencyMs,
+      ttftMs: t.ttftMs,
       costUsd: t.costUsd,
       status: t.status,
-      overallScore: t.evaluations?.[0]?.overallScore,
+      errorMessage: t.errorMessage,
       createdAt: t.createdAt.toISOString(),
+      evaluations: t.evaluations?.[0]
+        ? {
+            hallucinationScore: t.evaluations[0].hallucinationScore,
+            groundingScore: t.evaluations[0].groundingScore,
+            toxicityScore: t.evaluations[0].toxicityScore,
+            overallScore: t.evaluations[0].overallScore,
+          }
+        : undefined,
     }));
 
     return {

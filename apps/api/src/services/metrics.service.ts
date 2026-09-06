@@ -1,7 +1,6 @@
 import { prisma } from '@repo/database';
 import {
   register,
-  experimentVariantRequestsTotal,
   experimentVariantWinRate,
   experimentVariantHallucinationRate,
   experimentVariantTokenCost,
@@ -36,10 +35,6 @@ export async function getPrometheusMetrics(): Promise<string> {
       experimentVariantWinRate.set(labels, winRatePct);
       experimentVariantHallucinationRate.set(labels, avgHallucination);
       experimentVariantTokenCost.set(labels, avgTokenCost);
-      experimentVariantRequestsTotal.inc(
-        { experiment_id: v.experimentId, variant_id: v.id, model: v.model },
-        0
-      );
     }
   } catch (err) {
     console.error('[METRICS SERVICE] Failed to update variant gauges:', err);
