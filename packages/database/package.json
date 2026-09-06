@@ -18,6 +18,7 @@
     "build": "prisma generate --schema=./prisma/schema.prisma"
   },
   "dependencies": {
+    "@opentelemetry/api": "^1.9.1",
     "@prisma/adapter-pg": "^7.9.1",
     "@prisma/client": "^7.9.1",
     "pg": "^8.23.0"

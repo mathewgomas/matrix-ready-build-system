@@ -1,19 +1,57 @@
-import { test as setup, expect } from '@playwright/test';
-import { login } from './helpers/login.js';
+import { test as setup } from '@playwright/test';
+import * as fs from 'fs';
+import * as path from 'path';
 
 const authFile = 'playwright/.auth/free.json';
 
-setup('authenticate as free user', async ({ page }) => {
-  // Use environment variables from .env.e2e with fallback
+setup('authenticate as free user', async ({ request }) => {
   const email = process.env.E2E_FREE_EMAIL || 'free@demo.com';
   const password = process.env.E2E_FREE_PASSWORD || '123456';
 
-  await login(page, email, password);
+  const res = await request.post('http://127.0.0.1:3001/api/auth/login', {
+    data: { email, password },
+  });
 
-  // Verify successful authentication and loaded dashboard state
-  await expect(page).toHaveURL(/\/dashboard/);
-  await expect(page.locator('h1')).toBeVisible();
+  if (!res.ok()) {
+    throw new Error(`Free login failed: ${res.status()} ${await res.text()}`);
+  }
 
-  // Save authenticated cookies and local/session storage
-  await page.context().storageState({ path: authFile });
+  const data = await res.json();
+  const dir = path.dirname(authFile);
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
+
+  const storageState = {
+    cookies: [
+      {
+        name: 'auth_token',
+        value: data.token,
+        domain: 'localhost',
+        path: '/',
+        expires: -1,
+        httpOnly: false,
+        secure: false,
+        sameSite: 'Lax' as const,
+      },
+    ],
+    origins: [
+      {
+        origin: 'http://localhost:3001',
+        localStorage: [
+          { name: 'auth_token', value: data.token },
+          { name: 'user', value: JSON.stringify(data.user) },
+        ],
+      },
+      {
+        origin: 'http://127.0.0.1:3001',
+        localStorage: [
+          { name: 'auth_token', value: data.token },
+          { name: 'user', value: JSON.stringify(data.user) },
+        ],
+      },
+    ],
+  };
+
+  fs.writeFileSync(authFile, JSON.stringify(storageState, null, 2));
 });

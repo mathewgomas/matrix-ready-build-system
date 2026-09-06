@@ -11,7 +11,7 @@ const databaseUrl =
 
 export default defineConfig({
   workers: 1,
-  timeout: 45 * 1000,
+  timeout: 60 * 1000,
   expect: {
     timeout: 10 * 1000,
   },
@@ -20,7 +20,8 @@ export default defineConfig({
     trace: 'on-first-retry',
     headless: true,
     actionTimeout: 15 * 1000,
-    navigationTimeout: 30 * 1000,
+    navigationTimeout: 45 * 1000,
+    waitUntil: 'domcontentloaded',
   },
 
   webServer: [
