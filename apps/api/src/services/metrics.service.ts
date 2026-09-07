@@ -1,12 +1,22 @@
 import { prisma } from '@repo/database';
 import {
   register,
+  databaseConnectionStatus,
   experimentVariantWinRate,
   experimentVariantHallucinationRate,
   experimentVariantTokenCost,
 } from '../metrics.js';
 
 export async function getPrometheusMetrics(): Promise<string> {
+  // 1. Probe database health
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    databaseConnectionStatus.set(1);
+  } catch {
+    databaseConnectionStatus.set(0);
+  }
+
+  // 2. Refresh experiment gauges
   try {
     const variants = await prisma.experimentVariant.findMany({
       include: {

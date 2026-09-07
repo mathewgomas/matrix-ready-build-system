@@ -41,7 +41,7 @@
       "id": 2,
       "options": { "reduceOptions": { "calcs": ["lastNotNull"], "values": false } },
       "pluginVersion": "11.0.0",
-      "targets": [{ "expr": "up{job=\"api\"}", "legendFormat": "API Server", "refId": "A" }],
+      "targets": [{ "expr": "up{job=\"matrix-api\"}", "legendFormat": "API Server", "refId": "A" }],
       "title": "API Status",
       "type": "stat"
     },

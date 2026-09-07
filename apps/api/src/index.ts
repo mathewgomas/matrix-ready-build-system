@@ -16,16 +16,20 @@ import { reliabilityRouter } from './routes/reliability.routes.js';
 import { finopsRouter } from './routes/finops.routes.js';
 import { governanceRouter } from './routes/governance.routes.js';
 import { experimentsRouter } from './routes/experiments.routes.js';
+import { httpMetricsMiddleware } from './metrics.js';
 
 const app = express();
 app.set('trust proxy', 1);
-const PORT = process.env.PORT || 4000;
+const PORT = Number(process.env.PORT) || 4000;
 
 app.use(tracingMiddleware);
 app.use(finopsMiddleware);
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
 app.use(cookieParser());
+app.use(httpMetricsMiddleware);
+app.use(tracingMiddleware);
+app.use(finopsMiddleware);
 
 app.get('/health', (_req, res) => {
   res.json({ status: 'healthy', timestamp: new Date().toISOString() });
@@ -52,7 +56,7 @@ app.use('/api/finops', finopsRouter);
 app.use('/api/governance', governanceRouter);
 app.use('/api/experiments', experimentsRouter);
 
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
   console.log(`[API] Server running on http://localhost:${PORT}`);
 });
 
