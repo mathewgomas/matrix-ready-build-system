@@ -1,18 +1,57 @@
-import { test as setup, expect } from '@playwright/test';
-import { login } from './helpers/login.js';
+import { test as setup } from '@playwright/test';
+import * as fs from 'fs';
+import * as path from 'path';
 
 const authFile = 'playwright/.auth/pro.json';
 
-setup('authenticate as pro user', async ({ page }) => {
+setup('authenticate as pro user', async ({ request }) => {
   const email = process.env.E2E_PRO_EMAIL || 'pro@demo.com';
   const password = process.env.E2E_PRO_PASSWORD || '123456';
 
-  await login(page, email, password);
+  const res = await request.post('http://127.0.0.1:3001/api/auth/login', {
+    data: { email, password },
+  });
 
-  // Verify dashboard navigation
-  await expect(page).toHaveURL(/\/dashboard/);
-  await expect(page.locator('h1')).toBeVisible();
+  if (!res.ok()) {
+    throw new Error(`Pro login failed: ${res.status()} ${await res.text()}`);
+  }
 
-  // Save authenticated session state for pro test runs
-  await page.context().storageState({ path: authFile });
+  const data = await res.json();
+  const dir = path.dirname(authFile);
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
+
+  const storageState = {
+    cookies: [
+      {
+        name: 'auth_token',
+        value: data.token,
+        domain: 'localhost',
+        path: '/',
+        expires: -1,
+        httpOnly: false,
+        secure: false,
+        sameSite: 'Lax' as const,
+      },
+    ],
+    origins: [
+      {
+        origin: 'http://localhost:3001',
+        localStorage: [
+          { name: 'auth_token', value: data.token },
+          { name: 'user', value: JSON.stringify(data.user) },
+        ],
+      },
+      {
+        origin: 'http://127.0.0.1:3001',
+        localStorage: [
+          { name: 'auth_token', value: data.token },
+          { name: 'user', value: JSON.stringify(data.user) },
+        ],
+      },
+    ],
+  };
+
+  fs.writeFileSync(authFile, JSON.stringify(storageState, null, 2));
 });

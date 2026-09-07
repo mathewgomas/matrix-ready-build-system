@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { logRequest } from '../lib/logRequest.js';
+import { traceLLMCall } from '../lib/aiTracer.js';
 
 const r = Router();
 
@@ -13,51 +14,69 @@ r.post('/', async (req, res) => {
   const start = Date.now();
 
   try {
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': process.env.ANTHROPIC_API_KEY,
-        'anthropic-version': '2023-06-01',
-      },
-      body: JSON.stringify({
+    const result = await traceLLMCall(
+      {
+        provider: 'anthropic',
         model,
-        max_tokens: 1024,
-        messages: [{ role: 'user', content: message }],
-      }),
-    });
+      },
+      async () => {
+        const response = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-api-key': process.env.ANTHROPIC_API_KEY,
+            'anthropic-version': '2023-06-01',
+          },
+          body: JSON.stringify({
+            model,
+            max_tokens: 1024,
+            messages: [{ role: 'user', content: message }],
+          }),
+        });
 
-    const json = await response.json();
+        const json = await response.json();
+
+        if (!response.ok) {
+          const errMsg = json.error?.message ?? `Claude error (${response.status})`;
+          const err = new Error(errMsg);
+          err.status = response.status;
+          throw err;
+        }
+
+        return {
+          json,
+          promptTokens: json.usage?.input_tokens ?? 0,
+          completionTokens: json.usage?.output_tokens ?? 0,
+        };
+      }
+    );
 
     await logRequest({
       model,
       method: 'POST',
       path: '/v1/messages',
-      status: response.status,
+      status: 200,
       latencyMs: Date.now() - start,
-      inputTok: json.usage?.input_tokens ?? 0,
-      outputTok: json.usage?.output_tokens ?? 0,
+      inputTok: result.promptTokens,
+      outputTok: result.completionTokens,
     });
 
-    if (!response.ok) {
-      return res.status(response.status).json({ error: json.error?.message ?? 'Claude error' });
-    }
-
     res.json({
-      reply: json.content?.[0]?.text ?? '',
+      reply: result.json.content?.[0]?.text ?? '',
       model,
-      usage: json.usage,
+      usage: result.json.usage,
       latencyMs: Date.now() - start,
     });
   } catch (err) {
+    const status = err?.status || 500;
     await logRequest({
       model,
       method: 'POST',
       path: '/v1/messages',
-      status: 500,
+      status,
       latencyMs: Date.now() - start,
     });
-    res.status(500).json({ error: err.message });
+    res.status(status).json({ error: err.message });
   }
 });
 

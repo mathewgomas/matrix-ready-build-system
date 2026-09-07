@@ -1,24 +1,24 @@
 'use client';
 
 import Link from 'next/link';
-import { useSyncExternalStore } from 'react';
+import { useEffect, useState } from 'react';
 import LogoutButton from './LogoutButton';
 
-function subscribe(callback: () => void) {
-  window.addEventListener('storage', callback);
-  return () => window.removeEventListener('storage', callback);
-}
-
-function getSnapshot() {
-  return !!localStorage.getItem('auth_token');
-}
-
-function getServerSnapshot() {
-  return false;
-}
-
 export default function Navbar() {
-  const isLoggedIn = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  useEffect(() => {
+    const checkAuth = () => {
+      const hasLocal = typeof window !== 'undefined' && !!localStorage.getItem('auth_token');
+      const hasCookie = typeof document !== 'undefined' && document.cookie.includes('auth_token=');
+      setIsLoggedIn(hasLocal || hasCookie);
+    };
+
+    checkAuth();
+
+    window.addEventListener('storage', checkAuth);
+    return () => window.removeEventListener('storage', checkAuth);
+  }, []);
 
   return (
     <nav className="flex justify-between items-center px-6 py-4 bg-white shadow-md">

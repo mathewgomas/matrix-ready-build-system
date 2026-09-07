@@ -28,10 +28,18 @@ export default function ProfilePage() {
     async function fetchUser() {
       try {
         const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/user/me`, {
-          headers: {
-            credentials: 'include',
-          },
+          credentials: 'include',
         });
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        const contentType = res.headers.get('content-type') || '';
+
+        if (!contentType.includes('application/json')) {
+          throw new Error(`Expected JSON, received ${contentType}`);
+        }
 
         const data = await res.json();
 

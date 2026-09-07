@@ -3,12 +3,18 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.dev
-
     working_dir: /workspace
-
     env_file:
       - .env
-
+    environment:
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://tempo:4318
+      - OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
     ports:
       - '3000:3000'
       - '4000:4000'
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    volumes:
+      - .:/workspace
+      - /workspace/node_modules
+    command: sh -c 'corepack pnpm install --frozen-lockfile && corepack pnpm dev'
