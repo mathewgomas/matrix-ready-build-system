@@ -16,7 +16,10 @@ export function initTelemetry(serviceName: string, serviceVersion = '1.3.0'): vo
     'deployment.environment': process.env.NODE_ENV || 'development',
   });
 
-  const otlpEndpoint = process.env.OTEL_EXPORTER_OTLP_ENDPOINT || 'http://localhost:4318/v1/traces';
+  const rawEndpoint = process.env.OTEL_EXPORTER_OTLP_ENDPOINT || 'http://localhost:4318';
+  const otlpEndpoint = rawEndpoint.endsWith('/v1/traces')
+    ? rawEndpoint
+    : `${rawEndpoint.replace(/\/$/, '')}/v1/traces`;
 
   const exporter =
     process.env.OTEL_EXPORTER_TYPE === 'console'
