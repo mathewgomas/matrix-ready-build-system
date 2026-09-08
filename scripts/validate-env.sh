@@ -90,14 +90,28 @@ set +a
   exit 1
 }
 
-DB_HOST=$(echo "$DATABASE_URL" | sed -E 's#.*@([^:/?]+).*#\1#')
-echo "✅ DATABASE_URL loaded"
-if getent ahosts "$DB_HOST" >/dev/null 2>&1 || [ "$DB_HOST" = "localhost" ] || [ "$DB_HOST" = "127.0.0.1" ]; then
-  echo "✅ DNS lookup successful"
-else
-  echo "ERROR: DNS lookup failed for host: $DB_HOST"
+[[ "$DATABASE_URL" == postgresql://* ]] || {
+  echo "ERROR: DATABASE_URL is not PostgreSQL"
   exit 1
-fi
+}
+
+DB_HOST=$(echo "$DATABASE_URL" | sed -E 's#.*@([^:/?]+).*#\1#')
+
+echo "✅ DATABASE_URL loaded"
+
+case "$DB_HOST" in
+  localhost|127.0.0.1|host.docker.internal)
+    echo "✅ Skipping DNS validation for local Docker host"
+    ;;
+  *)
+    if getent ahosts "$DB_HOST" >/dev/null 2>&1; then
+      echo "✅ DNS lookup successful"
+    else
+      echo "ERROR: DNS lookup failed for host: $DB_HOST"
+      exit 1
+    fi
+    ;;
+esac
 
 if [[ "$DATABASE_URL" == *"amp;"* ]]; then
   echo "ERROR: DATABASE_URL contains HTML encoding"

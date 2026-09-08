@@ -1,4 +1,6 @@
 'use client';
+
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import EditProfileForm from './EditProfileForm';
 
@@ -7,6 +9,7 @@ function getInitials(email: string) {
 }
 
 export default function ProfilePage() {
+  const router = useRouter();
   const [email, setEmail] = useState('');
   const [userId, setUserId] = useState<string | null>(null);
 
@@ -21,7 +24,7 @@ export default function ProfilePage() {
     const token = getToken();
 
     if (!token) {
-      window.location.href = '/login';
+      router.replace('/login');
       return;
     }
 
@@ -51,7 +54,7 @@ export default function ProfilePage() {
     }
 
     fetchUser();
-  }, []);
+  }, [router]);
 
   const initials = getInitials(email);
 
@@ -87,7 +90,7 @@ export default function ProfilePage() {
 
             document.cookie = 'auth_token=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
 
-            window.location.href = '/login';
+            router.push('/login');
           }}
           className="w-full mt-6 py-2 rounded bg-red-500 text-white"
         >

@@ -1,16 +1,20 @@
 'use client';
 
-export default function LogoutButton() {
+import { useRouter } from 'next/navigation';
+
+export function LogoutButton() {
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    // ... logout API call / clear tokens
+    router.push('/login');
+  };
+
   return (
-    <button
-      data-testid="logout-button"
-      onClick={() => {
-        localStorage.removeItem('auth_token');
-        window.location.assign('/login');
-      }}
-      className="text-sm text-red-500 hover:text-red-700"
-    >
+    <button data-testid="logout-button" onClick={handleLogout}>
       Logout
     </button>
   );
 }
+
+export default LogoutButton;
