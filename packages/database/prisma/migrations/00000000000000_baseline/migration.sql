@@ -1,4 +1,3 @@
-◇ injected env (0) from ../../.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
 -- CreateSchema
 CREATE SCHEMA IF NOT EXISTS "public";
 
@@ -385,6 +384,28 @@ CREATE TABLE "ComplianceViolation" (
 );
 
 -- CreateTable
+CREATE TABLE "ComplianceAudit" (
+    "id" TEXT NOT NULL,
+    "framework" TEXT NOT NULL,
+    "score" DOUBLE PRECISION NOT NULL,
+    "findings" TEXT NOT NULL,
+    "generatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "ComplianceAudit_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "GovernanceMetric" (
+    "id" TEXT NOT NULL,
+    "key" TEXT NOT NULL,
+    "value" DOUBLE PRECISION NOT NULL,
+    "labels" TEXT,
+    "timestamp" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "GovernanceMetric_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
 CREATE TABLE "Experiment" (
     "id" TEXT NOT NULL,
     "name" TEXT NOT NULL,
@@ -580,6 +601,15 @@ CREATE INDEX "ComplianceViolation_createdAt_idx" ON "ComplianceViolation"("creat
 CREATE INDEX "ComplianceViolation_severity_idx" ON "ComplianceViolation"("severity");
 
 -- CreateIndex
+CREATE INDEX "ComplianceAudit_framework_idx" ON "ComplianceAudit"("framework");
+
+-- CreateIndex
+CREATE INDEX "ComplianceAudit_generatedAt_idx" ON "ComplianceAudit"("generatedAt");
+
+-- CreateIndex
+CREATE INDEX "GovernanceMetric_key_timestamp_idx" ON "GovernanceMetric"("key", "timestamp");
+
+-- CreateIndex
 CREATE INDEX "ExperimentVariant_experimentId_idx" ON "ExperimentVariant"("experimentId");
 
 -- CreateIndex
@@ -650,4 +680,3 @@ ALTER TABLE "ExperimentSample" ADD CONSTRAINT "ExperimentSample_variantId_fkey" 
 
 -- AddForeignKey
 ALTER TABLE "RefreshToken" ADD CONSTRAINT "RefreshToken_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
