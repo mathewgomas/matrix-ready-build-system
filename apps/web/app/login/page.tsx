@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import React, { useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 
@@ -7,6 +8,7 @@ import Link from 'next/link';
 const emptySubscribe = () => () => {};
 
 export default function LoginPage() {
+  const router = useRouter();
   // Returns false during SSR, true on client after hydration
   const isHydrated = useSyncExternalStore(
     emptySubscribe,
@@ -58,7 +60,7 @@ export default function LoginPage() {
       }
 
       // 3. Full navigation reload to ensure Next.js picks up cookies
-      window.location.href = '/dashboard';
+      router.push('/dashboard');
     } catch (err: unknown) {
       if (err instanceof Error) {
         setErrorMessage(err.message);

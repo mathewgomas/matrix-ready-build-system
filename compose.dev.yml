@@ -13,7 +13,7 @@ services:
     volumes:
       - .:/workspace
       - pnpm-store:/home/node/.local/share/pnpm/store
-    command: tail -f /dev/null
+    command: sh -c 'corepack pnpm dev'
 
   tempo:
     image: grafana/tempo:2.4.1
