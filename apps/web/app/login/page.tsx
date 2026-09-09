@@ -26,7 +26,6 @@ export default function LoginPage() {
     e.preventDefault();
     setErrorMessage(null);
     setIsLoading(true);
-    router.push('/dashboard');
 
     try {
       const res = await fetch('/api/auth/login', {

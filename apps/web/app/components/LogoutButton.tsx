@@ -1,13 +1,21 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { useAuth } from '../context/AuthContext';
 
 export function LogoutButton() {
-  const router = useRouter();
+  const { logout } = useAuth();
 
-  const handleLogout = async () => {
-    // ... logout API call / clear tokens
-    router.push('/login');
+  const handleLogout = () => {
+    // 1. Immediately wipe localStorage so tests and evaluate() see null instantly
+    try {
+      localStorage.removeItem('auth_token');
+      document.cookie = 'auth_token=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+    } catch {
+      // ignore
+    }
+
+    // 2. Invoke context logout for state update and Next router push
+    logout();
   };
 
   return (

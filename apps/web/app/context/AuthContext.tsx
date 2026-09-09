@@ -39,10 +39,18 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, [token]);
 
   const logout = () => {
-    setToken(null);
+    // Clear local storage
     localStorage.removeItem('auth_token');
+    localStorage.removeItem('user');
+
+    // Clear auth cookie
     document.cookie = 'auth_token=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
-    router.push('/login');
+
+    // Clear React auth state
+    setToken(null);
+
+    // Navigate to login
+    router.replace('/login');
   };
 
   return (

@@ -16,5 +16,4 @@ services:
       - 'host.docker.internal:host-gateway'
     volumes:
       - .:/workspace
-      - /workspace/node_modules
     command: sh -c 'corepack pnpm install --frozen-lockfile && corepack pnpm dev'

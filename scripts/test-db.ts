@@ -1,33 +1,21 @@
-import dotenv from 'dotenv';
-dotenv.config();
-
-import { Pool } from 'pg';
-import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient } from '@prisma/client';
-
-const connectionString = process.env.DATABASE_URL;
-
-if (!connectionString) {
-  console.error('❌ DATABASE_URL is missing!');
-  process.exit(1);
-}
-
-const pool = new Pool({
-  connectionString,
-  ssl: { rejectUnauthorized: false },
-});
-
-const adapter = new PrismaPg(pool);
-const prisma = new PrismaClient({ adapter });
+import 'dotenv/config';
+import { prisma } from '@repo/database';
 
 async function main() {
-  const result = await prisma.$queryRaw`SELECT 1;`;
-  console.log('✅ Connected using pg driver adapter:', result);
+  console.log('DATABASE_URL =', process.env.DATABASE_URL ? 'FOUND' : 'MISSING');
+
+  const result = await prisma.$queryRawUnsafe('SELECT 1 AS ok');
+
+  console.log('✅ Database connection successful');
+  console.log(result);
 }
 
 main()
-  .catch((err) => console.error('❌ Connection failed:', err))
+  .catch((error) => {
+    console.error('❌ Database connection failed');
+    console.error(error);
+    process.exit(1);
+  })
   .finally(async () => {
     await prisma.$disconnect();
-    await pool.end();
   });
