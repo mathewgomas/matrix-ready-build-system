@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import prisma from '../apps/api/src/lib/prisma.js';
 
@@ -5,10 +6,13 @@ async function main() {
   const hashedPassword = await bcrypt.hash('password123', 10);
 
   const freeUser = await prisma.user.upsert({
-    where: { email: 'admin@qualityops.io' },
-    update: { password: hashedPassword, plan: 'FREE' },
+    where: { email: 'free@demo.com' },
+    update: {
+      password: hashedPassword,
+      plan: 'FREE',
+    },
     create: {
-      email: 'admin@qualityops.io',
+      email: 'free@demo.com',
       password: hashedPassword,
       name: 'Free User',
       plan: 'FREE',
@@ -16,10 +20,13 @@ async function main() {
   });
 
   const proUser = await prisma.user.upsert({
-    where: { email: 'admin@qualityops.io' },
-    update: { password: hashedPassword, plan: 'PRO' },
+    where: { email: 'pro@demo.com' },
+    update: {
+      password: hashedPassword,
+      plan: 'PRO',
+    },
     create: {
-      email: 'admin@qualityops.io',
+      email: 'pro@demo.com',
       password: hashedPassword,
       name: 'Pro User',
       plan: 'PRO',
