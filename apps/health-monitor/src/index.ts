@@ -44,6 +44,10 @@ app.get('/history/latest', async (_request, reply) => {
 
 // 3. Export start function expected by the test suite
 export async function start(port = 3001) {
+  if (app.server.listening) {
+    return app;
+  }
+
   try {
     await app.listen({ port, host: '0.0.0.0' });
     console.log(`🩺 Health monitor service listening on port ${port}`);
@@ -58,6 +62,6 @@ export async function start(port = 3001) {
 }
 
 // Start standalone if not in test environment
-if (process.env.NODE_ENV !== 'test') {
+if (import.meta.main) {
   void start(Number(process.env.PORT) || 3001);
 }
