@@ -4,6 +4,8 @@ import { PrismaClient } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { trace, SpanStatusCode } from '@opentelemetry/api';
 
+export * from './repositories/governance.repository.js';
+
 const { Pool } = (pg as any).default || pg;
 
 const tracer = trace.getTracer('prisma');

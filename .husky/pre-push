@@ -7,6 +7,11 @@ pnpm ops:backup
 pnpm exec prettier --write .
 git add .
 
+# 3. Clean up lingering Next dev servers and locks on port 3001
+fuser -k 3001/tcp 2>/dev/null || true
+pkill -f "next dev" 2>/dev/null || true
+rm -rf apps/web/.next/dev
+
 pnpm quality
 
 pnpm validate

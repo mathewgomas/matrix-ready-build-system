@@ -91,7 +91,7 @@ export default function DashboardPage() {
               </div>
             </div>
             <div className="mt-4 flex justify-between text-[11px] text-neutral-500 border-t border-neutral-800/80 pt-3">
-              <span>Target: &lt; 350 ms</span>
+              <span>Target: {'<'} 350 ms</span>
               <span>Samples: {data?.performance?.samples ?? 0}</span>
             </div>
           </div>
@@ -119,7 +119,7 @@ export default function DashboardPage() {
               </div>
             </div>
             <div className="mt-4 flex justify-between text-[11px] text-neutral-500 border-t border-neutral-800/80 pt-3">
-              <span>Target: &lt; 0.10%</span>
+              <span>Target: {'<'} 0.10%</span>
               <span>Total Reqs: {data?.performance?.totalRequests ?? 0}</span>
             </div>
           </div>

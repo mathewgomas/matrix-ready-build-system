@@ -100,7 +100,7 @@ export default function ReleasesPage() {
               </div>
             </div>
             <div className="mt-4 flex justify-between text-[11px] text-neutral-500 border-t border-neutral-800/80 pt-3">
-              <span>Target: &lt; 35</span>
+              <span>Target: {'<'} 35</span>
               <span>Weighted Multi-Factor</span>
             </div>
           </div>
@@ -114,7 +114,7 @@ export default function ReleasesPage() {
                   (data?.metrics.flakinessIndex ?? 0) > 2 ? 'text-amber-400' : 'text-emerald-400'
                 }`}
               >
-                Target &lt; 2.0%
+                Target {'<'} 2.0%
               </span>
             </div>
             <p className="mt-2 text-2xl font-semibold text-white tracking-tight">

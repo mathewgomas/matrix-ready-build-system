@@ -154,7 +154,7 @@ export default function AiQualityPage() {
           <div className="text-2xl font-extrabold text-emerald-400">
             {metrics ? `${metrics.groundingAccuracy}%` : '---'}
           </div>
-          <span className="text-[11px] text-slate-500 mt-1 block">Target: &gt; 95.0%</span>
+          <span className="text-[11px] text-slate-500 mt-1 block">Target: {'>'} 95.0%</span>
         </div>
 
         <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800/80">
@@ -162,7 +162,7 @@ export default function AiQualityPage() {
           <div className="text-2xl font-extrabold text-amber-400">
             {metrics ? `${metrics.hallucinationRate}%` : '---'}
           </div>
-          <span className="text-[11px] text-slate-500 mt-1 block">Target: &lt; 5.0%</span>
+          <span className="text-[11px] text-slate-500 mt-1 block">Target: {'<'} 5.0%</span>
         </div>
 
         <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800/80">

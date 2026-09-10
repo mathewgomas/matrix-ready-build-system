@@ -69,7 +69,8 @@
     "test:api": "pnpm --filter api test",
     "test:web": "pnpm --filter web test",
     "test:health": "pnpm --filter health-monitor test",
-    "test:e2e": "playwright test",
+    "pretest:e2e": "fuser -k 3001/tcp 2>/dev/null || true; rm -rf apps/web/.next/dev",
+    "test:e2e": "pnpm pretest:e2e && playwright test --project=free --project=pro",
     "auth:free": "playwright test --project=setup-free",
     "auth:pro": "playwright test --project=setup-pro",
     "auth:refresh": "pnpm auth:free && pnpm auth:pro",
@@ -79,6 +80,7 @@
     "typecheck:api": "tsc -p apps/api --noEmit",
     "lint": "pnpm --filter web lint && pnpm --filter api lint",
     "typecheck": "pnpm run typecheck:web && pnpm run typecheck:api",
+    "check:all": "bash scripts/check-html-artifacts.sh && pnpm format:check && pnpm lint && pnpm typecheck && pnpm -r run test",
     "release:pr": "./scripts/release-pr.sh",
     "prepare": "husky"
   },

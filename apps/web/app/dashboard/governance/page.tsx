@@ -127,7 +127,7 @@ export default function GovernanceDashboardPage() {
             {data ? `${data.complianceScorePct}%` : '---'}
           </div>
           <span className="text-[11px] text-slate-500 mt-1 block">
-            Enterprise Baseline: &gt; 95%
+            Enterprise Baseline: {'>'} 95%
           </span>
         </div>
 

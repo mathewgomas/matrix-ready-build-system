@@ -151,7 +151,7 @@ export default function ReliabilityPage() {
           <div className="text-2xl font-extrabold text-emerald-400">
             {data ? `${data.overallAvailability}%` : '---'}
           </div>
-          <span className="text-[11px] text-slate-500 mt-1 block">Global Target: &gt; 99.90%</span>
+          <span className="text-[11px] text-slate-500 mt-1 block">Global Target: {'>'} 99.90%</span>
         </div>
 
         <div className="p-5 rounded-xl bg-slate-900/70 border border-slate-800/80">
@@ -160,7 +160,7 @@ export default function ReliabilityPage() {
             {data ? `${data.mttrMinutes} min` : '---'}
           </div>
           <span className="text-[11px] text-slate-500 mt-1 block">
-            Industry Benchmark: &lt; 30 min
+            Industry Benchmark: {'<'} 30 min
           </span>
         </div>
 

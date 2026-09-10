@@ -120,7 +120,7 @@ export default function FinOpsDashboardPage() {
           <div className="text-2xl font-extrabold text-emerald-400">
             {data ? `$${data.avgCostPerInferenceUsd.toFixed(4)}` : '---'}
           </div>
-          <span className="text-[11px] text-slate-500 mt-1 block">Benchmark: &lt; $0.0050</span>
+          <span className="text-[11px] text-slate-500 mt-1 block">Benchmark: {'<'} $0.0050</span>
         </div>
 
         <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800/80">

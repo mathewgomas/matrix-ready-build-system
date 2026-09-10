@@ -73,7 +73,7 @@ export default function QualityCenterPage() {
                 <h3 className="text-sm font-medium text-neutral-400">
                   Mean Time to Resolve (MTTR)
                 </h3>
-                <span className="text-xs font-semibold text-emerald-400">Target &lt; 45m</span>
+                <span className="text-xs font-semibold text-emerald-400">Target {'<'} 45m</span>
               </div>
               <div className="mt-2 flex items-baseline justify-between">
                 <p className="text-2xl font-semibold text-white tracking-tight">
@@ -103,7 +103,7 @@ export default function QualityCenterPage() {
                   (data?.metrics.defectEscapeRate ?? 0) > 5 ? 'text-rose-400' : 'text-emerald-400'
                 }`}
               >
-                Target &lt; 3.0%
+                Target {'<'} 3.0%
               </span>
             </div>
             <p className="mt-2 text-2xl font-semibold text-white tracking-tight">
@@ -119,7 +119,7 @@ export default function QualityCenterPage() {
           <div className="rounded-xl border border-neutral-800 bg-neutral-900/70 p-5 shadow-sm">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-medium text-neutral-400">Bug Reopen Rate</h3>
-              <span className="text-xs font-semibold text-emerald-400">Target &lt; 5.0%</span>
+              <span className="text-xs font-semibold text-emerald-400">Target {'<'} 5.0%</span>
             </div>
             <p className="mt-2 text-2xl font-semibold text-white tracking-tight">
               {isLoading && !data ? '--' : `${data?.metrics.bugReopenRate}%`}

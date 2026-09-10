@@ -66,7 +66,7 @@ export default function AIQualityPage() {
               </div>
             </div>
             <div className="mt-4 flex justify-between text-[11px] text-neutral-500 border-t border-neutral-800/80 pt-3">
-              <span>Target: &lt; 400 ms</span>
+              <span>Target: {'<'} 400 ms</span>
               <span>Throughput: {data?.metrics.avgThroughputTps ?? 0} tps</span>
             </div>
           </div>
@@ -82,7 +82,7 @@ export default function AIQualityPage() {
                     : 'text-emerald-400'
                 }`}
               >
-                Target &lt; 2.0%
+                Target {'<'} 2.0%
               </span>
             </div>
             <p className="mt-2 text-2xl font-semibold text-white tracking-tight">
@@ -104,7 +104,7 @@ export default function AIQualityPage() {
               {isLoading && !data ? '--' : `${data?.metrics.hallucinationRate}%`}
             </p>
             <div className="mt-4 flex justify-between text-[11px] text-neutral-500 border-t border-neutral-800/80 pt-3">
-              <span>Target: &lt; 3.0%</span>
+              <span>Target: {'<'} 3.0%</span>
               <span>Fallback Rate: {data?.metrics.fallbackRate ?? 0}%</span>
             </div>
           </div>
