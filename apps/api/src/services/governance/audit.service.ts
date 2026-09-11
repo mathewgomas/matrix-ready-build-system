@@ -9,6 +9,10 @@ export class AuditService {
     return governanceRepository.listAudits();
   }
 
+  async getAudit(id: string) {
+    return governanceRepository.getAudit(id);
+  }
+
   async latestAudit(framework: string) {
     return governanceRepository.getLatestAudit(framework);
   }

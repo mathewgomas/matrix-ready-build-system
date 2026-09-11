@@ -5,6 +5,8 @@ import { getPrometheusMetrics } from './services/metrics.service.js';
 import cookieParser from 'cookie-parser';
 import express from 'express';
 import cors from 'cors';
+import helmet from 'helmet';
+import rateLimit from 'express-rate-limit';
 import authRouter from './routes/auth.routes.js';
 import userRouter from './routes/user.routes.js';
 import { executiveRouter } from './routes/executive.routes.js';
@@ -17,25 +19,35 @@ import { finopsRouter } from './routes/finops.routes.js';
 import { governanceRouter } from './routes/governance.routes.js';
 import { experimentsRouter } from './routes/experiments.routes.js';
 import { httpMetricsMiddleware } from './metrics.js';
+import { complianceAutomationService } from './services/governance/compliance-automation.service.js';
 
-const app = express();
+export const app = express();
 app.set('trust proxy', 1);
 const PORT = Number(process.env.PORT) || 4000;
 
+// Security & Observability Middleware Pipeline
+app.use(helmet());
 app.use(tracingMiddleware);
 app.use(finopsMiddleware);
 app.use(cors({ origin: true, credentials: true }));
-app.use(express.json());
+app.use(express.json({ limit: '500kb' }));
 app.use(cookieParser());
 app.use(httpMetricsMiddleware);
-app.use(tracingMiddleware);
-app.use(finopsMiddleware);
 
+// Rate Limiter
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 300,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { success: false, error: 'Too many requests. Please try again later.' },
+});
+app.use('/api', apiLimiter);
+
+// Health & Telemetry
 app.get('/health', (_req, res) => {
   res.json({ status: 'healthy', timestamp: new Date().toISOString() });
 });
-
-app.use('/api/auth', authRouter);
 
 app.get('/metrics', async (_req, res) => {
   try {
@@ -45,6 +57,9 @@ app.get('/metrics', async (_req, res) => {
     res.status(500).send(String(err));
   }
 });
+
+// Route Handlers
+app.use('/api/auth', authRouter);
 app.use('/api/users', userRouter);
 app.use('/api/executive', executiveRouter);
 app.use('/api/quality', qualityRouter);
@@ -56,8 +71,13 @@ app.use('/api/finops', finopsRouter);
 app.use('/api/governance', governanceRouter);
 app.use('/api/experiments', experimentsRouter);
 
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`[API] Server running on http://localhost:${PORT}`);
-});
+// Start Server only when executed directly (not when imported in tests)
+if (process.env.NODE_ENV !== 'test') {
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`[API] Server running on http://localhost:${PORT}`);
+    // Start 6-hour recurring compliance audit & SLA breach sweep
+    complianceAutomationService.startScheduler();
+  });
+}
 
 export default app;
