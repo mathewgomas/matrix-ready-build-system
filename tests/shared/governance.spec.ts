@@ -1,42 +1,44 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('AI Governance & Compliance Dashboard', () => {
-  test('renders Governance header, compliance score, and policy cards', async ({ page }) => {
+  test.beforeEach(async ({ page }) => {
     await page.goto('/dashboard/governance');
-
-    await expect(page.locator('h1:has-text("AI Governance & Compliance")')).toBeVisible({
-      timeout: 10000,
-    });
-
-    await expect(page.locator('text=Compliance Score')).toBeVisible();
-    await expect(page.locator('text=PII Interceptions')).toBeVisible();
-    await expect(page.locator('text=Active Policies')).toBeVisible();
-    await expect(page.locator('text=Flagged for Review')).toBeVisible();
   });
 
-  test('renders active policies list and prompt review queue', async ({ page }) => {
-    await page.goto('/dashboard/governance');
+  test('displays core metrics, active policies, and review queue', async ({ page }) => {
+    // 1. Verify headers & scheduler status
+    await expect(page.getByRole('heading', { name: /AI Governance & Compliance/i })).toBeVisible();
+    await expect(page.getByText(/Scheduler: Active/i)).toBeVisible();
 
-    await expect(page.locator('text=Active Governance Policies')).toBeVisible({ timeout: 10000 });
-    await expect(page.locator('text=Prompt Review & Risk Queue')).toBeVisible();
+    // 2. Verify metric KPI cards
+    await expect(page.getByText('Compliance Score')).toBeVisible();
+    await expect(page.getByText('PII Interceptions')).toBeVisible();
+    await expect(page.getByText('Active Policies')).toBeVisible();
+    await expect(page.getByText('Flagged for Review')).toBeVisible();
+
+    // 3. Verify seeded baseline policies
+    await expect(page.getByText('Automated PII Masking & Redaction')).toBeVisible();
+    await expect(page.getByText('System Prompt Injection Shield')).toBeVisible();
   });
 
-  test('renders recent policy violations table', async ({ page }) => {
-    await page.goto('/dashboard/governance');
+  test('triggers compliance sweep and displays notification', async ({ page }) => {
+    const sweepBtn = page.getByRole('button', { name: /Trigger Compliance Sweep/i });
+    await expect(sweepBtn).toBeEnabled();
+    await sweepBtn.click();
 
-    await expect(page.locator('text=Recent Policy Violations & Audit Mitigations')).toBeVisible({
-      timeout: 10000,
-    });
-    await expect(page.locator('th:has-text("Policy")')).toBeVisible();
-    await expect(page.locator('th:has-text("Violation Type")')).toBeVisible();
+    // Verify completion notice banner
+    await expect(page.getByText(/Sweep completed in/i)).toBeVisible({ timeout: 10000 });
   });
 
-  test('shows refresh action button and triggers telemetry update', async ({ page }) => {
-    await page.goto('/dashboard/governance');
+  test('generates and downloads audit evidence package', async ({ page }) => {
+    const generateBtn = page.getByRole('button', { name: /Generate & Export Report/i });
+    await expect(generateBtn).toBeEnabled();
 
-    const refreshBtn = page.locator('button:has-text("Refresh Governance Telemetry")');
-    await expect(refreshBtn).toBeVisible();
-    await refreshBtn.click();
-    await expect(refreshBtn).toBeEnabled();
+    // Intercept client file download event
+    const downloadPromise = page.waitForEvent('download');
+    await generateBtn.click();
+    const download = await downloadPromise;
+
+    expect(download.suggestedFilename()).toMatch(/^audit-soc2-\d+\.md$/);
   });
 });
