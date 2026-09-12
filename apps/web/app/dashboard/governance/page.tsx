@@ -1,229 +1,52 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import type { GovernancePolicy, PromptReview, ComplianceViolation } from '@repo/schemas';
-
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
-
-interface DashboardMetrics {
-  complianceScorePct: number;
-  piiViolationsCount: number;
-  activePoliciesCount: number;
-  flaggedPromptsCount: number;
-}
-
-interface AuditRecord {
-  id: string;
-  framework: string;
-  score: number;
-  findings: string;
-  generatedAt?: string;
-  createdAt?: string;
-}
-
-interface AutomationStatus {
-  active: boolean;
-  lastRun: {
-    timestamp: string;
-    frameworksAudited: string[];
-    staleReviewsFlagged: number;
-    metricsRecorded: number;
-    durationMs: number;
-  } | null;
-}
+import { useGovernance, type AuditEventItem } from '../../../lib/useGovernance';
+import { generateGovernanceReport } from '../../../lib/api';
 
 type ComplianceFramework = 'SOC2' | 'GDPR' | 'HIPAA' | 'NIST_AI_RMF' | 'ISO27001';
 type ExportFormat = 'json' | 'csv' | 'markdown';
 
 export default function GovernanceDashboardPage() {
-  const [policies, setPolicies] = useState<GovernancePolicy[]>([]);
-  const [reviews, setReviews] = useState<PromptReview[]>([]);
-  const [violations, setViolations] = useState<ComplianceViolation[]>([]);
-  const [audits, setAudits] = useState<AuditRecord[]>([]);
-  const [metrics, setMetrics] = useState<DashboardMetrics>({
-    complianceScorePct: 98,
-    piiViolationsCount: 0,
-    activePoliciesCount: 0,
-    flaggedPromptsCount: 0,
-  });
-  const [automationStatus, setAutomationStatus] = useState<AutomationStatus | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
-  const [sweepNotice, setSweepNotice] = useState<string | null>(null);
-  const [actionInProgress, setActionInProgress] = useState<string | null>(null);
-  const [isSweeping, setIsSweeping] = useState<boolean>(false);
-  const [refreshKey, setRefreshKey] = useState<number>(0);
+  const {
+    policies,
+    reviews,
+    violations,
+    audits,
+    auditEvents,
+    auditMeta,
+    metrics,
+    automationStatus,
+    loading,
+    error,
+    sweepNotice,
+    setSweepNotice,
+    actionInProgress,
+    isSweeping,
+    refresh,
+    togglePolicy,
+    reviewPrompt,
+    runSweep,
+    severityFilter,
+    setSeverityFilter,
+    actionFilter,
+    setActionFilter,
+    setAuditPage,
+  } = useGovernance();
 
   // Audit generator state
   const [selectedFramework, setSelectedFramework] = useState<ComplianceFramework>('SOC2');
   const [selectedFormat, setSelectedFormat] = useState<ExportFormat>('markdown');
   const [isGeneratingAudit, setIsGeneratingAudit] = useState<boolean>(false);
-
-  useEffect(() => {
-    let isMounted = true;
-
-    async function loadData() {
-      try {
-        const [policiesRes, reviewsRes, violationsRes, countsRes, auditsRes, autoRes] =
-          await Promise.all([
-            fetch(`${API_BASE}/api/governance/policies`),
-            fetch(`${API_BASE}/api/governance/reviews/pending`),
-            fetch(`${API_BASE}/api/governance/violations`),
-            fetch(`${API_BASE}/api/governance/violations/counts`),
-            fetch(`${API_BASE}/api/governance/audits`),
-            fetch(`${API_BASE}/api/governance/automation/status`),
-          ]);
-
-        if (!policiesRes.ok || !reviewsRes.ok || !violationsRes.ok) {
-          throw new Error('Failed to retrieve governance data feeds');
-        }
-
-        const policiesData = await policiesRes.json();
-        const reviewsData = await reviewsRes.json();
-        const violationsData = await violationsRes.json();
-        const countsData = countsRes.ok ? await countsRes.json() : [];
-        const auditsData = auditsRes.ok ? await auditsRes.json() : [];
-        const autoData = autoRes.ok ? await autoRes.json() : null;
-
-        if (!isMounted) return;
-
-        const rawPolicies: GovernancePolicy[] = Array.isArray(policiesData)
-          ? policiesData
-          : (policiesData.data ?? []);
-        const rawReviews: PromptReview[] = Array.isArray(reviewsData)
-          ? reviewsData
-          : (reviewsData.data ?? []);
-        const rawViolations: ComplianceViolation[] = Array.isArray(violationsData)
-          ? violationsData
-          : (violationsData.data ?? []);
-        const rawAudits: AuditRecord[] = Array.isArray(auditsData)
-          ? auditsData
-          : (auditsData.data ?? []);
-
-        setPolicies(rawPolicies);
-        setReviews(rawReviews);
-        setViolations(rawViolations);
-        setAudits(rawAudits);
-        if (autoData) {
-          setAutomationStatus(autoData);
-        }
-
-        const totalViolations = Array.isArray(countsData)
-          ? countsData.reduce(
-              (acc: number, cur: { _count?: { id?: number } }) => acc + (cur._count?.id || 0),
-              0
-            )
-          : rawViolations.length;
-
-        const activePolicies = rawPolicies.filter((p) => p.isEnabled).length;
-
-        setMetrics({
-          complianceScorePct: Math.max(70, 100 - totalViolations * 2),
-          piiViolationsCount: totalViolations,
-          activePoliciesCount: activePolicies,
-          flaggedPromptsCount: rawReviews.length,
-        });
-        setError(null);
-      } catch (err: unknown) {
-        if (isMounted) {
-          setError(err instanceof Error ? err.message : 'Unknown telemetry error');
-        }
-      } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
-      }
-    }
-
-    void loadData();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [refreshKey]);
-
-  const handleRefresh = () => {
-    setLoading(true);
-    setRefreshKey((prev) => prev + 1);
-  };
-
-  const handleTriggerManualSweep = async () => {
-    try {
-      setIsSweeping(true);
-      setError(null);
-      setSweepNotice(null);
-
-      const res = await fetch(`${API_BASE}/api/governance/automation/run`, {
-        method: 'POST',
-      });
-
-      if (!res.ok) throw new Error('Compliance automation sweep failed');
-      const data = await res.json();
-      const sweep = data.result;
-
-      setSweepNotice(
-        `Sweep completed in ${sweep.durationMs}ms: ${sweep.frameworksAudited.length} frameworks audited, ${sweep.staleReviewsFlagged} SLA breaches flagged, ${sweep.metricsRecorded} metric points saved.`
-      );
-      setRefreshKey((prev) => prev + 1);
-    } catch (err) {
-      console.error(err);
-      setError(err instanceof Error ? err.message : 'Sweep execution error');
-    } finally {
-      setIsSweeping(false);
-    }
-  };
-
-  const handleReview = async (id: string, action: 'approve' | 'reject') => {
-    try {
-      setActionInProgress(id);
-      const res = await fetch(`${API_BASE}/api/governance/reviews/${id}/${action}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ reviewerEmail: 'auditor@demo.com' }),
-      });
-
-      if (!res.ok) throw new Error(`Failed to ${action} prompt review`);
-      setRefreshKey((prev) => prev + 1);
-    } catch (err) {
-      console.error(err);
-      setError(err instanceof Error ? err.message : 'Action failed');
-    } finally {
-      setActionInProgress(null);
-    }
-  };
-
-  const handleTogglePolicy = async (policy: GovernancePolicy) => {
-    try {
-      setActionInProgress(policy.id);
-      const res = await fetch(`${API_BASE}/api/governance/policies/${policy.id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...policy, isEnabled: !policy.isEnabled }),
-      });
-
-      if (!res.ok) throw new Error('Failed to update policy status');
-      setRefreshKey((prev) => prev + 1);
-    } catch (err) {
-      console.error(err);
-      setError(err instanceof Error ? err.message : 'Failed to update policy');
-    } finally {
-      setActionInProgress(null);
-    }
-  };
+  const [localError, setLocalError] = useState<string | null>(null);
 
   const handleGenerateAndExportReport = async () => {
     try {
       setIsGeneratingAudit(true);
-      setError(null);
+      setLocalError(null);
 
-      const genRes = await fetch(`${API_BASE}/api/governance/audits/generate`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ framework: selectedFramework }),
-      });
-
-      if (!genRes.ok) throw new Error('Failed to generate audit report on server');
-      const generatedReport = await genRes.json();
+      const generatedReport = await generateGovernanceReport(selectedFramework);
 
       let fileContent: string;
       let extension = 'txt';
@@ -276,10 +99,10 @@ export default function GovernanceDashboardPage() {
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
 
-      setRefreshKey((prev) => prev + 1);
+      await refresh();
     } catch (err) {
       console.error(err);
-      setError(err instanceof Error ? err.message : 'Audit generation failed');
+      setLocalError(err instanceof Error ? err.message : 'Audit generation failed');
     } finally {
       setIsGeneratingAudit(false);
     }
@@ -323,7 +146,7 @@ export default function GovernanceDashboardPage() {
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
-            onClick={() => void handleTriggerManualSweep()}
+            onClick={() => void runSweep()}
             disabled={isSweeping || loading}
             className="px-3.5 py-2 rounded-lg bg-indigo-600/20 border border-indigo-500/40 hover:bg-indigo-600/30 text-indigo-300 text-xs font-semibold transition flex items-center gap-2 disabled:opacity-50"
           >
@@ -332,7 +155,7 @@ export default function GovernanceDashboardPage() {
 
           <button
             type="button"
-            onClick={handleRefresh}
+            onClick={() => void refresh()}
             disabled={loading || isSweeping}
             className="px-3.5 py-2 rounded-lg bg-slate-900 border border-slate-800 hover:bg-slate-800 text-slate-300 text-xs font-semibold transition flex items-center gap-2"
           >
@@ -354,9 +177,9 @@ export default function GovernanceDashboardPage() {
         </div>
       )}
 
-      {error && (
+      {(error || localError) && (
         <div className="p-4 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-300 text-sm">
-          Telemetry Error: {error}
+          Telemetry Error: {error || localError}
         </div>
       )}
 
@@ -510,7 +333,7 @@ export default function GovernanceDashboardPage() {
                   </span>
                   <button
                     type="button"
-                    onClick={() => void handleTogglePolicy(pol)}
+                    onClick={() => void togglePolicy(pol)}
                     disabled={actionInProgress === pol.id}
                     className={`px-2 py-1 rounded text-[10px] font-semibold border transition ${
                       pol.isEnabled
@@ -566,7 +389,7 @@ export default function GovernanceDashboardPage() {
                     <div className="flex gap-2">
                       <button
                         type="button"
-                        onClick={() => void handleReview(rev.id, 'approve')}
+                        onClick={() => void reviewPrompt(rev.id, 'approve')}
                         disabled={actionInProgress === rev.id}
                         className="px-2.5 py-1 rounded bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 text-[11px] font-semibold transition"
                       >
@@ -574,7 +397,7 @@ export default function GovernanceDashboardPage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => void handleReview(rev.id, 'reject')}
+                        onClick={() => void reviewPrompt(rev.id, 'reject')}
                         disabled={actionInProgress === rev.id}
                         className="px-2.5 py-1 rounded bg-rose-600/20 hover:bg-rose-600/30 text-rose-400 text-[11px] font-semibold transition"
                       >
@@ -593,10 +416,24 @@ export default function GovernanceDashboardPage() {
 
       {/* Compliance Violations Table */}
       <div className="rounded-xl border border-slate-800/80 bg-slate-900/50 overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-800/80">
+        <div className="px-5 py-4 border-b border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <h2 className="font-semibold text-slate-200 text-sm">
             Recent Policy Violations &amp; Audit Mitigations
           </h2>
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-slate-400">Severity:</span>
+            <select
+              value={severityFilter}
+              onChange={(e) => setSeverityFilter(e.target.value)}
+              className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-200 font-mono focus:outline-none focus:border-indigo-500"
+            >
+              <option value="ALL">All Severities</option>
+              <option value="CRITICAL">CRITICAL</option>
+              <option value="HIGH">HIGH</option>
+              <option value="MEDIUM">MEDIUM</option>
+              <option value="LOW">LOW</option>
+            </select>
+          </div>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs text-slate-300">
@@ -613,7 +450,7 @@ export default function GovernanceDashboardPage() {
               {violations.length === 0 && !loading && (
                 <tr>
                   <td colSpan={5} className="py-6 text-center text-slate-500 text-xs">
-                    No violations recorded. System is healthy.
+                    No violations recorded for this filter. System is healthy.
                   </td>
                 </tr>
               )}
@@ -639,6 +476,99 @@ export default function GovernanceDashboardPage() {
             </tbody>
           </table>
         </div>
+      </div>
+
+      {/* Audit Events Explorer Panel */}
+      <div className="rounded-xl border border-slate-800/80 bg-slate-900/50 overflow-hidden">
+        <div className="px-5 py-4 border-b border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 className="font-semibold text-slate-200 text-sm">Audit Event Log Explorer</h2>
+            <p className="text-xs text-slate-400 mt-0.5">
+              Immutable telemetry log for regulatory compliance and forensics.
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-slate-400">Action:</span>
+            <select
+              value={actionFilter}
+              onChange={(e) => {
+                setActionFilter(e.target.value);
+                setAuditPage(1);
+              }}
+              className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-200 font-mono focus:outline-none focus:border-indigo-500"
+            >
+              <option value="ALL">All Actions</option>
+              <option value="PII_REDACTED">PII_REDACTED</option>
+              <option value="POLICY_OVERRIDE">POLICY_OVERRIDE</option>
+              <option value="ACCESS_DENIED">ACCESS_DENIED</option>
+              <option value="MODEL_SWITCH">MODEL_SWITCH</option>
+            </select>
+          </div>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs text-slate-300">
+            <thead className="bg-slate-950/60 text-slate-400 uppercase font-mono text-[10px] tracking-wider border-b border-slate-800/80">
+              <tr>
+                <th className="py-3 px-4">Action</th>
+                <th className="py-3 px-4">Actor</th>
+                <th className="py-3 px-4">Resource</th>
+                <th className="py-3 px-4">IP Address</th>
+                <th className="py-3 px-4">Timestamp</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-800/60">
+              {auditEvents.length === 0 && !loading && (
+                <tr>
+                  <td colSpan={5} className="py-6 text-center text-slate-500 text-xs">
+                    No audit events found.
+                  </td>
+                </tr>
+              )}
+              {auditEvents.map((evt: AuditEventItem) => (
+                <tr key={evt.id} className="hover:bg-slate-800/30 transition font-mono">
+                  <td className="py-3 px-4">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-500/10 text-indigo-400 border border-indigo-500/30">
+                      {evt.action}
+                    </span>
+                  </td>
+                  <td className="py-3 px-4 text-slate-300">{evt.actorEmail}</td>
+                  <td className="py-3 px-4 text-sky-400">{evt.resource}</td>
+                  <td className="py-3 px-4 text-slate-500">{evt.ipAddress || 'internal'}</td>
+                  <td className="py-3 px-4 text-slate-400">
+                    {new Date(evt.createdAt).toLocaleString()}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Pagination Controls */}
+        {auditMeta.totalPages > 1 && (
+          <div className="px-5 py-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+            <span>
+              Page {auditMeta.page} of {auditMeta.totalPages} ({auditMeta.total} total events)
+            </span>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setAuditPage((p) => Math.max(1, p - 1))}
+                disabled={auditMeta.page <= 1}
+                className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40"
+              >
+                Previous
+              </button>
+              <button
+                type="button"
+                onClick={() => setAuditPage((p) => Math.min(auditMeta.totalPages, p + 1))}
+                disabled={auditMeta.page >= auditMeta.totalPages}
+                className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
