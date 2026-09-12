@@ -403,7 +403,13 @@ async function seedGovernance() {
   await prisma.governancePolicy.deleteMany({});
 
   const org = await prisma.organization.findFirst();
-  const orgId = org ? org.id : 'demo-org-id';
+
+  if (!org) {
+    console.log('No organization found, skipping audit events');
+    return;
+  }
+
+  const orgId = org.id;
 
   // 1. Governance Policies
   const polPii = await prisma.governancePolicy.create({
@@ -618,3 +624,20 @@ async function seedExperiments() {
 }
 
 seedExperiments().catch((e) => console.error(e));
+
+async function runSeeds() {
+  await main();
+  await seedBilling();
+  await seedReliability();
+  await seedGovernance();
+  await seedExperiments();
+}
+
+runSeeds()
+  .catch((e) => {
+    console.error('❌ Seeding error:', e);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });

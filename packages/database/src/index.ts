@@ -80,8 +80,7 @@ const globalForPrisma = globalThis as unknown as {
 };
 
 const connectionString =
-  process.env.DATABASE_URL ||
-  'postgresql://postgres:postgres@localhost:5432/matrix_zqsq?schema=public';
+  process.env.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5432/dev_db?schema=public';
 
 const pool =
   globalForPrisma.pool ??

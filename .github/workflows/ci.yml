@@ -131,8 +131,7 @@ jobs:
       - name: Push Prisma Schema & Seed
         run: |
           pnpm --filter @repo/database exec prisma db push
-          pnpm --filter @repo/database exec tsx prisma/seed.ts
-          node packages/database/prisma/seed-metrics.js
+          pnpm --filter @repo/database run seed:all
 
       - name: Build Web & API Artifacts
         run: pnpm build

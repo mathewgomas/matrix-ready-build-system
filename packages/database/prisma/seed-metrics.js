@@ -5,7 +5,7 @@ import pg from 'pg';
 const Pool = pg.Pool || pg.default?.Pool;
 
 const connectionString =
-  process.env.DATABASE_URL || 'postgresql://postgres:postgres@postgres:5432/dev_db?schema=public';
+  process.env.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5432/dev_db?schema=public';
 
 const pool = new Pool({ connectionString });
 const adapter = new PrismaPg(pool);

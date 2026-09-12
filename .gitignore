@@ -49,6 +49,14 @@ artifacts/
 # Generated Prisma client
 packages/database/src/generated/
 
+# Prisma agent skills
+packages/database/.agents/
+
+# AI agent tooling
+packages/database/.claude/
+packages/database/.windsurf/
+packages/database/skills-lock.json
+
 # Ignore all session JSON files inside playwright/.auth
 playwright/.auth/*.json
 

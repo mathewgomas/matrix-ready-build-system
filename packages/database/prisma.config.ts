@@ -7,7 +7,7 @@ import { defineConfig } from 'prisma/config';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
-const fallbackUrl = 'postgresql://postgres:postgres@localhost:5432/matrix_zqsq?schema=public';
+const fallbackUrl = 'postgresql://postgres:postgres@localhost:5432/dev_db?schema=public';
 
 export default defineConfig({
   schema: './prisma/schema.prisma',

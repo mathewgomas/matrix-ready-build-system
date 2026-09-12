@@ -4,6 +4,7 @@ logs
 coverage
 dist
 build
+.next
 
 journals/weekly/*.pdf
 
@@ -13,3 +14,5 @@ apps/web/next-env.d.ts
 packages/database/src/generated/
 
 packages/database/src/generated/
+
+packages/database/.agents
