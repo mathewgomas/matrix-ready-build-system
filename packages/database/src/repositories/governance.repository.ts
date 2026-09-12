@@ -1,5 +1,22 @@
 import { prisma } from '../index.js';
 
+export interface CreateAuditEventInput {
+  orgId: string;
+  actorEmail: string;
+  action: string;
+  resource: string;
+  metadata?: string | null;
+  ipAddress?: string | null;
+}
+
+export interface ListAuditEventsQuery {
+  actor?: string;
+  action?: string;
+  orgId?: string;
+  page?: number;
+  limit?: number;
+}
+
 export interface CreatePromptReviewInput {
   promptPreview: string;
   modelRequested: string;
@@ -334,6 +351,52 @@ export class GovernanceRepository {
       orderBy: {
         timestamp: 'asc',
       },
+    });
+  }
+
+  async createAuditEvent(data: CreateAuditEventInput) {
+    return prisma.auditEvent.create({
+      data,
+    });
+  }
+
+  async listAuditEvents(query?: ListAuditEventsQuery) {
+    const page = Math.max(Number(query?.page) || 1, 1);
+    const limit = Math.min(Math.max(Number(query?.limit) || 25, 1), 100);
+    const skip = (page - 1) * limit;
+
+    const where: any = {};
+
+    if (query?.actor) where.actorEmail = query.actor;
+    if (query?.action) where.action = query.action;
+    if (query?.orgId) where.orgId = query.orgId;
+
+    const [total, events] = await Promise.all([
+      prisma.auditEvent.count({ where }),
+      prisma.auditEvent.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: {
+          createdAt: 'desc',
+        },
+      }),
+    ]);
+
+    return {
+      events,
+      meta: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
+  }
+
+  async getAuditEvent(id: string) {
+    return prisma.auditEvent.findUnique({
+      where: { id },
     });
   }
 }

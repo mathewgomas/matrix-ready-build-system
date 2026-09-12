@@ -1,4 +1,9 @@
-import { governanceRepository, type CreateAuditInput } from '@repo/database';
+import {
+  governanceRepository,
+  type CreateAuditInput,
+  type CreateAuditEventInput,
+  type ListAuditEventsQuery,
+} from '@repo/database';
 
 export class AuditService {
   async createAudit(data: CreateAuditInput) {
@@ -15,6 +20,19 @@ export class AuditService {
 
   async latestAudit(framework: string) {
     return governanceRepository.getLatestAudit(framework);
+  }
+
+  // Audit Events
+  async listAuditEvents(query?: ListAuditEventsQuery) {
+    return governanceRepository.listAuditEvents(query);
+  }
+
+  async getAuditEvent(id: string) {
+    return governanceRepository.getAuditEvent(id);
+  }
+
+  async recordAuditEvent(data: CreateAuditEventInput) {
+    return governanceRepository.createAuditEvent(data);
   }
 }
 

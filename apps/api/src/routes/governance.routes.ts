@@ -306,6 +306,42 @@ governanceRouter.get('/audits/:id/export', async (req: Request, res: Response) =
 });
 
 // ============================================================================
+// AUDIT EVENTS
+// ============================================================================
+
+// GET /api/governance/audit-events
+governanceRouter.get('/audit-events', async (req: Request, res: Response) => {
+  try {
+    const { actor, action, orgId, page, limit } = req.query;
+    const result = await auditService.listAuditEvents({
+      actor: typeof actor === 'string' ? actor : undefined,
+      action: typeof action === 'string' ? action : undefined,
+      orgId: typeof orgId === 'string' ? orgId : undefined,
+      page: page ? Number(page) : 1,
+      limit: limit ? Number(limit) : 25,
+    });
+    res.json(result);
+  } catch {
+    res.status(500).json({ error: 'Failed to fetch audit events' });
+  }
+});
+
+// GET /api/governance/audit-events/:id
+governanceRouter.get('/audit-events/:id', async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const event = await auditService.getAuditEvent(id);
+    if (!event) {
+      res.status(404).json({ error: 'Audit event not found' });
+      return;
+    }
+    res.json(event);
+  } catch {
+    res.status(500).json({ error: 'Failed to retrieve audit event' });
+  }
+});
+
+// ============================================================================
 // METRICS
 // ============================================================================
 

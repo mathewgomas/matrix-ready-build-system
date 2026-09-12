@@ -10,6 +10,8 @@ services:
       - '5432:5432'
     volumes:
       - pgdata:/var/lib/postgresql/data
+    networks:
+      - dev-network
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U postgres']
       interval: 5s
@@ -29,10 +31,12 @@ services:
       ALLOWED_ORIGINS: 'http://localhost:3000,http://localhost:3001'
     volumes:
       - .:/app
+    networks:
+      - dev-network
     command: >
       sh -c "apt-get update -y && apt-get install -y openssl ca-certificates &&
-             npx --yes pnpm@9.15.4 --filter @repo/database exec prisma db push &&
-             npx --yes pnpm@9.15.4 --filter api dev"
+             DATABASE_URL='postgresql://postgres:postgres@postgres:5432/dev_db?schema=public' npx --yes pnpm@9.15.4 --filter @repo/database exec prisma db push &&
+             DATABASE_URL='postgresql://postgres:postgres@postgres:5432/dev_db?schema=public' npx --yes pnpm@9.15.4 --filter api dev"
     depends_on:
       postgres:
         condition: service_healthy
@@ -51,6 +55,8 @@ services:
       NEXT_PUBLIC_API_URL: 'http://localhost:4000'
     volumes:
       - .:/app
+    networks:
+      - dev-network
     command: >
       sh -c "npx --yes pnpm@9.15.4 --filter web dev"
     depends_on:
@@ -58,3 +64,7 @@ services:
 
 volumes:
   pgdata:
+
+networks:
+  dev-network:
+    driver: bridge
