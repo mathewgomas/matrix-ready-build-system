@@ -35,9 +35,11 @@ app.use(cookieParser());
 app.use(httpMetricsMiddleware);
 
 // Rate Limiter
+const isDevOrTest = process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test';
+
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 300,
+  max: isDevOrTest ? 10000 : 300,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   message: { success: false, error: 'Too many requests. Please try again later.' },
