@@ -45,12 +45,16 @@ export class ComplianceAutomationService {
     const pendingReviews = await governanceRepository.pendingReviews();
     const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
 
+    const existingPolicies = await governanceRepository.listPolicies();
+    const fallbackPolicyId =
+      existingPolicies.find((p) => p.category === 'COMPLIANCE')?.id || existingPolicies[0]?.id;
+
     for (const rev of pendingReviews) {
       const reviewDate = new Date(rev.createdAt);
-      if (reviewDate < twentyFourHoursAgo) {
+      if (reviewDate < twentyFourHoursAgo && fallbackPolicyId) {
         // Log violation for review SLA breach if not already logged
         const violationInput: CreateViolationInput = {
-          policyId: 'sla-compliance-policy',
+          policyId: fallbackPolicyId,
           actorEmail: rev.reviewerEmail || 'system@compliance.local',
           violationType: 'SLA_BREACH_PENDING_REVIEW',
           severity: 'HIGH',
@@ -61,15 +65,6 @@ export class ComplianceAutomationService {
         staleCount++;
       }
     }
-
-    // Record composite system health score
-    const compositeScore = Math.max(0, 100 - staleCount * 5);
-    await governanceRepository.recordMetric({
-      key: 'composite_compliance_score',
-      value: compositeScore,
-      labels: JSON.stringify({ staleBacklog: staleCount }),
-    });
-    metricsCount++;
 
     const result: AutomationRunResult = {
       timestamp: new Date().toISOString(),
