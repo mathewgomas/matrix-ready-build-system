@@ -23,13 +23,15 @@ import {
   triggerGovernanceSweep,
 } from './api';
 
+const DEFAULT_AUDIT_META = { page: 1, limit: 10, total: 0, totalPages: 0 };
+
 export function useGovernance() {
   const [policies, setPolicies] = useState<GovernancePolicy[]>([]);
   const [reviews, setReviews] = useState<PromptReview[]>([]);
   const [violations, setViolations] = useState<ComplianceViolation[]>([]);
   const [audits, setAudits] = useState<AuditRecord[]>([]);
   const [auditEvents, setAuditEvents] = useState<AuditEventItem[]>([]);
-  const [auditMeta, setAuditMeta] = useState({ page: 1, limit: 10, total: 0, totalPages: 1 });
+  const [auditMeta, setAuditMeta] = useState(DEFAULT_AUDIT_META);
   const [metrics, setMetrics] = useState<DashboardMetrics>({
     complianceScorePct: 98,
     piiViolationsCount: 0,
@@ -43,6 +45,7 @@ export function useGovernance() {
   const [severityFilter, setSeverityFilter] = useState('ALL');
   const [actionFilter, setActionFilter] = useState('ALL');
   const [auditPage, setAuditPage] = useState(1);
+  const [auditLimit, setAuditLimit] = useState(10);
 
   const fetchData = useCallback(
     async (isSilent = false) => {
@@ -63,9 +66,14 @@ export function useGovernance() {
           getGovernanceViolationCounts().catch(() => ({ total: 0, piiViolations: 0 })),
           getGovernanceAudits(),
           getGovernanceAutomationStatus().catch(() => null),
-          getGovernanceAuditEvents({ action: actionFilter, page: auditPage, limit: 10 }).catch(
-            () => ({ events: [], meta: { page: 1, limit: 10, total: 0, totalPages: 1 } })
-          ),
+          getGovernanceAuditEvents({
+            action: actionFilter,
+            page: auditPage,
+            limit: auditLimit,
+          }).catch(() => ({
+            events: [],
+            meta: { page: 1, limit: auditLimit, total: 0, totalPages: 0 },
+          })),
         ]);
 
         setPolicies(policiesRes || []);
@@ -73,8 +81,15 @@ export function useGovernance() {
         setViolations(violationsRes || []);
         setAudits(auditsRes || []);
         setAutomationStatus(automationRes);
-        setAuditEvents(auditEventsRes.events || []);
-        setAuditMeta(auditEventsRes.meta || { page: 1, limit: 10, total: 0, totalPages: 1 });
+        setAuditEvents(auditEventsRes?.events || []);
+
+        const rawMeta = auditEventsRes?.meta;
+        setAuditMeta({
+          page: rawMeta?.page ?? auditPage,
+          limit: rawMeta?.limit ?? auditLimit,
+          total: rawMeta?.total ?? 0,
+          totalPages: rawMeta?.totalPages ?? 0,
+        });
 
         const activePolicies = (policiesRes || []).filter(
           (p: GovernancePolicy) => p.isEnabled
@@ -96,7 +111,7 @@ export function useGovernance() {
         if (!isSilent) setLoading(false);
       }
     },
-    [severityFilter, actionFilter, auditPage]
+    [severityFilter, actionFilter, auditPage, auditLimit]
   );
 
   useEffect(() => {
@@ -148,6 +163,8 @@ export function useGovernance() {
     setActionFilter,
     auditPage,
     setAuditPage,
+    auditLimit,
+    setAuditLimit,
     refresh: () => fetchData(false),
     togglePolicy,
     handleReviewAction,

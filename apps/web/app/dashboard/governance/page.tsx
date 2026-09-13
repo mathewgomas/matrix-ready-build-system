@@ -28,7 +28,10 @@ export default function GovernanceDashboardPage() {
     setSeverityFilter,
     actionFilter,
     setActionFilter,
+    auditPage,
     setAuditPage,
+    auditLimit,
+    setAuditLimit,
     refresh,
     togglePolicy,
     handleReviewAction,
@@ -40,6 +43,10 @@ export default function GovernanceDashboardPage() {
   const [selectedFormat, setSelectedFormat] = useState<ExportFormat>('markdown');
   const [isGeneratingAudit, setIsGeneratingAudit] = useState<boolean>(false);
   const [localError, setLocalError] = useState<string | null>(null);
+
+  // Local pagination state for Violations
+  const [violationPage, setViolationPage] = useState<number>(1);
+  const [violationLimit, setViolationLimit] = useState<number>(10);
 
   // Sweep and action states
   const [isSweeping, setIsSweeping] = useState<boolean>(false);
@@ -445,14 +452,22 @@ export default function GovernanceDashboardPage() {
       {/* Compliance Violations Table */}
       <div className="rounded-xl border border-slate-800/80 bg-slate-900/50 overflow-hidden">
         <div className="px-5 py-4 border-b border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <h2 className="font-semibold text-slate-200 text-sm">
-            Recent Policy Violations &amp; Audit Mitigations
-          </h2>
+          <div>
+            <h2 className="font-semibold text-slate-200 text-sm">
+              Recent Policy Violations &amp; Audit Mitigations
+            </h2>
+            <p className="text-xs text-slate-400 mt-0.5">
+              Real-time telemetry on automated mitigations and policy breaches.
+            </p>
+          </div>
           <div className="flex items-center gap-2">
             <span className="text-xs text-slate-400">Severity:</span>
             <select
               value={severityFilter}
-              onChange={(e) => setSeverityFilter(e.target.value)}
+              onChange={(e) => {
+                setSeverityFilter(e.target.value);
+                setViolationPage(1);
+              }}
               className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-200 font-mono focus:outline-none focus:border-indigo-500"
             >
               <option value="ALL">All Severities</option>
@@ -463,6 +478,7 @@ export default function GovernanceDashboardPage() {
             </select>
           </div>
         </div>
+
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs text-slate-300">
             <thead className="bg-slate-950/60 text-slate-400 uppercase font-mono text-[10px] tracking-wider border-b border-slate-800/80">
@@ -475,35 +491,110 @@ export default function GovernanceDashboardPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60">
-              {violations.length === 0 && !loading && (
+              {loading && violations.length === 0 && (
+                <tr>
+                  <td colSpan={5} className="py-6 text-center text-slate-500 text-xs">
+                    Loading policy violations...
+                  </td>
+                </tr>
+              )}
+              {!loading && violations.length === 0 && (
                 <tr>
                   <td colSpan={5} className="py-6 text-center text-slate-500 text-xs">
                     No violations recorded for this filter. System is healthy.
                   </td>
                 </tr>
               )}
-              {violations.map((v: ComplianceViolation) => (
-                <tr key={v.id} className="hover:bg-slate-800/30 transition">
-                  <td className="py-3 px-4 font-medium text-white">{v.policyName}</td>
-                  <td className="py-3 px-4 font-mono text-slate-400">{v.actorEmail}</td>
-                  <td className="py-3 px-4 font-mono text-amber-400">{v.violationType}</td>
-                  <td className="py-3 px-4">
-                    <span
-                      className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                        v.severity === 'CRITICAL'
-                          ? 'bg-rose-500/10 text-rose-400 border border-rose-500/30'
-                          : 'bg-amber-500/10 text-amber-400 border border-amber-500/30'
-                      }`}
-                    >
-                      {v.severity}
-                    </span>
-                  </td>
-                  <td className="py-3 px-4 text-slate-400">{v.detail}</td>
-                </tr>
-              ))}
+              {violations
+                .slice((violationPage - 1) * violationLimit, violationPage * violationLimit)
+                .map((v: ComplianceViolation) => (
+                  <tr key={v.id} className="hover:bg-slate-800/30 transition">
+                    <td className="py-3 px-4 font-medium text-white">{v.policyName}</td>
+                    <td className="py-3 px-4 font-mono text-slate-400">{v.actorEmail}</td>
+                    <td className="py-3 px-4 font-mono text-amber-400">{v.violationType}</td>
+                    <td className="py-3 px-4">
+                      <span
+                        className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                          v.severity === 'CRITICAL'
+                            ? 'bg-rose-500/10 text-rose-400 border border-rose-500/30'
+                            : v.severity === 'HIGH'
+                              ? 'bg-amber-500/10 text-amber-400 border border-amber-500/30'
+                              : 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/30'
+                        }`}
+                      >
+                        {v.severity}
+                      </span>
+                    </td>
+                    <td className="py-3 px-4 text-slate-400">{v.detail}</td>
+                  </tr>
+                ))}
             </tbody>
           </table>
         </div>
+
+        {/* Guarded Pagination & Page-Size Controls for Violations */}
+        {(() => {
+          const totalViolations = violations.length;
+          const totalPages = Math.ceil(totalViolations / violationLimit) || 0;
+          const hasPages = totalPages > 0;
+          const currentPage = hasPages ? violationPage : 0;
+          const showingFrom = totalViolations === 0 ? 0 : (violationPage - 1) * violationLimit + 1;
+          const showingTo =
+            totalViolations === 0 ? 0 : Math.min(violationPage * violationLimit, totalViolations);
+
+          return (
+            <div className="px-5 py-3 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400 bg-slate-950/40">
+              <div className="flex items-center gap-4">
+                <span>
+                  Showing <span className="font-medium text-slate-200">{showingFrom}</span> to{' '}
+                  <span className="font-medium text-slate-200">{showingTo}</span> of{' '}
+                  <span className="font-medium text-slate-200">{totalViolations}</span> violations
+                </span>
+
+                <div className="flex items-center gap-1.5">
+                  <span className="text-slate-500">Rows:</span>
+                  <select
+                    value={violationLimit}
+                    onChange={(e) => {
+                      setViolationLimit(Number(e.target.value));
+                      setViolationPage(1);
+                    }}
+                    disabled={loading}
+                    className="rounded border border-slate-800 bg-slate-900 px-2 py-0.5 text-xs font-mono text-slate-200 focus:border-indigo-500 focus:outline-none disabled:opacity-50"
+                  >
+                    <option value={10}>10</option>
+                    <option value={25}>25</option>
+                    <option value={50}>50</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setViolationPage((p) => Math.max(1, p - 1))}
+                  disabled={loading || !hasPages || violationPage <= 1}
+                  className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition"
+                >
+                  Previous
+                </button>
+
+                <span className="px-2 font-mono text-slate-300">
+                  Page {currentPage} of {totalPages}
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() => setViolationPage((p) => Math.min(Math.max(totalPages, 1), p + 1))}
+                  disabled={loading || !hasPages || violationPage >= totalPages}
+                  className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          );
+        })()}
       </div>
 
       {/* Audit Events Explorer Panel */}
@@ -533,6 +624,7 @@ export default function GovernanceDashboardPage() {
             </select>
           </div>
         </div>
+
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs text-slate-300">
             <thead className="bg-slate-950/60 text-slate-400 uppercase font-mono text-[10px] tracking-wider border-b border-slate-800/80">
@@ -545,7 +637,14 @@ export default function GovernanceDashboardPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60">
-              {auditEvents.length === 0 && !loading && (
+              {loading && auditEvents.length === 0 && (
+                <tr>
+                  <td colSpan={5} className="py-6 text-center text-slate-500 text-xs">
+                    Loading audit events...
+                  </td>
+                </tr>
+              )}
+              {!loading && auditEvents.length === 0 && (
                 <tr>
                   <td colSpan={5} className="py-6 text-center text-slate-500 text-xs">
                     No audit events found.
@@ -571,32 +670,69 @@ export default function GovernanceDashboardPage() {
           </table>
         </div>
 
-        {/* Pagination Controls */}
-        {auditMeta.totalPages > 1 && (
-          <div className="px-5 py-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
-            <span>
-              Page {auditMeta.page} of {auditMeta.totalPages} ({auditMeta.total} total events)
-            </span>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => setAuditPage((p) => Math.max(1, p - 1))}
-                disabled={auditMeta.page <= 1}
-                className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40"
-              >
-                Previous
-              </button>
-              <button
-                type="button"
-                onClick={() => setAuditPage((p) => Math.min(auditMeta.totalPages, p + 1))}
-                disabled={auditMeta.page >= auditMeta.totalPages}
-                className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40"
-              >
-                Next
-              </button>
+        {/* Guarded Pagination & Page-Size Controls for Audit Events */}
+        {(() => {
+          const hasPages = auditMeta.totalPages > 0;
+          const currentPage = hasPages ? auditPage : 0;
+          const showingFrom = auditMeta.total === 0 ? 0 : (auditPage - 1) * auditLimit + 1;
+          const showingTo =
+            auditMeta.total === 0 ? 0 : Math.min(auditPage * auditLimit, auditMeta.total);
+
+          return (
+            <div className="px-5 py-3 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400 bg-slate-950/40">
+              <div className="flex items-center gap-4">
+                <span>
+                  Showing <span className="font-medium text-slate-200">{showingFrom}</span> to{' '}
+                  <span className="font-medium text-slate-200">{showingTo}</span> of{' '}
+                  <span className="font-medium text-slate-200">{auditMeta.total}</span> events
+                </span>
+
+                <div className="flex items-center gap-1.5">
+                  <span className="text-slate-500">Rows:</span>
+                  <select
+                    value={auditLimit}
+                    onChange={(e) => {
+                      setAuditLimit(Number(e.target.value));
+                      setAuditPage(1);
+                    }}
+                    disabled={loading}
+                    className="rounded border border-slate-800 bg-slate-900 px-2 py-0.5 text-xs font-mono text-slate-200 focus:border-indigo-500 focus:outline-none disabled:opacity-50"
+                  >
+                    <option value={10}>10</option>
+                    <option value={25}>25</option>
+                    <option value={50}>50</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setAuditPage((p) => Math.max(1, p - 1))}
+                  disabled={loading || !hasPages || auditPage <= 1}
+                  className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition"
+                >
+                  Previous
+                </button>
+
+                <span className="px-2 font-mono text-slate-300">
+                  Page {currentPage} of {auditMeta.totalPages}
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setAuditPage((p) => Math.min(Math.max(auditMeta.totalPages, 1), p + 1))
+                  }
+                  disabled={loading || !hasPages || auditPage >= auditMeta.totalPages}
+                  className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition"
+                >
+                  Next
+                </button>
+              </div>
             </div>
-          </div>
-        )}
+          );
+        })()}
       </div>
     </div>
   );
