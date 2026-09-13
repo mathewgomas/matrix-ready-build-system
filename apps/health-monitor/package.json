@@ -23,7 +23,7 @@
     "systeminformation": "^5.33.1"
   },
   "devDependencies": {
-    "@types/node": "^26.2.0",
+    "@types/node": "^26.5.1",
     "@types/pg": "^8.20.4",
     "tsx": "^4.23.11",
     "typescript": "^6.0.3",
