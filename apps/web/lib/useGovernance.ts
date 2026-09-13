@@ -1,7 +1,15 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import type { GovernancePolicy, PromptReview, ComplianceViolation } from '@repo/schemas';
+import type {
+  GovernancePolicy,
+  PromptReview,
+  ComplianceViolation,
+  DashboardMetrics,
+  AuditRecord,
+  AutomationStatus,
+  AuditEventItem,
+} from '../types/governance';
 import {
   getGovernancePolicies,
   getGovernancePendingReviews,
@@ -14,44 +22,6 @@ import {
   decideGovernanceReview,
   triggerGovernanceSweep,
 } from './api';
-
-export interface DashboardMetrics {
-  complianceScorePct: number;
-  piiViolationsCount: number;
-  activePoliciesCount: number;
-  flaggedPromptsCount: number;
-}
-
-export interface AuditRecord {
-  id: string;
-  framework: string;
-  score: number;
-  findings: string;
-  generatedAt?: string;
-  createdAt?: string;
-}
-
-export interface AutomationStatus {
-  active: boolean;
-  lastRun: {
-    timestamp: string;
-    frameworksAudited: string[];
-    staleReviewsFlagged: number;
-    metricsRecorded: number;
-    durationMs: number;
-  } | null;
-}
-
-export interface AuditEventItem {
-  id: string;
-  orgId: string;
-  actorEmail: string;
-  action: string;
-  resource: string;
-  metadata?: string | null;
-  ipAddress?: string | null;
-  createdAt: string;
-}
 
 export function useGovernance() {
   const [policies, setPolicies] = useState<GovernancePolicy[]>([]);
@@ -67,91 +37,63 @@ export function useGovernance() {
     flaggedPromptsCount: 0,
   });
   const [automationStatus, setAutomationStatus] = useState<AutomationStatus | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [sweepNotice, setSweepNotice] = useState<string | null>(null);
-  const [actionInProgress, setActionInProgress] = useState<string | null>(null);
-  const [isSweeping, setIsSweeping] = useState<boolean>(false);
 
-  // Filters
-  const [severityFilter, setSeverityFilter] = useState<string>('ALL');
-  const [actionFilter, setActionFilter] = useState<string>('ALL');
-  const [auditPage, setAuditPage] = useState<number>(1);
+  const [severityFilter, setSeverityFilter] = useState('ALL');
+  const [actionFilter, setActionFilter] = useState('ALL');
+  const [auditPage, setAuditPage] = useState(1);
 
   const fetchData = useCallback(
-    async (showLoading = true) => {
+    async (isSilent = false) => {
+      if (!isSilent) setLoading(true);
       try {
-        if (showLoading) {
-          setLoading(true);
-        }
-        setError(null);
-
         const [
-          policiesData,
-          reviewsData,
-          violationsData,
-          countsData,
-          auditsData,
-          autoData,
+          policiesRes,
+          reviewsRes,
+          violationsRes,
+          countsRes,
+          auditsRes,
+          automationRes,
           auditEventsRes,
         ] = await Promise.all([
           getGovernancePolicies(),
           getGovernancePendingReviews(),
           getGovernanceViolations({ severity: severityFilter }),
-          getGovernanceViolationCounts(),
+          getGovernanceViolationCounts().catch(() => ({ total: 0, piiViolations: 0 })),
           getGovernanceAudits(),
           getGovernanceAutomationStatus().catch(() => null),
           getGovernanceAuditEvents({ action: actionFilter, page: auditPage, limit: 10 }).catch(
-            () => ({
-              events: [],
-              meta: { page: 1, limit: 10, total: 0, totalPages: 1 },
-            })
+            () => ({ events: [], meta: { page: 1, limit: 10, total: 0, totalPages: 1 } })
           ),
         ]);
 
-        const rawPolicies: GovernancePolicy[] = Array.isArray(policiesData)
-          ? policiesData
-          : (policiesData?.data ?? []);
-        const rawReviews: PromptReview[] = Array.isArray(reviewsData)
-          ? reviewsData
-          : (reviewsData?.data ?? []);
-        const rawViolations: ComplianceViolation[] = Array.isArray(violationsData)
-          ? violationsData
-          : (violationsData?.data ?? []);
-        const rawAudits: AuditRecord[] = Array.isArray(auditsData)
-          ? auditsData
-          : (auditsData?.data ?? []);
+        setPolicies(policiesRes || []);
+        setReviews(reviewsRes || []);
+        setViolations(violationsRes || []);
+        setAudits(auditsRes || []);
+        setAutomationStatus(automationRes);
+        setAuditEvents(auditEventsRes.events || []);
+        setAuditMeta(auditEventsRes.meta || { page: 1, limit: 10, total: 0, totalPages: 1 });
 
-        setPolicies(rawPolicies);
-        setReviews(rawReviews);
-        setViolations(rawViolations);
-        setAudits(rawAudits);
-        if (autoData) setAutomationStatus(autoData);
-
-        if (auditEventsRes) {
-          setAuditEvents(auditEventsRes.events || []);
-          if (auditEventsRes.meta) setAuditMeta(auditEventsRes.meta);
-        }
-
-        const totalViolations = Array.isArray(countsData)
-          ? countsData.reduce(
-              (acc: number, cur: { _count?: { id?: number } }) => acc + (cur._count?.id || 0),
-              0
-            )
-          : rawViolations.length;
-
-        const activePolicies = rawPolicies.filter((p) => p.isEnabled).length;
+        const activePolicies = (policiesRes || []).filter(
+          (p: GovernancePolicy) => p.isEnabled
+        ).length;
+        const piiCount = countsRes?.piiViolations ?? 0;
+        const flaggedCount = (reviewsRes || []).length;
+        const baseScore = Math.max(70, 100 - (countsRes?.total ?? 0) * 2 - flaggedCount * 3);
 
         setMetrics({
-          complianceScorePct: Math.max(70, 100 - totalViolations * 2),
-          piiViolationsCount: totalViolations,
+          complianceScorePct: baseScore,
+          piiViolationsCount: piiCount,
           activePoliciesCount: activePolicies,
-          flaggedPromptsCount: rawReviews.length,
+          flaggedPromptsCount: flaggedCount,
         });
+        setError(null);
       } catch (err: unknown) {
-        setError(err instanceof Error ? err.message : 'Unknown telemetry error');
+        setError(err instanceof Error ? err.message : 'Failed to fetch governance data');
       } finally {
-        setLoading(false);
+        if (!isSilent) setLoading(false);
       }
     },
     [severityFilter, actionFilter, auditPage]
@@ -173,50 +115,20 @@ export function useGovernance() {
     };
   }, [fetchData]);
 
-  const refresh = useCallback(async () => {
-    await fetchData(true);
-  }, [fetchData]);
-
   const togglePolicy = async (policy: GovernancePolicy) => {
-    try {
-      setActionInProgress(policy.id);
-      await updateGovernancePolicy(policy.id, { ...policy, isEnabled: !policy.isEnabled });
-      await refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to update policy');
-    } finally {
-      setActionInProgress(null);
-    }
+    await updateGovernancePolicy(policy.id, { isEnabled: !policy.isEnabled });
+    await fetchData(true);
   };
 
-  const reviewPrompt = async (id: string, action: 'approve' | 'reject') => {
-    try {
-      setActionInProgress(id);
-      await decideGovernanceReview(id, action);
-      await refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Review action failed');
-    } finally {
-      setActionInProgress(null);
-    }
+  const handleReviewAction = async (id: string, action: 'approve' | 'reject') => {
+    await decideGovernanceReview(id, action);
+    await fetchData(true);
   };
 
-  const runSweep = async () => {
-    try {
-      setIsSweeping(true);
-      setError(null);
-      setSweepNotice(null);
-      const res = await triggerGovernanceSweep();
-      const sweep = res.result;
-      setSweepNotice(
-        `Sweep completed in ${sweep.durationMs}ms: ${sweep.frameworksAudited.length} frameworks audited, ${sweep.staleReviewsFlagged} SLA breaches flagged, ${sweep.metricsRecorded} metric points saved.`
-      );
-      await refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Sweep execution error');
-    } finally {
-      setIsSweeping(false);
-    }
+  const runAutomationSweep = async () => {
+    const res = await triggerGovernanceSweep();
+    await fetchData(true);
+    return res;
   };
 
   return {
@@ -230,19 +142,15 @@ export function useGovernance() {
     automationStatus,
     loading,
     error,
-    sweepNotice,
-    setSweepNotice,
-    actionInProgress,
-    isSweeping,
-    refresh,
-    togglePolicy,
-    reviewPrompt,
-    runSweep,
     severityFilter,
     setSeverityFilter,
     actionFilter,
     setActionFilter,
     auditPage,
     setAuditPage,
+    refresh: () => fetchData(false),
+    togglePolicy,
+    handleReviewAction,
+    runAutomationSweep,
   };
 }

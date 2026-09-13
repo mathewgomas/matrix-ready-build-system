@@ -1,3 +1,5 @@
+import type { AuditEventsResponse } from '../types/governance';
+
 const BASE_URL =
   process.env.NEXT_PUBLIC_API_URL ||
   (typeof window !== 'undefined' && window.location.hostname !== 'localhost'
@@ -26,24 +28,7 @@ export async function apiFetch(endpoint: string, options: RequestInit = {}) {
   return res.json();
 }
 
-export interface AuditEventsResponse {
-  events: Array<{
-    id: string;
-    orgId: string;
-    actorEmail: string;
-    action: string;
-    resource: string;
-    metadata?: string | null;
-    ipAddress?: string | null;
-    createdAt: string;
-  }>;
-  meta: {
-    page: number;
-    limit: number;
-    total: number;
-    totalPages: number;
-  };
-}
+export type { AuditEventsResponse };
 
 export async function getGovernancePolicies() {
   return apiFetch('/api/governance/policies');
