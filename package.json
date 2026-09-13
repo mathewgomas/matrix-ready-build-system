@@ -120,7 +120,7 @@
     "express": "^5.2.1",
     "jsonwebtoken": "^9.0.3",
     "lucide-react": "^1.27.0",
-    "next": "16.3.1",
+    "next": "16.3.5",
     "pg": "^8.22.0",
     "razorpay": "^2.9.8",
     "react": "19.2.4",
@@ -135,6 +135,7 @@
       "@opentelemetry/exporter-prometheus": "^0.217.0",
       "@opentelemetry/propagator-jaeger": "^2.9.0",
       "@opentelemetry/core": "^2.8.0",
+      "next": "^16.3.3",
       "uuid": "^11.1.1"
     }
   }
