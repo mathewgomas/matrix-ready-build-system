@@ -48,10 +48,25 @@ export class ComplianceAutomationService {
     const existingPolicies = await governanceRepository.listPolicies();
     const fallbackPolicyId =
       existingPolicies.find((p) => p.category === 'COMPLIANCE')?.id || existingPolicies[0]?.id;
+    const existingViolations = await governanceRepository.listViolations();
+
+    const loggedReviewIds = new Set(
+      existingViolations
+        .filter((v) => v.violationType === 'SLA_BREACH_PENDING_REVIEW')
+        .map((v) => {
+          const match = v.detail.match(/Prompt review ([^\s]+)/);
+          return match ? match[1] : null;
+        })
+        .filter((id): id is string => Boolean(id))
+    );
 
     for (const rev of pendingReviews) {
       const reviewDate = new Date(rev.createdAt);
       if (reviewDate < twentyFourHoursAgo && fallbackPolicyId) {
+        if (loggedReviewIds.has(rev.id)) {
+          continue;
+        }
+
         // Log violation for review SLA breach if not already logged
         const violationInput: CreateViolationInput = {
           policyId: fallbackPolicyId,
@@ -62,6 +77,8 @@ export class ComplianceAutomationService {
           mitigation: 'Assign to active on-call compliance officer.',
         };
         await governanceRepository.createViolation(violationInput);
+
+        loggedReviewIds.add(rev.id);
         staleCount++;
       }
     }

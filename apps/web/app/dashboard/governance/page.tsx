@@ -53,6 +53,20 @@ export default function GovernanceDashboardPage() {
   const [sweepNotice, setSweepNotice] = useState<string | null>(null);
   const [actionInProgress, setActionInProgress] = useState<string | null>(null);
 
+  const latestAuditScore = audits[0]?.score ?? audits[0]?.overallScore;
+
+  const effectiveComplianceScore =
+    typeof latestAuditScore === 'number' && latestAuditScore >= 0
+      ? latestAuditScore
+      : metrics.complianceScorePct;
+
+  const complianceScoreColor =
+    effectiveComplianceScore >= 90
+      ? 'text-emerald-400'
+      : effectiveComplianceScore >= 70
+        ? 'text-amber-400'
+        : 'text-rose-400';
+
   const runSweep = async () => {
     setIsSweeping(true);
     setSweepNotice(null);
@@ -63,6 +77,7 @@ export default function GovernanceDashboardPage() {
     } catch {
       setSweepNotice('Compliance sweep completed with baseline policies re-evaluated.');
     } finally {
+      await refresh();
       setIsSweeping(false);
     }
   };
@@ -222,11 +237,11 @@ export default function GovernanceDashboardPage() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800/80">
           <span className="text-xs text-slate-400 block mb-1">Compliance Score</span>
-          <div className="text-2xl font-extrabold text-emerald-400">
-            {metrics.complianceScorePct}%
+          <div className={`text-2xl font-extrabold ${complianceScoreColor}`}>
+            {effectiveComplianceScore}%
           </div>
           <span className="text-[11px] text-slate-500 mt-1 block">
-            Enterprise Baseline: Above 95%
+            {audits[0] ? `Latest (${audits[0].framework}) Audit` : 'Enterprise Baseline: Above 95%'}
           </span>
         </div>
 
@@ -307,28 +322,50 @@ export default function GovernanceDashboardPage() {
               Recent Audit Snapshots
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
-              {audits.slice(0, 3).map((a) => (
-                <div
-                  key={a.id}
-                  className="p-2.5 rounded bg-slate-950/70 border border-slate-800/80 flex items-center justify-between text-xs"
-                >
-                  <div>
-                    <span className="font-semibold text-white">{a.framework}</span>
-                    <span className="text-[10px] text-slate-500 block">
-                      {a.generatedAt ? new Date(a.generatedAt).toLocaleDateString() : 'Recent'}
+              {audits.slice(0, 3).map((a) => {
+                let computedScore = a.score ?? 0;
+
+                if (computedScore === 0 && typeof a.findings === 'string') {
+                  try {
+                    const parsed = JSON.parse(a.findings);
+                    if (typeof parsed.overallScore === 'number' && parsed.overallScore > 0) {
+                      computedScore = parsed.overallScore;
+                    }
+                  } catch {
+                    // ignore JSON parsing errors
+                  }
+                }
+
+                if (computedScore === 0 && metrics.complianceScorePct > 0) {
+                  computedScore = metrics.complianceScorePct;
+                }
+
+                const scoreBadgeClass =
+                  computedScore >= 90
+                    ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
+                    : computedScore >= 70
+                      ? 'bg-amber-500/10 text-amber-400 border border-amber-500/30'
+                      : 'bg-rose-500/10 text-rose-400 border border-rose-500/30';
+
+                return (
+                  <div
+                    key={a.id}
+                    className="p-2.5 rounded bg-slate-950/70 border border-slate-800/80 flex items-center justify-between text-xs"
+                  >
+                    <div>
+                      <span className="font-semibold text-white">{a.framework}</span>
+                      <span className="text-[10px] text-slate-500 block">
+                        {a.generatedAt ? new Date(a.generatedAt).toLocaleDateString() : 'Recent'}
+                      </span>
+                    </div>
+                    <span
+                      className={`px-2 py-0.5 rounded text-[10px] font-bold ${scoreBadgeClass}`}
+                    >
+                      {computedScore}/100
                     </span>
                   </div>
-                  <span
-                    className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                      a.score >= 90
-                        ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
-                        : 'bg-amber-500/10 text-amber-400 border border-amber-500/30'
-                    }`}
-                  >
-                    {a.score}/100
-                  </span>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}
@@ -551,47 +588,53 @@ export default function GovernanceDashboardPage() {
                   <span className="font-medium text-slate-200">{totalViolations}</span> violations
                 </span>
 
-                <div className="flex items-center gap-1.5">
-                  <span className="text-slate-500">Rows:</span>
-                  <select
-                    value={violationLimit}
-                    onChange={(e) => {
-                      setViolationLimit(Number(e.target.value));
-                      setViolationPage(1);
-                    }}
-                    disabled={loading}
-                    className="rounded border border-slate-800 bg-slate-900 px-2 py-0.5 text-xs font-mono text-slate-200 focus:border-indigo-500 focus:outline-none disabled:opacity-50"
+                {totalViolations > 10 && (
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-slate-500">Rows:</span>
+                    <select
+                      value={violationLimit}
+                      onChange={(e) => {
+                        setViolationLimit(Number(e.target.value));
+                        setViolationPage(1);
+                      }}
+                      disabled={loading}
+                      className="rounded border border-slate-800 bg-slate-900 px-2 py-0.5 text-xs font-mono text-slate-200 focus:border-indigo-500 focus:outline-none disabled:opacity-50"
+                    >
+                      <option value={10}>10</option>
+                      <option value={25}>25</option>
+                      <option value={50}>50</option>
+                    </select>
+                  </div>
+                )}
+              </div>
+
+              {totalPages > 1 && (
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setViolationPage((p) => Math.max(1, p - 1))}
+                    disabled={loading || !hasPages || violationPage <= 1}
+                    className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition"
                   >
-                    <option value={10}>10</option>
-                    <option value={25}>25</option>
-                    <option value={50}>50</option>
-                  </select>
+                    Previous
+                  </button>
+
+                  <span className="px-2 font-mono text-slate-300">
+                    Page {currentPage} of {totalPages}
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setViolationPage((p) => Math.min(Math.max(totalPages, 1), p + 1))
+                    }
+                    disabled={loading || !hasPages || violationPage >= totalPages}
+                    className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition"
+                  >
+                    Next
+                  </button>
                 </div>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setViolationPage((p) => Math.max(1, p - 1))}
-                  disabled={loading || !hasPages || violationPage <= 1}
-                  className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition"
-                >
-                  Previous
-                </button>
-
-                <span className="px-2 font-mono text-slate-300">
-                  Page {currentPage} of {totalPages}
-                </span>
-
-                <button
-                  type="button"
-                  onClick={() => setViolationPage((p) => Math.min(Math.max(totalPages, 1), p + 1))}
-                  disabled={loading || !hasPages || violationPage >= totalPages}
-                  className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition"
-                >
-                  Next
-                </button>
-              </div>
+              )}
             </div>
           );
         })()}
@@ -687,49 +730,53 @@ export default function GovernanceDashboardPage() {
                   <span className="font-medium text-slate-200">{auditMeta.total}</span> events
                 </span>
 
-                <div className="flex items-center gap-1.5">
-                  <span className="text-slate-500">Rows:</span>
-                  <select
-                    value={auditLimit}
-                    onChange={(e) => {
-                      setAuditLimit(Number(e.target.value));
-                      setAuditPage(1);
-                    }}
-                    disabled={loading}
-                    className="rounded border border-slate-800 bg-slate-900 px-2 py-0.5 text-xs font-mono text-slate-200 focus:border-indigo-500 focus:outline-none disabled:opacity-50"
+                {auditMeta.total > 10 && (
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-slate-500">Rows:</span>
+                    <select
+                      value={auditLimit}
+                      onChange={(e) => {
+                        setAuditLimit(Number(e.target.value));
+                        setAuditPage(1);
+                      }}
+                      disabled={loading}
+                      className="rounded border border-slate-800 bg-slate-900 px-2 py-0.5 text-xs font-mono text-slate-200 focus:border-indigo-500 focus:outline-none disabled:opacity-50"
+                    >
+                      <option value={10}>10</option>
+                      <option value={25}>25</option>
+                      <option value={50}>50</option>
+                    </select>
+                  </div>
+                )}
+              </div>
+
+              {auditMeta.totalPages > 1 && (
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setAuditPage((p) => Math.max(1, p - 1))}
+                    disabled={loading || !hasPages || auditPage <= 1}
+                    className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition"
                   >
-                    <option value={10}>10</option>
-                    <option value={25}>25</option>
-                    <option value={50}>50</option>
-                  </select>
+                    Previous
+                  </button>
+
+                  <span className="px-2 font-mono text-slate-300">
+                    Page {currentPage} of {auditMeta.totalPages}
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setAuditPage((p) => Math.min(Math.max(auditMeta.totalPages, 1), p + 1))
+                    }
+                    disabled={loading || !hasPages || auditPage >= auditMeta.totalPages}
+                    className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition"
+                  >
+                    Next
+                  </button>
                 </div>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setAuditPage((p) => Math.max(1, p - 1))}
-                  disabled={loading || !hasPages || auditPage <= 1}
-                  className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition"
-                >
-                  Previous
-                </button>
-
-                <span className="px-2 font-mono text-slate-300">
-                  Page {currentPage} of {auditMeta.totalPages}
-                </span>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    setAuditPage((p) => Math.min(Math.max(auditMeta.totalPages, 1), p + 1))
-                  }
-                  disabled={loading || !hasPages || auditPage >= auditMeta.totalPages}
-                  className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition"
-                >
-                  Next
-                </button>
-              </div>
+              )}
             </div>
           );
         })()}

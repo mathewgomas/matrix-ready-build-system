@@ -14,6 +14,7 @@ export interface AuditRecord {
   id: string;
   framework: string;
   score: number;
+  overallScore?: number;
   findings: string;
   generatedAt?: string;
   createdAt?: string;
