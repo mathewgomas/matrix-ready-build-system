@@ -1,7 +1,11 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { complianceAutomationService } from '../src/services/governance/compliance-automation.service.js';
 import { governanceRepository } from '@repo/database';
 import { auditReportService } from '../src/services/governance/audit-report.service.js';
+
+beforeEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe('ComplianceAutomationService', () => {
   it('executes a sweep, audits frameworks, and records metrics', async () => {
@@ -38,6 +42,8 @@ describe('ComplianceAutomationService', () => {
       .spyOn(governanceRepository, 'recordMetric')
       .mockResolvedValue({} as any);
 
+    vi.spyOn(governanceRepository, 'listViolations').mockResolvedValue([]);
+
     const result = await complianceAutomationService.runComplianceSweep();
 
     expect(result.frameworksAudited).toContain('SOC2');
@@ -49,6 +55,40 @@ describe('ComplianceAutomationService', () => {
       })
     );
     expect(recordMetricSpy).toHaveBeenCalled();
+  });
+
+  it('does not create duplicate SLA breach violations', async () => {
+    const createViolationSpy = vi.spyOn(governanceRepository, 'createViolation');
+
+    vi.spyOn(governanceRepository, 'pendingReviews').mockResolvedValue([
+      {
+        id: 'rev-old',
+        reviewerEmail: null,
+        riskScore: 92,
+        createdAt: new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString(),
+      },
+    ] as any);
+
+    vi.spyOn(governanceRepository, 'listPolicies').mockResolvedValue([
+      {
+        id: 'policy-1',
+        category: 'COMPLIANCE',
+      },
+    ] as any);
+
+    vi.spyOn(governanceRepository, 'listViolations').mockResolvedValue([
+      {
+        violationType: 'SLA_BREACH_PENDING_REVIEW',
+        detail:
+          'Prompt review rev-old (risk: 92) has been pending human inspection for more than 24 hours.',
+      },
+    ] as any);
+
+    const result = await complianceAutomationService.runComplianceSweep();
+
+    expect(result.staleReviewsFlagged).toBe(0);
+
+    expect(createViolationSpy).not.toHaveBeenCalled();
   });
 
   it('manages scheduler lifecycle and status', () => {
