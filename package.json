@@ -119,7 +119,7 @@
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "jsonwebtoken": "^9.0.3",
-    "lucide-react": "^1.27.0",
+    "lucide-react": "^1.45.0",
     "next": "16.3.5",
     "pg": "^8.22.0",
     "razorpay": "^2.9.8",
