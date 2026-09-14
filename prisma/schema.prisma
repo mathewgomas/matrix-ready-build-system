@@ -7,14 +7,15 @@ datasource db {
 }
 
 model User {
-  id        String    @id @default(cuid())
-  email     String    @unique
-  password  String
-  name      String?
-  createdAt DateTime  @default(now())
-  plan      String    @default("FREE")
-  usage     Int       @default(0)
-  Payment   Payment[]
+  id            String         @id @default(cuid())
+  email         String         @unique
+  password      String
+  name          String?
+  createdAt     DateTime       @default(now())
+  plan          String         @default("FREE")
+  usage         Int            @default(0)
+  Payment       Payment[]
+  refreshTokens RefreshToken[]
 }
 
 model Payment {
@@ -25,7 +26,9 @@ model Payment {
   orderId   String
   paymentId String
   createdAt DateTime @default(now())
-  User      User     @relation(fields: [userId], references: [id])
+  User      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model QualityMetric {
@@ -34,11 +37,11 @@ model QualityMetric {
   buildPass   Boolean
   lintPass    Boolean
   e2ePass     Boolean
-  createdAt   DateTime @default(now())
-  buildStatus String?
-  commits     Int?
   coverage    Float?
+  commits     Int?
   testStatus  String?
+  buildStatus String?
+  createdAt   DateTime @default(now())
 }
 
 model RequestLog {
@@ -51,70 +54,435 @@ model RequestLog {
   inputTok  Int      @default(0)
   outputTok Int      @default(0)
   createdAt DateTime @default(now())
+
+  @@index([model])
+  @@index([createdAt])
 }
 
-model SystemMetric {
-  id             String   @id @default(cuid())
-  serviceName    String   @map("service_name")
-  uptimePercent  Float    @map("uptime_percent")
-  responseTimeMs Int      @map("response_time_ms")
-  errorRate      Float    @map("error_rate")
-  status         String
-  createdAt      DateTime @default(now()) @map("created_at")
+model Defect {
+  id              String   @id @default(cuid())
+  title           String
+  type            String   @default("REGRESSION")
+  priority        String   @default("P1")
+  status          String   @default("OPEN")
+  escapedToProd   Boolean  @default(false)
+  affectedVersion String
+  assignedTo      String
+  reopenCount     Int      @default(0)
+  reportedAt      DateTime @default(now())
 
-  @@index([serviceName, createdAt])
-  @@map("system_metrics")
+  @@index([status, priority])
 }
 
-model UserMetric {
+model ExecutiveSnapshot {
+  id                     String   @id @default(cuid())
+  eqiScore               Float
+  eqiGrade               String
+  availabilityScore      Float
+  performanceScore       Float
+  releaseSafetyScore     Float
+  remediationScore       Float
+  aiReliabilityScore     Float
+  targetSla              Float    @default(99.9)
+  currentAttainment      Float
+  totalBudgetMinutes     Float
+  budgetRemainingMinutes Float
+  burnRateFactor         Float
+  burnState              String
+  createdAt              DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model Release {
+  id               String    @id @default(cuid())
+  version          String    @unique
+  commitSha        String
+  branch           String
+  environment      String
+  status           String    @default("DEPLOYED")
+  rollbackCount    Int       @default(0)
+  successRate      Float     @default(100.0)
+  leadTimeHours    Float     @default(1.5)
+  canaryTrafficPct Int       @default(0)
+  canaryErrorRate  Float     @default(0)
+  canaryLatencyP95 Float     @default(0)
+  isCanaryHealthy  Boolean   @default(true)
+  rolledBackAt     DateTime?
+  deployedAt       DateTime  @default(now())
+
+  @@index([environment, status])
+  @@index([deployedAt])
+}
+
+model InferenceLog {
+  id               String             @id @default(cuid())
+  model            String
+  promptTokens     Int                @default(0)
+  completionTokens Int                @default(0)
+  totalTokens      Int                @default(0)
+  latencyMs        Int
+  ttftMs           Int?
+  costUsd          Float              @default(0)
+  status           String             @default("SUCCESS")
+  errorMessage     String?
+  createdAt        DateTime           @default(now())
+  evaluations      EvaluationResult[]
+
+  @@index([model])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model EvaluationResult {
+  id                 String       @id @default(cuid())
+  inferenceId        String
+  hallucinationScore Float        @default(0)
+  groundingScore     Float        @default(1.0)
+  toxicityScore      Float        @default(0)
+  latencyScore       Float        @default(1.0)
+  overallScore       Float        @default(1.0)
+  verdict            String       @default("PASS")
+  createdAt          DateTime     @default(now())
+  inference          InferenceLog @relation(fields: [inferenceId], references: [id], onDelete: Cascade)
+
+  @@index([inferenceId])
+  @@index([verdict])
+}
+
+model Organization {
+  id               String       @id @default(cuid())
+  name             String
+  slug             String       @unique
+  plan             String       @default("PRO")
+  spendingLimitUsd Float        @default(250.0)
+  currentSpendUsd  Float        @default(0.0)
+  createdAt        DateTime     @default(now())
+  auditEvents      AuditEvent[]
+  invoices         Invoice[]
+  projects         Project[]
+}
+
+model Project {
+  id           String        @id @default(cuid())
+  orgId        String
+  name         String
+  slug         String
+  tokenBudget  Int           @default(10000000)
+  tokensUsed   Int           @default(0)
+  createdAt    DateTime      @default(now())
+  apiKeys      ApiKey[]
+  org          Organization  @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  usageRecords UsageRecord[]
+
+  @@unique([orgId, slug])
+  @@index([orgId])
+}
+
+model ApiKey {
+  id         String    @id @default(cuid())
+  projectId  String
+  name       String
+  keyPrefix  String
+  hashedKey  String
+  lastUsedAt DateTime?
+  createdAt  DateTime  @default(now())
+  project    Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+}
+
+model UsageRecord {
+  id        String   @id @default(cuid())
+  projectId String
+  date      DateTime @default(now())
+  tokensIn  Int      @default(0)
+  tokensOut Int      @default(0)
+  costUsd   Float    @default(0.0)
+  reqCount  Int      @default(0)
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, date])
+  @@index([date])
+}
+
+model Invoice {
+  id            String       @id @default(cuid())
+  orgId         String
+  invoiceNumber String       @unique
+  amountUsd     Float
+  status        String       @default("PAID")
+  periodStart   DateTime
+  periodEnd     DateTime
+  paidAt        DateTime?
+  pdfUrl        String?
+  createdAt     DateTime     @default(now())
+  org           Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([orgId, status])
+  @@index([periodStart])
+}
+
+model ServiceLevelObjective {
+  id                   String   @id @default(cuid())
+  name                 String
+  service              String   @default("api")
+  metricTarget         Float    @default(99.9)
+  timeWindowDays       Int      @default(30)
+  targetLatencyMs      Float?
+  currentSli           Float    @default(99.95)
+  errorBudgetRemaining Float    @default(85.4)
+  burnRate             Float    @default(1.1)
+  status               String   @default("HEALTHY")
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@index([status])
+}
+
+model Incident {
+  id             String          @id @default(cuid())
+  incidentNumber String          @unique
+  title          String
+  severity       String          @default("SEV_2")
+  status         String          @default("INVESTIGATING")
+  impactScope    String          @default("API Latency Degradation")
+  commander      String          @default("mathe@demo.com")
+  summary        String?
+  rootCause      String?
+  startedAt      DateTime        @default(now())
+  resolvedAt     DateTime?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  events         IncidentEvent[]
+
+  @@index([status, severity])
+  @@index([startedAt])
+}
+
+model IncidentEvent {
+  id         String   @id @default(cuid())
+  incidentId String
+  message    String
+  type       String   @default("STATUS_CHANGE")
+  author     String   @default("Incident Commander")
+  timestamp  DateTime @default(now())
+  incident   Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+
+  @@index([incidentId, timestamp])
+}
+
+model AlertRule {
+  id          String   @id @default(cuid())
+  name        String
+  metric      String
+  condition   String   @default("GREATER_THAN")
+  threshold   Float
+  durationSec Int      @default(300)
+  channel     String   @default("SLACK")
+  targetUrl   String?
+  isEnabled   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+}
+
+model ModelPricingRate {
+  id                String   @id @default(cuid())
+  provider          String
+  modelIdentifier   String   @unique
+  inputPricePer1M   Float
+  outputPricePer1M  Float
+  latencyBaselineMs Float    @default(200.0)
+  qualityScore      Float    @default(90.0)
+  updatedAt         DateTime @updatedAt
+}
+
+model FinOpsSnapshot {
+  id                   String   @id @default(cuid())
+  date                 DateTime @default(now())
+  totalCostUsd         Float
+  projectedMonthEndUsd Float
+  grossMarginPct       Float
+  anomalyCount         Int      @default(0)
+  costPerInferenceAvg  Float
+
+  @@index([date])
+}
+
+model GovernancePolicy {
+  id          String                @id @default(cuid())
+  name        String
+  category    String
+  description String
+  severity    String                @default("HIGH")
+  action      String                @default("BLOCK")
+  isEnabled   Boolean               @default(true)
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+  violations  ComplianceViolation[]
+}
+
+model AuditEvent {
+  id         String       @id @default(cuid())
+  orgId      String
+  actorEmail String
+  action     String
+  resource   String
+  metadata   String?
+  ipAddress  String?
+  createdAt  DateTime     @default(now())
+  org        Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([orgId, createdAt])
+  @@index([action])
+}
+
+model PromptReview {
+  id             String    @id @default(cuid())
+  promptPreview  String
+  modelRequested String
+  riskScore      Float
+  piiDetected    Boolean   @default(false)
+  piiTypes       String
+  status         String    @default("FLAGGED")
+  reviewerEmail  String?
+  reviewedAt     DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@index([status])
+  @@index([riskScore])
+}
+
+model DataClassification {
+  id            String   @id @default(cuid())
+  label         String   @unique
+  color         String   @default("#3b82f6")
+  description   String
+  allowedModels String
+  enforceRedact Boolean  @default(false)
+  createdAt     DateTime @default(now())
+}
+
+model ComplianceViolation {
+  id            String           @id @default(cuid())
+  policyId      String
+  actorEmail    String
+  violationType String
+  detail        String
+  mitigation    String?
+  severity      String           @default("HIGH")
+  createdAt     DateTime         @default(now())
+  policy        GovernancePolicy @relation(fields: [policyId], references: [id], onDelete: Cascade)
+
+  @@index([policyId])
+  @@index([createdAt])
+  @@index([severity])
+}
+
+model ComplianceAudit {
+  id          String   @id @default(cuid())
+  framework   String
+  score       Float
+  findings    String
+  generatedAt DateTime @default(now())
+
+  @@index([framework])
+  @@index([generatedAt])
+}
+
+model GovernanceMetric {
+  id        String   @id @default(cuid())
+  key       String
+  value     Float
+  labels    String?
+  timestamp DateTime @default(now())
+
+  @@index([key, timestamp])
+}
+
+model Experiment {
+  id           String              @id @default(cuid())
+  name         String
+  hypothesis   String
+  targetMetric String
+  status       ExperimentStatus    @default(DRAFT)
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  samples      ExperimentSample[]
+  variants     ExperimentVariant[]
+}
+
+model ExperimentVariant {
+  id            String             @id @default(cuid())
+  experimentId  String
+  name          String
+  model         String
+  trafficWeight Int
+  config        Json?
+  samples       ExperimentSample[]
+  experiment    Experiment         @relation(fields: [experimentId], references: [id], onDelete: Cascade)
+
+  @@index([experimentId])
+}
+
+model ExperimentSample {
+  id            String            @id @default(cuid())
+  experimentId  String
+  variantId     String
+  latencyMs     Float
+  tokenCost     Float
+  hallucination Float
+  winScore      Float
+  createdAt     DateTime          @default(now())
+  experiment    Experiment        @relation(fields: [experimentId], references: [id], onDelete: Cascade)
+  variant       ExperimentVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  @@index([experimentId])
+  @@index([variantId])
+  @@index([createdAt])
+}
+
+model RefreshToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([tokenHash])
+}
+
+model ModelRateCard {
+  id              String   @id @default(cuid())
+  provider        String
+  model           String   @unique
+  inputCostPer1k  Float
+  outputCostPer1k Float
+  effectiveFrom   DateTime @default(now())
+  createdAt       DateTime @default(now())
+
+  @@index([provider, model])
+}
+
+model CostUsage {
   id               String   @id @default(cuid())
-  date             DateTime @unique @default(now()) @db.Date
-  newRegistrations Int      @default(0) @map("new_registrations")
-  loginSuccess     Int      @default(0) @map("login_success")
-  failedLogins     Int      @default(0) @map("failed_logins")
-  activeUsers      Int      @default(0) @map("active_users")
-  retentionRate    Float    @default(0.0) @map("retention_rate")
-  conversionRate   Float    @default(0.0) @map("conversion_rate")
+  tenantId         String
+  model            String
+  promptTokens     Int
+  completionTokens Int
+  totalCost        Float
+  createdAt        DateTime @default(now())
 
-  @@map("user_metrics")
+  @@index([tenantId, createdAt])
+  @@index([model, createdAt])
 }
 
-model AIMetric {
-  id           String   @id @default(cuid())
-  provider     String
-  model        String
-  requests     Int      @default(0)
-  tokens       Int      @default(0)
-  successCount Int      @default(0) @map("success_count")
-  failureCount Int      @default(0) @map("failure_count")
-  latencyMs    Int      @map("latency_ms")
-  cost         Decimal  @default(0.0000) @db.Decimal(10, 4)
-  createdAt    DateTime @default(now()) @map("created_at")
-
-  @@index([provider, createdAt])
-  @@map("ai_metrics")
-}
-
-model BillingMetric {
-  id                  String   @id @default(cuid())
-  date                DateTime @unique @default(now()) @db.Date
-  activeSubscriptions Int      @default(0) @map("active_subscriptions")
-  revenue             Decimal  @default(0.00) @db.Decimal(12, 2)
-  mrr                 Decimal  @default(0.00) @db.Decimal(12, 2)
-  failedPayments      Int      @default(0) @map("failed_payments")
-  churnRate           Float    @default(0.0) @map("churn_rate")
-
-  @@map("billing_metrics")
-}
-
-model ReleaseMetric {
-  id               String   @id @default(cuid())
-  buildId          String   @unique @map("build_id")
-  deploymentStatus String   @map("deployment_status")
-  unitCoverage     Float    @map("unit_coverage")
-  e2ePassRate      Float    @map("e2e_pass_rate")
-  failedBuilds     Int      @default(0) @map("failed_builds")
-  releaseDate      DateTime @default(now()) @map("release_date")
-
-  @@map("release_metrics")
+enum ExperimentStatus {
+  DRAFT
+  RUNNING
+  CONCLUDED
+  ARCHIVED
 }
