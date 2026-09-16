@@ -3,12 +3,16 @@ import rateLimit from 'express-rate-limit';
 import bcrypt from 'bcryptjs';
 import prisma from '../lib/prisma.js';
 import { AuthService } from '../services/auth.service.js';
+import { protect } from '../middleware/authMiddleware.js';
+import { requireCsrfAndOrigin } from '../middleware/csrf.js';
 import { attachCsrfCookie, verifySignedCsrfToken, getCsrfCookieName } from '../utils/csrf.js';
 
 export const authRouter = Router();
 
 const ALLOWED_ORIGINS = new Set(
-  ['http://localhost:3001', 'http://127.0.0.1:3001', process.env.FRONTEND_URL].filter(Boolean)
+  ['http://localhost:3001', 'http://127.0.0.1:3001', process.env.FRONTEND_URL].filter(
+    Boolean
+  ) as string[]
 );
 
 function isValidOrigin(req: Request): boolean {
@@ -59,9 +63,11 @@ authRouter.post('/login', loginRateLimiter, async (req: Request, res: Response) 
     }
 
     const accessToken = AuthService.generateAccessToken(user);
-    const refreshToken = await AuthService.issueRefreshToken(user.id);
+    const refreshToken = await AuthService.issueRefreshToken(user.id, {
+      userAgent: req.get('user-agent'),
+      ipAddress: req.ip,
+    });
 
-    // Set secure HTTP-only refresh token cookie
     res.cookie('refresh_token', refreshToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
@@ -70,7 +76,6 @@ authRouter.post('/login', loginRateLimiter, async (req: Request, res: Response) 
       path: '/api/auth',
     });
 
-    // Set HMAC-signed CSRF cookie (path: '/')
     attachCsrfCookie(res, user.id);
 
     res.json({
@@ -104,7 +109,11 @@ authRouter.post('/refresh', refreshRateLimiter, async (req: Request, res: Respon
   }
 
   try {
-    const rotated = await AuthService.rotateRefreshToken(refreshToken);
+    const rotated = await AuthService.rotateRefreshToken(refreshToken, {
+      userAgent: req.get('user-agent'),
+      ipAddress: req.ip,
+    });
+
     if (!rotated) {
       res.clearCookie('refresh_token', { path: '/api/auth' });
       res.clearCookie(getCsrfCookieName(), { path: '/' });
@@ -112,7 +121,6 @@ authRouter.post('/refresh', refreshRateLimiter, async (req: Request, res: Respon
       return;
     }
 
-    // If using cookie session auth, require valid signed CSRF header
     if (isCookieAuth) {
       const csrfCookie = req.cookies?.[getCsrfCookieName()];
       const csrfHeader = req.get('x-csrf-token');
@@ -131,7 +139,6 @@ authRouter.post('/refresh', refreshRateLimiter, async (req: Request, res: Respon
       path: '/api/auth',
     });
 
-    // Re-issue a fresh CSRF cookie bound to the user
     attachCsrfCookie(res, rotated.user.id);
 
     res.json({
@@ -157,5 +164,125 @@ authRouter.post('/logout', async (req: Request, res: Response) => {
   res.clearCookie(getCsrfCookieName(), { path: '/' });
   res.json({ message: 'Successfully logged out and revoked session' });
 });
+
+// ─── ACTIVE SESSION MANAGEMENT ──────────────────────────────────────
+
+// GET /api/auth/sessions
+authRouter.get('/sessions', protect, async (req: Request, res: Response) => {
+  try {
+    const rawRefreshToken = req.cookies?.refresh_token;
+    let currentFamilyId: string | undefined;
+
+    if (rawRefreshToken) {
+      const tokenHash = AuthService.hashToken(rawRefreshToken);
+      const record = await prisma.refreshToken.findUnique({
+        where: { tokenHash },
+        select: { familyId: true },
+      });
+      currentFamilyId = record?.familyId;
+    }
+
+    const sessions = await AuthService.listSessions(req.user!.id!, currentFamilyId);
+
+    res.json({
+      success: true,
+      data: sessions,
+    });
+  } catch (error) {
+    console.error('[AUTH ERROR] Failed to fetch active sessions:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to retrieve active sessions',
+    });
+  }
+});
+
+// DELETE /api/auth/sessions/:familyId
+authRouter.delete(
+  '/sessions/:familyId',
+  protect,
+  requireCsrfAndOrigin,
+  async (req: Request, res: Response) => {
+    try {
+      const { familyId } = req.params;
+      const userId = req.user!.id!;
+
+      await AuthService.revokeSession(userId, familyId);
+
+      const rawRefreshToken = req.cookies?.refresh_token;
+      if (rawRefreshToken) {
+        const tokenHash = AuthService.hashToken(rawRefreshToken);
+        const activeRecord = await prisma.refreshToken.findUnique({
+          where: { tokenHash },
+          select: { familyId: true },
+        });
+
+        if (activeRecord?.familyId === familyId) {
+          res.clearCookie('refresh_token', { path: '/api/auth' });
+          res.clearCookie(getCsrfCookieName(), { path: '/' });
+        }
+      }
+
+      res.json({
+        success: true,
+        message: 'Session revoked successfully',
+      });
+    } catch (error) {
+      console.error('[AUTH ERROR] Failed to revoke session:', error);
+      res.status(500).json({
+        success: false,
+        message: 'Failed to revoke session',
+      });
+    }
+  }
+);
+
+// DELETE /api/auth/sessions
+authRouter.delete(
+  '/sessions',
+  protect,
+  requireCsrfAndOrigin,
+  async (req: Request, res: Response) => {
+    try {
+      const userId = req.user!.id!;
+      const rawRefreshToken = req.cookies?.refresh_token;
+
+      if (!rawRefreshToken) {
+        res.status(400).json({
+          success: false,
+          message: 'No active session token detected to preserve current session',
+        });
+        return;
+      }
+
+      const tokenHash = AuthService.hashToken(rawRefreshToken);
+      const currentSession = await prisma.refreshToken.findUnique({
+        where: { tokenHash },
+        select: { familyId: true },
+      });
+
+      if (!currentSession?.familyId) {
+        res.status(400).json({
+          success: false,
+          message: 'Unable to identify current session context',
+        });
+        return;
+      }
+
+      await AuthService.revokeAllOtherSessions(userId, currentSession.familyId);
+
+      res.json({
+        success: true,
+        message: 'All other sessions have been logged out',
+      });
+    } catch (error) {
+      console.error('[AUTH ERROR] Failed to revoke other sessions:', error);
+      res.status(500).json({
+        success: false,
+        message: 'Failed to revoke other sessions',
+      });
+    }
+  }
+);
 
 export default authRouter;

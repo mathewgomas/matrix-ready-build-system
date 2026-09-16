@@ -2,58 +2,93 @@ import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import { prisma } from '@repo/database';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-key-12345';
-const ACCESS_TOKEN_TTL = '15m';
-const REFRESH_TOKEN_DAYS = 7;
+export interface SessionMeta {
+  userAgent?: string;
+  ipAddress?: string;
+  familyId?: string;
+  parentTokenId?: string;
+}
 
 export class AuthService {
   static hashToken(token: string): string {
     return crypto.createHash('sha256').update(token).digest('hex');
   }
 
-  static generateAccessToken(user: { id: string; email: string; role?: string }): string {
-    return jwt.sign({ sub: user.id, email: user.email, role: user.role || 'user' }, JWT_SECRET, {
-      expiresIn: ACCESS_TOKEN_TTL,
+  static generateAccessToken(user: { id: string; email: string }) {
+    const secret = process.env.JWT_SECRET;
+    if (!secret) {
+      throw new Error('JWT_SECRET is not configured');
+    }
+
+    return jwt.sign(
+      {
+        id: user.id,
+        email: user.email,
+      },
+      secret,
+      {
+        expiresIn: '15m',
+      }
+    );
+  }
+
+  static async revokeRefreshToken(rawToken: string) {
+    const tokenHash = this.hashToken(rawToken);
+
+    return prisma.refreshToken.updateMany({
+      where: {
+        tokenHash,
+        revokedAt: null,
+      },
+      data: {
+        revokedAt: new Date(),
+      },
     });
   }
 
-  static async issueRefreshToken(userId: string): Promise<string> {
+  static async issueRefreshToken(userId: string, meta: SessionMeta = {}): Promise<string> {
     const rawToken = crypto.randomBytes(40).toString('hex');
     const tokenHash = this.hashToken(rawToken);
-    const expiresAt = new Date();
-    expiresAt.setDate(expiresAt.getDate() + REFRESH_TOKEN_DAYS);
+    const familyId = meta.familyId ?? crypto.randomUUID();
 
     await prisma.refreshToken.create({
       data: {
         tokenHash,
         userId,
-        expiresAt,
+        familyId,
+        parentTokenId: meta.parentTokenId ?? null,
+        userAgent: meta.userAgent ?? null,
+        ipAddress: meta.ipAddress ?? null,
+        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
       },
     });
 
     return rawToken;
   }
 
-  static async rotateRefreshToken(rawToken: string) {
+  static async rotateRefreshToken(
+    rawToken: string,
+    meta: { userAgent?: string; ipAddress?: string } = {}
+  ) {
     const tokenHash = this.hashToken(rawToken);
-
     const record = await prisma.refreshToken.findUnique({
       where: { tokenHash },
       include: { user: true },
     });
 
-    // Reuse detection: If token was previously revoked, invalidate all tokens for that user
-    if (!record || record.revokedAt || record.expiresAt < new Date()) {
-      if (record?.revokedAt) {
-        // Suspected token theft: invalidate all active refresh tokens for this user
-        await prisma.refreshToken.updateMany({
-          where: { userId: record.userId, revokedAt: null },
-          data: { revokedAt: new Date() },
-        });
-        console.warn(
-          `[SECURITY ALERT] Replay detected for user ${record.userId}. Revoked all tokens.`
-        );
-      }
+    // Reuse detection: If token was previously revoked, revoke the whole family
+    if (record?.revokedAt) {
+      console.warn(
+        `[SECURITY ALERT] Replay detected for family ${record.familyId}. Revoking entire family.`
+      );
+      await prisma.refreshToken.updateMany({
+        where: { familyId: record.familyId, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+      return null;
+    }
+
+    if (!record || record.expiresAt < new Date()) {
       return null;
     }
 
@@ -63,9 +98,14 @@ export class AuthService {
       data: { revokedAt: new Date() },
     });
 
-    // Issue new access + refresh token
+    // Advance token lineage within the same family
     const newAccessToken = this.generateAccessToken(record.user);
-    const newRefreshToken = await this.issueRefreshToken(record.userId);
+    const newRefreshToken = await this.issueRefreshToken(record.userId, {
+      familyId: record.familyId,
+      parentTokenId: record.id,
+      userAgent: meta.userAgent ?? record.userAgent ?? undefined,
+      ipAddress: meta.ipAddress ?? record.ipAddress ?? undefined,
+    });
 
     return {
       accessToken: newAccessToken,
@@ -78,15 +118,38 @@ export class AuthService {
     };
   }
 
-  static async revokeRefreshToken(rawToken: string): Promise<boolean> {
-    const tokenHash = this.hashToken(rawToken);
-    const record = await prisma.refreshToken.findUnique({ where: { tokenHash } });
-    if (!record) return false;
+  static async listSessions(userId: string, currentFamilyId?: string) {
+    const activeSessions = await prisma.refreshToken.findMany({
+      where: { userId, revokedAt: null, expiresAt: { gt: new Date() } },
+      orderBy: { lastActiveAt: 'desc' },
+      distinct: ['familyId'],
+      select: {
+        id: true,
+        familyId: true,
+        userAgent: true,
+        ipAddress: true,
+        lastActiveAt: true,
+        createdAt: true,
+      },
+    });
 
-    await prisma.refreshToken.update({
-      where: { id: record.id },
+    return activeSessions.map((session) => ({
+      ...session,
+      isCurrent: session.familyId === currentFamilyId,
+    }));
+  }
+
+  static async revokeSession(userId: string, familyId: string) {
+    return prisma.refreshToken.updateMany({
+      where: { userId, familyId, revokedAt: null },
       data: { revokedAt: new Date() },
     });
-    return true;
+  }
+
+  static async revokeAllOtherSessions(userId: string, currentFamilyId: string) {
+    return prisma.refreshToken.updateMany({
+      where: { userId, familyId: { not: currentFamilyId }, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
   }
 }
