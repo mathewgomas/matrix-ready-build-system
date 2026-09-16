@@ -41,7 +41,7 @@ export function requireCsrfAndOrigin(req: Request, res: Response, next: NextFunc
   }
 
   // 4. Session Validation
-  const userId = req.user?.id;
+  const userId = req.user?.id as string | undefined;
   if (!userId) {
     res.status(401).json({
       success: false,
