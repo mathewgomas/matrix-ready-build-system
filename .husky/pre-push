@@ -1,17 +1,14 @@
 #!/usr/bin/env sh
+set -e
 
-# 1. Automated workspace snapshot
-pnpm ops:backup
+echo "Running pre-push validation..."
 
-# 2. Formatting, quality, and full validation
-pnpm exec prettier --write .
-git add .
-
-# 3. Clean up lingering Next dev servers and locks on port 3001
-fuser -k 3001/tcp 2>/dev/null || true
-pkill -f "next dev" 2>/dev/null || true
-rm -rf apps/web/.next/dev
-
+# Full validation
 pnpm quality
-
 pnpm validate
+
+# Production builds
+pnpm --filter api build
+pnpm --filter web build
+
+echo "✅ Pre-push checks passed."

@@ -42,6 +42,9 @@ describe('ComplianceAutomationService', () => {
       .spyOn(governanceRepository, 'recordMetric')
       .mockResolvedValue({} as any);
 
+    vi.spyOn(governanceRepository, 'listPolicies').mockResolvedValue([
+      { id: 'pol-compliance-1', category: 'COMPLIANCE' } as any,
+    ]);
     vi.spyOn(governanceRepository, 'listViolations').mockResolvedValue([]);
 
     const result = await complianceAutomationService.runComplianceSweep();
