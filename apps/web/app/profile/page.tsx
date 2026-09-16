@@ -28,32 +28,53 @@ export default function ProfilePage() {
       return;
     }
 
+    let isMounted = true;
+
     async function fetchUser() {
       try {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/user/me`, {
+        const apiUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '') || '';
+        const res = await fetch(`${apiUrl}/api/users/me`, {
           credentials: 'include',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: 'application/json',
+          },
         });
+
+        if (res.status === 401 || res.status === 404) {
+          // Token expired or invalid session state
+          if (isMounted) router.replace('/login');
+          return;
+        }
 
         if (!res.ok) {
           throw new Error(`HTTP ${res.status}`);
         }
 
         const contentType = res.headers.get('content-type') || '';
-
         if (!contentType.includes('application/json')) {
           throw new Error(`Expected JSON, received ${contentType}`);
         }
 
-        const data = await res.json();
+        const body = await res.json();
+        const user = body.data || body;
 
-        setEmail(data.email);
-        setUserId(data.id);
+        if (isMounted) {
+          setEmail(user.email || '');
+          setUserId(user.id || null);
+        }
       } catch (err) {
-        console.error('Failed to load user', err);
+        if (isMounted) {
+          console.error('Failed to load user profile:', err);
+        }
       }
     }
 
     fetchUser();
+
+    return () => {
+      isMounted = false;
+    };
   }, [router]);
 
   const initials = getInitials(email);
