@@ -1,14 +1,24 @@
+import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import prisma from '../lib/prisma.js';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'secret';
+const JWT_SECRET =
+  process.env.JWT_SECRET ||
+  (process.env.NODE_ENV !== 'production' ? 'dev-jwt-secret-key-fallback-32-chars-long' : undefined);
 
+if (!JWT_SECRET) {
+  throw new Error('FATAL: JWT_SECRET must be defined in production.');
+}
+
+// 1. Standard Access Token Protect (for normal API calls)
 export const protect = async (req, res, next) => {
   try {
     let token;
 
     if (req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
       token = req.headers.authorization.split(' ')[1];
+    } else if (req.cookies?.access_token) {
+      token = req.cookies.access_token;
     } else if (req.cookies?.token) {
       token = req.cookies.token;
     }
@@ -20,16 +30,19 @@ export const protect = async (req, res, next) => {
       });
     }
 
-    console.log('Token found:', !!token);
-    console.log('JWT_SECRET:', JWT_SECRET?.slice(0, 8));
-
     const decoded = jwt.verify(token, JWT_SECRET);
 
-    const user = await prisma.user.findUnique({
-      where: { id: decoded.userId },
-    });
+    const targetId = decoded.userId || decoded.id || decoded.sub;
+    if (!targetId) {
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid token payload',
+      });
+    }
 
-    console.log('✅ protect middleware:', user?.email);
+    const user = await prisma.user.findUnique({
+      where: { id: targetId },
+    });
 
     if (!user) {
       return res.status(401).json({
@@ -39,15 +52,6 @@ export const protect = async (req, res, next) => {
     }
 
     req.user = user;
-
-    if (process.env.NODE_ENV === 'development') {
-      console.log('Authenticated User:', {
-        id: user.id,
-        email: user.email,
-        name: user.name,
-      });
-    }
-
     return next();
   } catch (error) {
     if (process.env.NODE_ENV === 'development') {
@@ -57,6 +61,59 @@ export const protect = async (req, res, next) => {
     return res.status(401).json({
       success: false,
       message: 'Invalid token',
+    });
+  }
+};
+
+// 2. Refresh Token Verification Middleware (populates req.user for /refresh CSRF checks)
+export const verifyRefreshTokenMiddleware = async (req, res, next) => {
+  try {
+    const rawRefreshToken = req.cookies?.refresh_token;
+
+    if (!rawRefreshToken) {
+      return res.status(401).json({
+        success: false,
+        message: 'Refresh token required',
+      });
+    }
+
+    // Match hashed token against the database RefreshToken model
+    const tokenHash = crypto.createHash('sha256').update(rawRefreshToken).digest('hex');
+
+    const storedToken = await prisma.refreshToken.findUnique({
+      where: { tokenHash },
+      include: { user: true },
+    });
+
+    // Detect replay attack or expired token
+    if (!storedToken || storedToken.revokedAt || storedToken.expiresAt < new Date()) {
+      if (storedToken?.userId) {
+        // Revoke all tokens for user on detected reuse
+        await prisma.refreshToken.updateMany({
+          where: { userId: storedToken.userId, revokedAt: null },
+          data: { revokedAt: new Date() },
+        });
+        console.warn(
+          `[SECURITY ALERT] Replay detected for user ${storedToken.userId}. Revoked all tokens.`
+        );
+      }
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid, expired, or revoked refresh token',
+      });
+    }
+
+    // Attach user and token record for downstream handlers
+    req.user = storedToken.user;
+    req.refreshTokenRecord = storedToken;
+    return next();
+  } catch (error) {
+    if (process.env.NODE_ENV === 'development') {
+      console.error('Refresh Token Verification Error:', error);
+    }
+    return res.status(401).json({
+      success: false,
+      message: 'Failed to authenticate refresh token',
     });
   }
 };

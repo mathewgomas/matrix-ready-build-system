@@ -103,3 +103,49 @@ export async function generateGovernanceReport(framework: string) {
     body: JSON.stringify({ framework }),
   });
 }
+
+export function getCsrfToken(): string | undefined {
+  if (typeof document === 'undefined') return undefined;
+
+  const cookie = document.cookie
+    .split('; ')
+    .find((row) => row.startsWith('csrf_token=') || row.startsWith('__Host-csrf_token='));
+
+  if (!cookie) return undefined;
+
+  // Extract raw portion before HMAC signature: "<rawToken>.<hmac>"
+  const fullVal = decodeURIComponent(cookie.split('=')[1] ?? '');
+  return fullVal.split('.')[0];
+}
+
+export async function apiClient<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+  const method = (options.method || 'GET').toUpperCase();
+  const headers = new Headers(options.headers || {});
+
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
+    const csrfToken = getCsrfToken();
+    if (csrfToken) {
+      headers.set('X-CSRF-Token', csrfToken);
+    }
+  }
+
+  const res = await fetch(endpoint, {
+    ...options,
+    credentials: 'include',
+    headers,
+  });
+
+  if (res.status === 401 && !endpoint.includes('/api/auth/refresh')) {
+    // Optional: trigger refresh flow, which now sends X-CSRF-Token automatically
+    const refreshed = await apiClient('/api/auth/refresh', { method: 'POST' });
+    if (refreshed) {
+      return apiClient<T>(endpoint, options); // Retry original call
+    }
+  }
+
+  if (!res.ok) {
+    throw new Error(`API Error: HTTP ${res.status}`);
+  }
+
+  return res.json();
+}

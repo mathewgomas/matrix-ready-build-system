@@ -1,37 +1,40 @@
 import { Router, Request, Response } from 'express';
-import bcrypt from 'bcryptjs';
 import rateLimit from 'express-rate-limit';
-import { prisma } from '@repo/database';
+import bcrypt from 'bcryptjs';
+import prisma from '../lib/prisma.js';
 import { AuthService } from '../services/auth.service.js';
+import { attachCsrfCookie, verifySignedCsrfToken, getCsrfCookieName } from '../utils/csrf.js';
 
 export const authRouter = Router();
 
-const isProduction = process.env.NODE_ENV === 'production';
+const ALLOWED_ORIGINS = new Set(
+  ['http://localhost:3001', 'http://127.0.0.1:3001', process.env.FRONTEND_URL].filter(Boolean)
+);
 
-// Strict rate limit in production; permissive in development/testing or on localhost
-const authRateLimiter = rateLimit({
+function isValidOrigin(req: Request): boolean {
+  const origin =
+    req.get('origin') || (req.get('referer') ? new URL(req.get('referer')!).origin : null);
+  return !origin || ALLOWED_ORIGINS.has(origin);
+}
+
+const loginRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: isProduction ? 10 : 5000,
+  max: 20,
   standardHeaders: true,
   legacyHeaders: false,
-  validate: { xForwardedForHeader: false },
-  skip: (req) =>
-    !isProduction || req.ip === '127.0.0.1' || req.ip === '::1' || req.ip === '::ffff:127.0.0.1',
-  message: { error: 'Too many authentication attempts. Please try again in 15 minutes.' },
+  message: { error: 'Too many login attempts. Please try again later.' },
 });
 
 const refreshRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: isProduction ? 30 : 10000,
+  max: 60,
   standardHeaders: true,
   legacyHeaders: false,
-  validate: { xForwardedForHeader: false },
-  skip: (req) =>
-    !isProduction || req.ip === '127.0.0.1' || req.ip === '::1' || req.ip === '::ffff:127.0.0.1',
   message: { error: 'Too many refresh attempts. Please re-authenticate.' },
 });
 
-authRouter.post('/login', authRateLimiter, async (req: Request, res: Response) => {
+// ─── LOGIN ─────────────────────────────────────────────────────────────
+authRouter.post('/login', loginRateLimiter, async (req: Request, res: Response) => {
   const { email, password } = req.body || {};
 
   if (!email || !password) {
@@ -40,7 +43,10 @@ authRouter.post('/login', authRateLimiter, async (req: Request, res: Response) =
   }
 
   try {
-    const user = await prisma.user.findUnique({ where: { email: email.trim().toLowerCase() } });
+    const user = await prisma.user.findUnique({
+      where: { email: email.trim().toLowerCase() },
+    });
+
     if (!user) {
       res.status(401).json({ error: 'Invalid email or password' });
       return;
@@ -55,7 +61,7 @@ authRouter.post('/login', authRateLimiter, async (req: Request, res: Response) =
     const accessToken = AuthService.generateAccessToken(user);
     const refreshToken = await AuthService.issueRefreshToken(user.id);
 
-    // Set secure HTTP-only cookie for refresh token
+    // Set secure HTTP-only refresh token cookie
     res.cookie('refresh_token', refreshToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
@@ -63,6 +69,9 @@ authRouter.post('/login', authRateLimiter, async (req: Request, res: Response) =
       maxAge: 7 * 24 * 60 * 60 * 1000,
       path: '/api/auth',
     });
+
+    // Set HMAC-signed CSRF cookie (path: '/')
+    attachCsrfCookie(res, user.id);
 
     res.json({
       token: accessToken,
@@ -79,7 +88,14 @@ authRouter.post('/login', authRateLimiter, async (req: Request, res: Response) =
   }
 });
 
+// ─── REFRESH ───────────────────────────────────────────────────────────
 authRouter.post('/refresh', refreshRateLimiter, async (req: Request, res: Response) => {
+  if (!isValidOrigin(req)) {
+    res.status(403).json({ error: 'Invalid request origin' });
+    return;
+  }
+
+  const isCookieAuth = !req.body?.refreshToken && Boolean(req.cookies?.refresh_token);
   const refreshToken = req.body?.refreshToken || req.cookies?.refresh_token;
 
   if (!refreshToken) {
@@ -91,8 +107,20 @@ authRouter.post('/refresh', refreshRateLimiter, async (req: Request, res: Respon
     const rotated = await AuthService.rotateRefreshToken(refreshToken);
     if (!rotated) {
       res.clearCookie('refresh_token', { path: '/api/auth' });
+      res.clearCookie(getCsrfCookieName(), { path: '/' });
       res.status(401).json({ error: 'Invalid, expired, or replayed refresh token' });
       return;
+    }
+
+    // If using cookie session auth, require valid signed CSRF header
+    if (isCookieAuth) {
+      const csrfCookie = req.cookies?.[getCsrfCookieName()];
+      const csrfHeader = req.get('x-csrf-token');
+
+      if (!verifySignedCsrfToken(csrfHeader, csrfCookie, rotated.user.id)) {
+        res.status(403).json({ error: 'Forbidden: Invalid or missing CSRF token' });
+        return;
+      }
     }
 
     res.cookie('refresh_token', rotated.refreshToken, {
@@ -102,6 +130,9 @@ authRouter.post('/refresh', refreshRateLimiter, async (req: Request, res: Respon
       maxAge: 7 * 24 * 60 * 60 * 1000,
       path: '/api/auth',
     });
+
+    // Re-issue a fresh CSRF cookie bound to the user
+    attachCsrfCookie(res, rotated.user.id);
 
     res.json({
       token: rotated.accessToken,
@@ -114,6 +145,7 @@ authRouter.post('/refresh', refreshRateLimiter, async (req: Request, res: Respon
   }
 });
 
+// ─── LOGOUT ────────────────────────────────────────────────────────────
 authRouter.post('/logout', async (req: Request, res: Response) => {
   const refreshToken = req.body?.refreshToken || req.cookies?.refresh_token;
 
@@ -122,6 +154,7 @@ authRouter.post('/logout', async (req: Request, res: Response) => {
   }
 
   res.clearCookie('refresh_token', { path: '/api/auth' });
+  res.clearCookie(getCsrfCookieName(), { path: '/' });
   res.json({ message: 'Successfully logged out and revoked session' });
 });
 

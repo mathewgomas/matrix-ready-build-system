@@ -1,8 +1,10 @@
-import { Router } from 'express';
+import { Router, Request, Response } from 'express';
 import { prisma, Prisma } from '@repo/database';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { validateBody } from '../middleware/validate.js';
+import { protect } from '../middleware/authMiddleware.js';
+import { requireCsrfAndOrigin } from '../middleware/csrf.js';
 
 const router = Router();
 
@@ -19,7 +21,67 @@ export const createUserSchema = z.object({
   name: z.string().trim().min(1, 'Name cannot be empty').optional(),
 });
 
-// GET / - List users
+export const updateProfileSchema = z.object({
+  name: z.string().trim().min(1, 'Name cannot be empty'),
+});
+
+// ─── AUTHENTICATED USER ENDPOINTS (Must precede /:id) ───────────────
+
+// GET /api/users/me
+router.get('/me', protect, (req: Request, res: Response) => {
+  res.json({
+    success: true,
+    data: req.user,
+  });
+});
+
+// GET /api/users/profile
+router.get('/profile', protect, (req: Request, res: Response) => {
+  res.json({
+    success: true,
+    data: req.user,
+  });
+});
+
+// PUT /api/users/profile (State-changing: requires Auth + CSRF/Origin validation)
+router.put(
+  '/profile',
+  protect,
+  requireCsrfAndOrigin,
+  validateBody(updateProfileSchema),
+  async (req: Request, res: Response) => {
+    try {
+      const { name } = req.body as z.infer<typeof updateProfileSchema>;
+      const userId = (req.user as { id: string }).id;
+
+      const user = await prisma.user.update({
+        where: { id: userId },
+        data: { name },
+        select: {
+          id: true,
+          email: true,
+          name: true,
+        },
+      });
+
+      res.json({
+        success: true,
+        message: 'Profile updated successfully',
+        data: user,
+      });
+    } catch (err) {
+      console.error('🔥 Profile update error:', err);
+      res.status(500).json({
+        success: false,
+        message: 'Profile update failed',
+      });
+    }
+  }
+);
+
+// ─── GENERAL CRUD ENDPOINTS ─────────────────────────────────────────
+
+// GET /api/users - List users
 router.get('/', async (_req, res) => {
   try {
     const users = await prisma.user.findMany({
@@ -32,7 +94,7 @@ router.get('/', async (_req, res) => {
   }
 });
 
-// GET /:id - Fetch single user
+// GET /api/users/:id - Fetch single user by ID
 router.get('/:id', async (req, res) => {
   try {
     const user = await prisma.user.findUnique({
@@ -52,7 +114,7 @@ router.get('/:id', async (req, res) => {
   }
 });
 
-// POST / - Create a new user with Zod validation
+// POST /api/users - Register/Create user
 router.post('/', validateBody(createUserSchema), async (req, res) => {
   try {
     const { email, password, name } = req.body as z.infer<typeof createUserSchema>;
