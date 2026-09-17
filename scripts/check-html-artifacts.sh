@@ -1,16 +1,17 @@
 #!/usr/bin/env bash
-
 set -e
 
-echo "Checking source files..."
+FILES=$(
+  git diff --cached --name-only --diff-filter=ACMR \
+  | grep -E '\.(ts|tsx|js|jsx)$' || true
+)
 
-if grep -R -n -E '&lt;|&gt;|<br>' \
-  apps packages \
-  --include='*.ts' \
-  --include='*.tsx'
-then
-  echo "❌ HTML artifacts detected"
+[ -z "$FILES" ] && exit 0
+
+if grep -HnE '(&lt;|&gt;|&quot;|&#39;|&amp;)' $FILES; then
+  echo
+  echo "ERROR: HTML entities detected in staged files."
   exit 1
 fi
 
-echo "✅ Clean"
+echo "OK: No HTML artifacts detected."

@@ -10,6 +10,43 @@ export interface SessionMeta {
 }
 
 export class AuthService {
+  private static async resolveOrgId(): Promise<string | null> {
+    try {
+      const org =
+        (await prisma.organization.findUnique({ where: { slug: 'acme-corp' } })) ||
+        (await prisma.organization.findFirst());
+      return org?.id ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  private static async recordAuditEventSafe(params: {
+    actorEmail: string;
+    action: string;
+    resource: string;
+    metadata?: Record<string, unknown>;
+    ipAddress?: string | null;
+  }) {
+    try {
+      const orgId = await this.resolveOrgId();
+      if (!orgId) return;
+
+      await prisma.auditEvent.create({
+        data: {
+          orgId,
+          actorEmail: params.actorEmail,
+          action: params.action,
+          resource: params.resource,
+          metadata: params.metadata ? JSON.stringify(params.metadata) : null,
+          ipAddress: params.ipAddress ?? null,
+        },
+      });
+    } catch (err) {
+      console.error(`[AUDIT ERROR] Failed to record audit event ${params.action}:`, err);
+    }
+  }
+
   static hashToken(token: string): string {
     return crypto.createHash('sha256').update(token).digest('hex');
   }
@@ -76,11 +113,26 @@ export class AuthService {
       include: { user: true },
     });
 
-    // Reuse detection: If token was previously revoked, revoke the whole family
+    // Reuse detection: If token was previously revoked, flag alert and revoke entire family
     if (record?.revokedAt) {
       console.warn(
         `[SECURITY ALERT] Replay detected for family ${record.familyId}. Revoking entire family.`
       );
+
+      await this.recordAuditEventSafe({
+        actorEmail: record.user?.email || 'security-alert@system.local',
+        action: 'TOKEN_REUSE_DETECTED',
+        resource: `auth/sessions/${record.familyId}`,
+        metadata: {
+          familyId: record.familyId,
+          tokenId: record.id,
+          replayedAt: new Date().toISOString(),
+          userAgent: meta.userAgent || record.userAgent,
+          ipAddress: meta.ipAddress || record.ipAddress,
+        },
+        ipAddress: meta.ipAddress || record.ipAddress,
+      });
+
       await prisma.refreshToken.updateMany({
         where: { familyId: record.familyId, revokedAt: null },
         data: { revokedAt: new Date() },
@@ -140,16 +192,48 @@ export class AuthService {
   }
 
   static async revokeSession(userId: string, familyId: string) {
-    return prisma.refreshToken.updateMany({
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { email: true },
+    });
+
+    const result = await prisma.refreshToken.updateMany({
       where: { userId, familyId, revokedAt: null },
       data: { revokedAt: new Date() },
     });
+
+    if (user?.email) {
+      await this.recordAuditEventSafe({
+        actorEmail: user.email,
+        action: 'SESSION_REVOKED',
+        resource: `auth/sessions/${familyId}`,
+        metadata: { familyId, count: result.count },
+      });
+    }
+
+    return result;
   }
 
   static async revokeAllOtherSessions(userId: string, currentFamilyId: string) {
-    return prisma.refreshToken.updateMany({
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { email: true },
+    });
+
+    const result = await prisma.refreshToken.updateMany({
       where: { userId, familyId: { not: currentFamilyId }, revokedAt: null },
       data: { revokedAt: new Date() },
     });
+
+    if (user?.email) {
+      await this.recordAuditEventSafe({
+        actorEmail: user.email,
+        action: 'SESSION_REVOKED_ALL',
+        resource: `auth/sessions`,
+        metadata: { currentFamilyId, count: result.count },
+      });
+    }
+
+    return result;
   }
 }

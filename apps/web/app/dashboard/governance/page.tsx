@@ -165,7 +165,7 @@ export default function GovernanceDashboardPage() {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="px-2 py-0.5 rounded text-xs font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/30">
-              Enterprise Trust &amp; Guardrails
+              Enterprise Trust & Guardrails
             </span>
             {automationStatus && (
               <span
@@ -185,7 +185,7 @@ export default function GovernanceDashboardPage() {
             )}
           </div>
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-white">
-            AI Governance &amp; Compliance
+            AI Governance & Compliance
           </h1>
           <p className="text-sm text-slate-400 mt-1">
             Real-time PII redaction, prompt risk inspection, model restriction guardrails, and audit
@@ -273,7 +273,7 @@ export default function GovernanceDashboardPage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h2 className="font-semibold text-slate-200 text-sm">
-              Automated Audit Report &amp; Evidence Export
+              Automated Audit Report & Evidence Export
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">
               Compile policies, violations, and human-in-the-loop decisions into compliance
@@ -424,7 +424,7 @@ export default function GovernanceDashboardPage() {
         {/* Prompt Inspection & Risk Queue */}
         <div className="rounded-xl border border-slate-800/80 bg-slate-900/50 overflow-hidden">
           <div className="px-5 py-4 border-b border-slate-800/80 flex justify-between items-center">
-            <h2 className="font-semibold text-slate-200 text-sm">Prompt Review &amp; Risk Queue</h2>
+            <h2 className="font-semibold text-slate-200 text-sm">Prompt Review & Risk Queue</h2>
             <span className="text-xs text-amber-400 font-semibold">{reviews.length} pending</span>
           </div>
           <div className="p-4 space-y-3">
@@ -491,7 +491,7 @@ export default function GovernanceDashboardPage() {
         <div className="px-5 py-4 border-b border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="font-semibold text-slate-200 text-sm">
-              Recent Policy Violations &amp; Audit Mitigations
+              Recent Policy Violations & Audit Mitigations
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">
               Real-time telemetry on automated mitigations and policy breaches.
@@ -752,14 +752,16 @@ export default function GovernanceDashboardPage() {
 
               {auditMeta.totalPages > 1 && (
                 <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setAuditPage((p) => Math.max(1, p - 1))}
-                    disabled={loading || !hasPages || auditPage <= 1}
-                    className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition"
-                  >
-                    Previous
-                  </button>
+                  {auditPage > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => setAuditPage((p) => Math.max(1, p - 1))}
+                      disabled={loading || !hasPages}
+                      className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition"
+                    >
+                      Previous
+                    </button>
+                  )}
 
                   <span className="px-2 font-mono text-slate-300">
                     Page {currentPage} of {auditMeta.totalPages}

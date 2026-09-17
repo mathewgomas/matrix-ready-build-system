@@ -218,7 +218,7 @@ export default function AiQualityPage() {
               {traces.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="text-center py-8 text-slate-500">
-                    No inference traces found. Click &quot;Simulate Inference&quot; to generate
+                    No inference traces found. Click {'"'}Simulate Inference{'"'} to generate
                     telemetry.
                   </td>
                 </tr>
