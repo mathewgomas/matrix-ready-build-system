@@ -1,4 +1,5 @@
 import { Router, Request, Response, NextFunction } from 'express';
+import { prisma } from '@repo/database';
 import { SessionGovernanceService } from '../../services/governance/session-governance.service.js';
 
 interface AuthenticatedRequest extends Request {
@@ -69,3 +70,27 @@ governanceRouter.post(
     }
   }
 );
+
+governanceRouter.get('/audit', async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { action, actorEmail, limit = '50', offset = '0' } = req.query;
+
+    const whereClause: Record<string, unknown> = {};
+    if (action) whereClause.action = String(action);
+    if (actorEmail) whereClause.actorEmail = { contains: String(actorEmail) };
+
+    const [total, events] = await Promise.all([
+      prisma.auditEvent.count({ where: whereClause }),
+      prisma.auditEvent.findMany({
+        where: whereClause,
+        orderBy: { createdAt: 'desc' },
+        take: Number(limit),
+        skip: Number(offset),
+      }),
+    ]);
+
+    res.json({ success: true, total, events });
+  } catch (error) {
+    next(error);
+  }
+});
