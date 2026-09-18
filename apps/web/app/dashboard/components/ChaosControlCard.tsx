@@ -17,6 +17,11 @@ export interface ChaosControlCardProps {
 }
 
 export function ChaosControlCard({ onConfigChange, onSettingsChange }: ChaosControlCardProps) {
+  const mounted = React.useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
   const { token } = useAuth();
 
   const isPro = Boolean(token);
@@ -83,7 +88,7 @@ export function ChaosControlCard({ onConfigChange, onSettingsChange }: ChaosCont
           <div>
             <div className="flex items-center gap-2">
               <h3 className="font-semibold text-slate-100 text-sm">Chaos & Traffic Controller</h3>
-              {!isPro && (
+              {mounted && !isPro && (
                 <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/30">
                   PRO ONLY
                 </span>
@@ -97,7 +102,7 @@ export function ChaosControlCard({ onConfigChange, onSettingsChange }: ChaosCont
 
         <button
           type="button"
-          disabled={!isPro}
+          disabled={!mounted ? true : !isPro}
           onClick={() => updateSetting('isPaused', !settings.isPaused)}
           className={`px-3 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-2 ${
             !isPro
@@ -138,7 +143,7 @@ export function ChaosControlCard({ onConfigChange, onSettingsChange }: ChaosCont
         </span>
         <button
           type="button"
-          disabled={!isPro}
+          disabled={!mounted ? true : !isPro}
           onClick={() => setPreset('HEALTHY')}
           className={`px-2.5 py-1 rounded text-xs transition border ${
             !isPro
@@ -150,7 +155,7 @@ export function ChaosControlCard({ onConfigChange, onSettingsChange }: ChaosCont
         </button>
         <button
           type="button"
-          disabled={!isPro}
+          disabled={!mounted ? true : !isPro}
           onClick={() => setPreset('SPIKE')}
           className={`px-2.5 py-1 rounded text-xs transition border ${
             !isPro
@@ -162,7 +167,7 @@ export function ChaosControlCard({ onConfigChange, onSettingsChange }: ChaosCont
         </button>
         <button
           type="button"
-          disabled={!isPro}
+          disabled={!mounted ? true : !isPro}
           onClick={() => setPreset('OUTAGE')}
           className={`px-2.5 py-1 rounded text-xs transition border ${
             !isPro
