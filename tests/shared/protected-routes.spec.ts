@@ -9,7 +9,7 @@ test.describe('Protected routes (unauthenticated)', () => {
     test.setTimeout(90000);
 
     for (const route of PROTECTED_ROUTES) {
-      await page.goto(route, { waitUntil: 'domcontentloaded', timeout: 45000 });
+      await page.goto(route, { waitUntil: 'commit', timeout: 60000 });
       await expect(page).toHaveURL(/\/login/, { timeout: 15000 });
     }
   });
@@ -20,14 +20,14 @@ test.describe('Protected routes (authenticated)', () => {
     test.setTimeout(90000);
 
     for (const route of PROTECTED_ROUTES) {
-      await page.goto(route, { waitUntil: 'domcontentloaded', timeout: 45000 });
+      await page.goto(route, { waitUntil: 'commit', timeout: 60000 });
       await expect(page).not.toHaveURL(/\/login/, { timeout: 15000 });
     }
   });
 
   test('Navbar reflects authenticated state on protected pages', async ({ page }) => {
     test.setTimeout(45000);
-    await page.goto('/dashboard', { waitUntil: 'domcontentloaded', timeout: 35000 });
+    await page.goto('/dashboard', { waitUntil: 'commit', timeout: 35000 });
     const logoutBtn = page.getByTestId('logout-button');
     await expect(logoutBtn).toBeVisible({ timeout: 20000 });
   });

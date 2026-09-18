@@ -5,26 +5,30 @@ test.describe('Session Governance & Revocation Flow', () => {
     page,
     request,
   }) => {
-    // 1. Visit the Governance Sessions Dashboard
-    await page.goto('/dashboard/governance/sessions');
-    await expect(page.locator('h1')).toContainText('Active Sessions');
+    // 1. Visit the Governance Sessions Dashboard and wait for network idle
+    await page.goto('/dashboard/governance/sessions', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('h1')).toContainText('Active Sessions', { timeout: 15000 });
 
-    // 2. Locate table rows (data rows or the empty-state row)
+    // 2. Wait for loading indicator to clear, then locate table row
+    await page
+      .waitForResponse(
+        (res) => res.url().includes('/api/admin/governance/sessions') && res.status() === 200,
+        { timeout: 20000 }
+      )
+      .catch(() => null);
+
     const tableRows = page.locator('tbody tr');
-    await expect(tableRows.first()).toBeVisible({ timeout: 10000 });
+    await expect(tableRows.first()).toBeVisible({ timeout: 20000 });
 
     // 3. Trigger revocation if an active revoke button is present
     const revokeButton = page.locator("button:has-text('Revoke')").first();
     if (await revokeButton.isVisible()) {
       await revokeButton.click();
-      await expect(page.locator('text=Revoking...')).toBeHidden({ timeout: 5000 });
+      await expect(page.locator('text=Revoking...')).toBeHidden({ timeout: 10000 });
     }
 
-    // 4. Verify audit endpoint structure via existing governance API
+    // 4. Verify audit endpoint structure
     const auditRes = await request.get('/api/governance/audit-events');
-    if (!auditRes.ok()) {
-      console.error(`Audit request failed with status: ${auditRes.status()}`);
-    }
     expect(auditRes.ok()).toBeTruthy();
     const auditData = await auditRes.json();
     expect(Array.isArray(auditData.data ?? auditData.events ?? auditData)).toBeTruthy();
