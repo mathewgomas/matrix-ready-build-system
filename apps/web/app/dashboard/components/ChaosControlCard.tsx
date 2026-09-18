@@ -102,7 +102,7 @@ export function ChaosControlCard({ onConfigChange, onSettingsChange }: ChaosCont
 
         <button
           type="button"
-          disabled={!mounted ? true : !isPro}
+          disabled={!mounted || !isPro}
           onClick={() => updateSetting('isPaused', !settings.isPaused)}
           className={`px-3 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-2 ${
             !isPro
@@ -143,7 +143,7 @@ export function ChaosControlCard({ onConfigChange, onSettingsChange }: ChaosCont
         </span>
         <button
           type="button"
-          disabled={!mounted ? true : !isPro}
+          disabled={!mounted || !isPro}
           onClick={() => setPreset('HEALTHY')}
           className={`px-2.5 py-1 rounded text-xs transition border ${
             !isPro
@@ -155,7 +155,7 @@ export function ChaosControlCard({ onConfigChange, onSettingsChange }: ChaosCont
         </button>
         <button
           type="button"
-          disabled={!mounted ? true : !isPro}
+          disabled={!mounted || !isPro}
           onClick={() => setPreset('SPIKE')}
           className={`px-2.5 py-1 rounded text-xs transition border ${
             !isPro
@@ -167,7 +167,7 @@ export function ChaosControlCard({ onConfigChange, onSettingsChange }: ChaosCont
         </button>
         <button
           type="button"
-          disabled={!mounted ? true : !isPro}
+          disabled={!mounted || !isPro}
           onClick={() => setPreset('OUTAGE')}
           className={`px-2.5 py-1 rounded text-xs transition border ${
             !isPro
