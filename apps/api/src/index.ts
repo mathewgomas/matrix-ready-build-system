@@ -18,6 +18,7 @@ import { reliabilityRouter } from './routes/reliability.routes.js';
 import { finopsRouter } from './routes/finops.routes.js';
 import { governanceRouter } from './routes/governance.routes.js';
 import { experimentsRouter } from './routes/experiments.routes.js';
+import securityRouter from './routes/security.routes.js';
 import { httpMetricsMiddleware } from './metrics.js';
 import { complianceAutomationService } from './services/governance/compliance-automation.service.js';
 
@@ -72,6 +73,8 @@ app.use('/api/reliability', reliabilityRouter);
 app.use('/api/finops', finopsRouter);
 app.use('/api/governance', governanceRouter);
 app.use('/api/experiments', experimentsRouter);
+
+app.use('/api/admin/security', securityRouter);
 
 // Start Server only when executed directly (not when imported in tests)
 if (process.env.NODE_ENV !== 'test') {
