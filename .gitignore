@@ -126,3 +126,4 @@ fix-json.sh
 */.venv
 .secrets
 packages/database/src/generated/
+.envrc

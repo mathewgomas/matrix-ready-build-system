@@ -5,6 +5,9 @@ set -e
 pnpm ops:backup
 
 # 2. Stage formatting & auto-fixes
+bash scripts/fix-html-entities-staged.sh
+bash scripts/check-html-entities.sh
+
 pnpm lint-staged
 
 # 3. Validation & quality checks
