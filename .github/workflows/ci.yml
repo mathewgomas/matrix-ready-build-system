@@ -45,6 +45,9 @@ jobs:
       - name: Check for HTML entities
         run: pnpm check:html
 
+      - name: Validate JSON
+        run: pnpm check:json
+
       - name: Run Workspace Lint
         run: pnpm lint
 

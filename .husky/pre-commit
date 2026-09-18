@@ -7,6 +7,7 @@ pnpm ops:backup
 # 2. Stage formatting & auto-fixes
 bash scripts/fix-html-entities-staged.sh
 bash scripts/check-html-entities.sh
+bash scripts/validate-package-json.sh
 
 pnpm lint-staged
 

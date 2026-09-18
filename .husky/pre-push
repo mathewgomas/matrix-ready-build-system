@@ -6,7 +6,7 @@ echo "Running pre-push validation..."
 # Full validation
 pnpm quality
 pnpm validate
-
+pnpm check:html
 # Production builds
 pnpm --filter api build
 pnpm --filter web build
