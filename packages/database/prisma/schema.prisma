@@ -492,3 +492,55 @@ enum ExperimentStatus {
   CONCLUDED
   ARCHIVED
 }
+
+model SystemMetricSnapshot {
+  id             String   @id @default(cuid())
+  environment    String   @default("production")
+  serviceName    String   @map("service_name")
+  uptimePercent  Float    @map("uptime_percent")
+  responseTimeMs Int      @map("response_time_ms")
+  errorRate      Float    @map("error_rate")
+  status         String
+  activeUsers    Int      @map("active_users")
+  recordedAt     DateTime @default(now()) @map("recorded_at")
+
+  @@index([environment, serviceName, recordedAt])
+  @@map("system_metric_snapshots")
+}
+
+model AIMetricAggregation {
+  id               String   @id @default(cuid())
+  environment      String   @default("production")
+  provider         String
+  model            String
+  totalRequests    Int      @default(0) @map("total_requests")
+  successCount     Int      @default(0) @map("success_count")
+  failureCount     Int      @default(0) @map("failure_count")
+  promptTokens     Int      @default(0) @map("prompt_tokens")
+  completionTokens Int      @default(0) @map("completion_tokens")
+  latencyP50Ms     Int      @map("latency_p50_ms")
+  latencyP95Ms     Int      @map("latency_p95_ms")
+  totalCostUsd     Decimal  @map("total_cost_usd") @db.Decimal(12, 4)
+  bucketStartTime  DateTime @map("bucket_start_time")
+  bucketEndTime    DateTime @map("bucket_end_time")
+
+  @@unique([environment, provider, model, bucketStartTime])
+  @@index([bucketStartTime])
+  @@map("ai_metric_aggregations")
+}
+
+model SecurityMetricAggregation {
+  id                   String   @id @default(cuid())
+  environment          String   @default("production")
+  loginSuccesses       Int      @default(0) @map("login_successes")
+  loginFailures        Int      @default(0) @map("login_failures")
+  tokenReuseDetections Int      @default(0) @map("token_reuse_detections")
+  revokedSessions      Int      @default(0) @map("revoked_sessions")
+  csrfFailures         Int      @default(0) @map("csrf_failures")
+  bucketStartTime      DateTime @map("bucket_start_time")
+  bucketEndTime        DateTime @map("bucket_end_time")
+
+  @@unique([environment, bucketStartTime])
+  @@index([bucketStartTime])
+  @@map("security_metric_aggregations")
+}
