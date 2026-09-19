@@ -352,6 +352,9 @@ importers:
       '@prisma/client':
         specifier: ^7.9.1
         version: 7.10.0(prisma@7.10.0(@types/node@20.19.43)(@types/react-dom@19.2.7(@types/react@19.2.18))(@types/react@19.2.18)(magicast@0.5.4)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(typescript@5.9.3))(typescript@5.9.3)
+      '@repo/schemas':
+        specifier: workspace:*
+        version: link:../schemas
       pg:
         specifier: ^8.23.0
         version: 8.23.0

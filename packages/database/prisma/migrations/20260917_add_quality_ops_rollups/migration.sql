@@ -1,4 +1,3 @@
-◇ injected env (6) from ../../.env // tip: ⌘ enable debugging { debug: true }
 -- CreateTable
 CREATE TABLE "system_metric_snapshots" (
     "id" TEXT NOT NULL,

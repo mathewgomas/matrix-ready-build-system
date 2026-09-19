@@ -16,12 +16,14 @@
     "postinstall": "prisma generate --schema=./prisma/schema.prisma",
     "generate": "prisma generate --schema=./prisma/schema.prisma",
     "build": "prisma generate --schema=./prisma/schema.prisma",
-    "seed:all": "tsx prisma/seed.ts && node prisma/seed-metrics.js"
+    "seed:all": "tsx prisma/seed.ts && node prisma/seed-metrics.js",
+    "seed:rbac": "tsx prisma/seed-permissions.ts"
   },
   "dependencies": {
     "@opentelemetry/api": "^1.9.1",
     "@prisma/adapter-pg": "^7.9.1",
     "@prisma/client": "^7.9.1",
+    "@repo/schemas": "workspace:*",
     "pg": "^8.23.0"
   },
   "devDependencies": {
