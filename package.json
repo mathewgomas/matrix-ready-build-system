@@ -107,7 +107,7 @@
     "@types/pg": "^8.20.4",
     "@vitest/coverage-v8": "^4.1.10",
     "chokidar-cli": "^3.0.0",
-    "concurrently": "^8.2.2",
+    "concurrently": "^10.0.5",
     "eslint": "^9.39.5",
     "husky": "^9.1.7",
     "lint-staged": "^17.2.0",
