@@ -15,9 +15,7 @@ jobs:
           fetch-depth: 0
 
       - name: Setup Node.js & pnpm
-        uses: pnpm/action-setup@v3
-        with:
-          version: 9
+        uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -48,6 +46,7 @@ jobs:
           pnpm test:e2e && echo "status=PASSED" >> $GITHUB_OUTPUT || echo "status=FAILED" >> $GITHUB_OUTPUT
 
       - name: Compute Metrics & Dispatch to Ingest API
+        continue-on-error: true
         if: always()
         env:
           API_URL: ${{ secrets.NEXT_PUBLIC_API_URL || 'https://matrix-db.onrender.com' }}

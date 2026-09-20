@@ -145,6 +145,8 @@ jobs:
       - name: Run Playwright E2E Suite
         run: pnpm exec playwright test
         env:
+          JWT_SECRET: ci_test_secret
+          E2E: 'true'
           E2E_FREE_EMAIL: free@demo.com
           E2E_FREE_PASSWORD: 123456
           E2E_PRO_EMAIL: pro@demo.com
