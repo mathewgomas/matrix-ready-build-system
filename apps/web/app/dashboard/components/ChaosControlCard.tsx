@@ -25,6 +25,8 @@ export function ChaosControlCard({ onConfigChange, onSettingsChange }: ChaosCont
   const { token } = useAuth();
 
   const isPro = Boolean(token);
+  // Symmetrically false on SSR and initial client hydration frame
+  const canControl = mounted && isPro;
 
   const [settings, setSettings] = useState<ChaosSettings>({
     trafficRps: 8,
@@ -35,7 +37,7 @@ export function ChaosControlCard({ onConfigChange, onSettingsChange }: ChaosCont
   });
 
   const updateSetting = <K extends keyof ChaosSettings>(key: K, value: ChaosSettings[K]) => {
-    if (!isPro) return;
+    if (!canControl) return;
     const next = { ...settings, [key]: value };
     setSettings(next);
     onSettingsChange?.(next);
@@ -43,7 +45,7 @@ export function ChaosControlCard({ onConfigChange, onSettingsChange }: ChaosCont
   };
 
   const setPreset = (preset: 'HEALTHY' | 'SPIKE' | 'OUTAGE') => {
-    if (!isPro) return;
+    if (!canControl) return;
     let next: ChaosSettings;
     if (preset === 'HEALTHY') {
       next = {
@@ -102,10 +104,10 @@ export function ChaosControlCard({ onConfigChange, onSettingsChange }: ChaosCont
 
         <button
           type="button"
-          disabled={!mounted || !isPro}
+          disabled={!canControl}
           onClick={() => updateSetting('isPaused', !settings.isPaused)}
           className={`px-3 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-2 ${
-            !isPro
+            !canControl
               ? 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed'
               : settings.isPaused
                 ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30'
@@ -143,10 +145,10 @@ export function ChaosControlCard({ onConfigChange, onSettingsChange }: ChaosCont
         </span>
         <button
           type="button"
-          disabled={!mounted || !isPro}
+          disabled={!canControl}
           onClick={() => setPreset('HEALTHY')}
           className={`px-2.5 py-1 rounded text-xs transition border ${
-            !isPro
+            !canControl
               ? 'bg-slate-800 text-slate-500 border-slate-700 cursor-not-allowed'
               : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'
           }`}
@@ -155,10 +157,10 @@ export function ChaosControlCard({ onConfigChange, onSettingsChange }: ChaosCont
         </button>
         <button
           type="button"
-          disabled={!mounted || !isPro}
+          disabled={!canControl}
           onClick={() => setPreset('SPIKE')}
           className={`px-2.5 py-1 rounded text-xs transition border ${
-            !isPro
+            !canControl
               ? 'bg-slate-800 text-slate-500 border-slate-700 cursor-not-allowed'
               : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'
           }`}
@@ -167,10 +169,10 @@ export function ChaosControlCard({ onConfigChange, onSettingsChange }: ChaosCont
         </button>
         <button
           type="button"
-          disabled={!mounted || !isPro}
+          disabled={!canControl}
           onClick={() => setPreset('OUTAGE')}
           className={`px-2.5 py-1 rounded text-xs transition border ${
-            !isPro
+            !canControl
               ? 'bg-slate-800 text-slate-500 border-slate-700 cursor-not-allowed'
               : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'
           }`}

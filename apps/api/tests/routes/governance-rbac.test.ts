@@ -125,13 +125,13 @@ describe('Governance API RBAC Route Guards', () => {
       currentUser = { id: 'usr_superadmin', email: 'super@system.local' };
       vi.spyOn(RBACService, 'hasPermission').mockResolvedValue(true);
       vi.spyOn(prisma.role, 'findMany').mockResolvedValue([
-        { id: 'r1', name: 'ADMIN', description: 'Admin', permissions: [] } as any,
+        { id: 'r1', name: 'ADMIN', permissions: [] } as any,
       ]);
 
       const res = await request(app).get('/admin/governance/roles');
 
       expect(res.status).toBe(200);
-      expect(res.body.success).toBe(true);
+      expect(Array.isArray(res.body.roles)).toBe(true);
     });
 
     it('returns 403 Forbidden for ADMIN users attempting POST /users/:userId/roles', async () => {
@@ -144,6 +144,23 @@ describe('Governance API RBAC Route Guards', () => {
 
       expect(res.status).toBe(403);
       expect(res.body.required).toBe('roles:assign');
+    });
+
+    it('returns 409 Conflict when attempting to remove the last remaining SUPERADMIN', async () => {
+      currentUser = { id: 'usr_superadmin', email: 'super@system.local' };
+      vi.spyOn(RBACService, 'hasPermission').mockResolvedValue(true);
+      vi.spyOn(prisma.user, 'findUnique').mockResolvedValue({
+        id: 'usr_superadmin',
+        roles: [{ role: { name: 'SUPERADMIN' } }],
+      } as any);
+      vi.spyOn(prisma.userRole, 'count').mockResolvedValue(1);
+
+      const res = await request(app)
+        .post('/admin/governance/users/usr_superadmin/roles')
+        .send({ roles: ['ADMIN'] });
+
+      expect(res.status).toBe(409);
+      expect(res.body.error).toBe('Cannot remove the last SUPERADMIN');
     });
   });
 });

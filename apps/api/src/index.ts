@@ -22,6 +22,7 @@ import securityRouter from './routes/security.routes.js';
 import { httpMetricsMiddleware } from './metrics.js';
 import { complianceAutomationService } from './services/governance/compliance-automation.service.js';
 import { governanceRouter as adminGovernanceRouter } from './routes/admin/governance.routes.js';
+import { protect } from './middleware/authMiddleware.js';
 
 export const app = express();
 app.set('trust proxy', 1);
@@ -77,7 +78,7 @@ app.use('/api/experiments', experimentsRouter);
 
 app.use('/api/admin/security', securityRouter);
 
-app.use('/api/admin/governance', adminGovernanceRouter);
+app.use('/api/admin/governance', protect, adminGovernanceRouter);
 
 // Start Server only when executed directly (not when imported in tests)
 if (process.env.NODE_ENV !== 'test') {

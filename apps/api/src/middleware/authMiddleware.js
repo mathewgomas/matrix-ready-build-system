@@ -19,8 +19,8 @@ export const protect = async (req, res, next) => {
       token = req.headers.authorization.split(' ')[1];
     } else if (req.cookies?.access_token) {
       token = req.cookies.access_token;
-    } else if (req.cookies?.token) {
-      token = req.cookies.token;
+    } else if (req.cookies?.token || req.cookies?.auth_token || req.cookies?.auth_token) {
+      token = req.cookies.token || req.cookies.auth_token;
     }
 
     if (!token) {

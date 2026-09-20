@@ -1,6 +1,6 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import { prisma } from '@repo/database';
-import { PERMISSIONS } from '@repo/schemas';
+import { PERMISSIONS, getEffectivePermissions, AppRole } from '@repo/schemas';
 import { SessionGovernanceService } from '../../services/governance/session-governance.service.js';
 import { requirePermission } from '../../middleware/rbac.middleware.js';
 
@@ -137,7 +137,7 @@ governanceRouter.get(
   }
 );
 
-// 5. Role & Permission Catalog (roles:assign)
+// 5. Role Catalog (roles:assign)
 governanceRouter.get(
   '/roles',
   requirePermission(PERMISSIONS.ROLES_ASSIGN),
@@ -153,20 +153,18 @@ governanceRouter.get(
       });
 
       const formatted = roles.map((r) => ({
-        id: r.id,
         name: r.name,
-        description: r.description,
         permissions: r.permissions.map((p) => p.permission.key),
       }));
 
-      res.json({ success: true, roles: formatted });
+      res.json({ roles: formatted });
     } catch (error) {
       next(error);
     }
   }
 );
 
-// 6. User Role Inventory (roles:assign)
+// 6. User Inventory with Roles & Effective Permissions (roles:assign)
 governanceRouter.get(
   '/users',
   requirePermission(PERMISSIONS.ROLES_ASSIGN),
@@ -179,7 +177,15 @@ governanceRouter.get(
           plan: true,
           roles: {
             include: {
-              role: true,
+              role: {
+                include: {
+                  permissions: {
+                    include: {
+                      permission: true,
+                    },
+                  },
+                },
+              },
             },
           },
         },
@@ -187,22 +193,30 @@ governanceRouter.get(
         take: 100,
       });
 
-      const formatted = users.map((u) => ({
-        id: u.id,
-        email: u.email,
-        plan: u.plan,
-        roles:
-          u.roles.length > 0 ? u.roles.map((r) => r.role.name) : [u.plan?.toUpperCase() || 'FREE'],
-      }));
+      const formatted = users.map((u) => {
+        const assignedRoleNames =
+          u.roles.length > 0
+            ? (u.roles.map((r) => r.role.name) as AppRole[])
+            : ([u.plan?.toUpperCase() || 'FREE'] as AppRole[]);
 
-      res.json({ success: true, users: formatted });
+        const effectivePermissions = getEffectivePermissions(assignedRoleNames);
+
+        return {
+          id: u.id,
+          email: u.email,
+          roles: assignedRoleNames,
+          permissions: effectivePermissions,
+        };
+      });
+
+      res.json({ users: formatted });
     } catch (error) {
       next(error);
     }
   }
 );
 
-// 7. Role Assignment & Audit Event (roles:assign)
+// 7. Role Assignment & Discrete Audit Events (roles:assign)
 governanceRouter.post(
   '/users/:userId/roles',
   requirePermission(PERMISSIONS.ROLES_ASSIGN),
@@ -227,14 +241,35 @@ governanceRouter.post(
       }
 
       const oldRoles = targetUser.roles.map((r) => r.role.name);
+
+      // Last SUPERADMIN Safeguard
+      if (oldRoles.includes('SUPERADMIN') && !requestedRoles.includes('SUPERADMIN')) {
+        const superAdminCount = await prisma.userRole.count({
+          where: { role: { name: 'SUPERADMIN' } },
+        });
+
+        if (superAdminCount <= 1) {
+          res.status(409).json({ error: 'Cannot remove the last SUPERADMIN' });
+          return;
+        }
+      }
+
       const actorEmail = req.user?.email || 'superadmin@system.local';
+      const actorId = req.user?.id || 'actor_superadmin';
       const ipHeader = req.headers['x-forwarded-for'];
       const ipAddress =
         typeof ipHeader === 'string' ? ipHeader : req.socket.remoteAddress || '127.0.0.1';
+      const orgId: string =
+        'orgId' in targetUser && typeof (targetUser as Record<string, unknown>).orgId === 'string'
+          ? ((targetUser as Record<string, unknown>).orgId as string)
+          : 'default';
 
       const dbRoles = await prisma.role.findMany({
         where: { name: { in: requestedRoles } },
       });
+
+      const addedRoles = requestedRoles.filter((r) => !oldRoles.includes(r));
+      const revokedRoles = oldRoles.filter((r) => !requestedRoles.includes(r));
 
       await prisma.$transaction(async (tx) => {
         await tx.userRole.deleteMany({
@@ -250,25 +285,43 @@ governanceRouter.post(
           });
         }
 
-        const orgId =
-          'orgId' in targetUser && typeof targetUser.orgId === 'string'
-            ? targetUser.orgId
-            : 'default';
+        // Discrete ROLE_ASSIGNED audit events
+        for (const role of addedRoles) {
+          await tx.auditEvent.create({
+            data: {
+              action: 'ROLE_ASSIGNED',
+              actorEmail,
+              resource: `user:${userId}`,
+              ipAddress,
+              orgId,
+              metadata: JSON.stringify({
+                eventType: 'ROLE_ASSIGNED',
+                actorId,
+                targetUserId: userId,
+                role,
+              }),
+            },
+          });
+        }
 
-        await tx.auditEvent.create({
-          data: {
-            action: 'ROLES_ASSIGNED',
-            actorEmail,
-            resource: `user:${userId}`,
-            ipAddress,
-            orgId,
-            metadata: JSON.stringify({
-              targetUserId: userId,
-              oldRoles,
-              newRoles: requestedRoles,
-            }),
-          },
-        });
+        // Discrete ROLE_REVOKED audit events
+        for (const role of revokedRoles) {
+          await tx.auditEvent.create({
+            data: {
+              action: 'ROLE_REVOKED',
+              actorEmail,
+              resource: `user:${userId}`,
+              ipAddress,
+              orgId,
+              metadata: JSON.stringify({
+                eventType: 'ROLE_REVOKED',
+                actorId,
+                targetUserId: userId,
+                role,
+              }),
+            },
+          });
+        }
       });
 
       res.json({

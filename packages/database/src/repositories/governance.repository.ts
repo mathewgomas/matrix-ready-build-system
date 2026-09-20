@@ -1,4 +1,4 @@
-import { prisma } from '../index.js';
+import { prisma } from '../prisma.js';
 
 export interface CreateAuditEventInput {
   orgId: string;
@@ -155,12 +155,14 @@ export class GovernanceRepository {
   }
 
   async violationCounts(): Promise<ViolationSeverityCount[]> {
-    return prisma.complianceViolation.groupBy({
+    const rows = await prisma.complianceViolation.groupBy({
       by: ['severity'],
       _count: {
         id: true,
       },
     });
+
+    return rows as unknown as ViolationSeverityCount[];
   }
 
   async deleteViolation(id: string) {
@@ -249,12 +251,14 @@ export class GovernanceRepository {
   }
 
   async reviewCounts(): Promise<ReviewStatusCount[]> {
-    return prisma.promptReview.groupBy({
+    const rows = await prisma.promptReview.groupBy({
       by: ['status'],
       _count: {
         id: true,
       },
     });
+
+    return rows as unknown as ReviewStatusCount[];
   }
 
   async deleteReview(id: string) {

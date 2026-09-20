@@ -28,14 +28,12 @@ export default defineConfig({
     {
       command: 'pnpm --filter api dev',
       url: 'http://127.0.0.1:4000/health',
-      reuseExistingServer: !process.env.CI,
-      timeout: 120 * 1000,
+      reuseExistingServer: false,
     },
     {
       command: 'pnpm --filter web dev',
-      url: 'http://127.0.0.1:3001/login',
-      reuseExistingServer: !process.env.CI,
-      timeout: 120 * 1000,
+      url: 'http://127.0.0.1:3001',
+      reuseExistingServer: false,
     },
   ],
   projects: [
