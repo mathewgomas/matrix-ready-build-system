@@ -1,3 +1,4 @@
+import { limitFor } from '../lib/rateLimitConfig.js';
 import { Router, Request, Response } from 'express';
 import rateLimit from 'express-rate-limit';
 import bcrypt from 'bcryptjs';
@@ -23,7 +24,7 @@ function isValidOrigin(req: Request): boolean {
 
 const loginRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 20,
+  max: limitFor(20),
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Too many login attempts. Please try again later.' },
@@ -31,7 +32,7 @@ const loginRateLimiter = rateLimit({
 
 const refreshRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 60,
+  max: limitFor(60),
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Too many refresh attempts. Please re-authenticate.' },
