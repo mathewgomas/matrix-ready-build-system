@@ -146,9 +146,9 @@ jobs:
         run: pnpm exec playwright test
         env:
           E2E_FREE_EMAIL: free@demo.com
-          E2E_FREE_PASSWORD: password123
+          E2E_FREE_PASSWORD: 123456
           E2E_PRO_EMAIL: pro@demo.com
-          E2E_PRO_PASSWORD: password123
+          E2E_PRO_PASSWORD: 123456
 
       - name: Upload Playwright Report
         uses: actions/upload-artifact@v4

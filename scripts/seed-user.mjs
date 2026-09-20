@@ -1,7 +1,7 @@
 import { prisma } from '@repo/database';
 import bcrypt from 'bcryptjs';
 
-const password = await bcrypt.hash('password123', 10);
+const password = await bcrypt.hash('123456', 10);
 
 await prisma.user.upsert({
   where: {

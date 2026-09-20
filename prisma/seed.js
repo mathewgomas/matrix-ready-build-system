@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs';
 import prisma from '../apps/api/src/lib/prisma.js';
 
 async function main() {
-  const hashedPassword = await bcrypt.hash('password123', 10);
+  const hashedPassword = await bcrypt.hash('123456', 10);
 
   const freeUser = await prisma.user.upsert({
     where: { email: 'free@demo.com' },
