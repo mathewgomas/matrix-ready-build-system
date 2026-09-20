@@ -623,8 +623,6 @@ async function seedExperiments() {
   console.log('✓ Seeded Experimentation Platform, Variants, and Multi-Model Samples');
 }
 
-seedExperiments().catch((e) => console.error(e));
-
 async function runSeeds() {
   await main();
   await seedBilling();
