@@ -62,6 +62,13 @@ describe('ComplianceAutomationService', () => {
 
   it('does not create duplicate SLA breach violations', async () => {
     const createViolationSpy = vi.spyOn(governanceRepository, 'createViolation');
+    vi.spyOn(governanceRepository, 'createAudit').mockResolvedValue({
+      id: 'mock-audit-id',
+      framework: 'SOC2',
+      score: 95,
+      findings: '{}',
+      generatedAt: new Date(),
+    } as any);
 
     vi.spyOn(governanceRepository, 'pendingReviews').mockResolvedValue([
       {
