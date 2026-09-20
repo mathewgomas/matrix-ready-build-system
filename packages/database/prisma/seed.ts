@@ -109,16 +109,6 @@ async function main() {
   console.log('✓ Seeded 40 AI inference logs with automated evaluations');
 }
 
-main()
-  .catch((e) => {
-    console.error('❌ Seeding error:', e);
-    process.exit(1);
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
-
-// Seed Billing & Multi-Tenancy
 async function seedBilling() {
   await prisma.usageRecord.deleteMany({});
   await prisma.apiKey.deleteMany({});

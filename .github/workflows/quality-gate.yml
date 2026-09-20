@@ -31,6 +31,8 @@ jobs:
       - name: Lint
         run: pnpm lint
 
+      - name: Generate Prisma Client
+        run: pnpm --filter @repo/database exec prisma generate
       - name: Type Check
         run: pnpm typecheck
 
