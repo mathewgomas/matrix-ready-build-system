@@ -16,7 +16,7 @@
     "build": "echo 'No build step required for api-client'"
   },
   "devDependencies": {
-    "@types/node": "^26.2.0",
+    "@types/node": "^26.6.1",
     "typescript": "^5.0.0"
   }
 }
