@@ -8,9 +8,12 @@ setup('authenticate as free user', async ({ request }) => {
   const email = process.env.E2E_FREE_EMAIL || 'free@demo.com';
   const password = process.env.E2E_FREE_PASSWORD || '123456';
 
-  const res = await request.post('http://127.0.0.1:3001/api/auth/login', {
-    data: { email, password },
-  });
+  const res = await request.post(
+    `${process.env.API_URL || process.env.INTERNAL_API_URL || 'http://127.0.0.1:4000'}/api/auth/login`,
+    {
+      data: { email, password },
+    }
+  );
 
   if (!res.ok()) {
     throw new Error(`Free login failed: ${res.status()} ${await res.text()}`);
