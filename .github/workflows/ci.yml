@@ -168,10 +168,13 @@ jobs:
           cp .env.e2e apps/web/.env
           cp .env.e2e packages/database/.env
 
-      - name: Push Prisma Schema & Seed
+      - name: Generate Prisma Client & Sync Database Schema
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ci_test?schema=public
         run: |
-          pnpm --filter @repo/database exec prisma db push
-          pnpm --filter @repo/database run seed:all
+          pnpm --filter @repo/database exec prisma generate --schema=./prisma/schema.prisma
+          pnpm --filter @repo/database exec prisma db push --schema=./prisma/schema.prisma --accept-data-loss
+          pnpm --filter @repo/database exec tsx prisma/seed.ts
 
       - name: Run Playwright E2E Suite
         run: pnpm exec playwright test
