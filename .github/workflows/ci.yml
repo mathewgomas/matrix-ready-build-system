@@ -141,6 +141,30 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Install Playwright Browsers and System Deps
+      - name: Setup environment files
+        run: |
+          mkdir -p apps/api apps/web packages/database
+          touch .env .env.local .env.e2e
+          touch apps/api/.env apps/api/.env.local
+          touch apps/web/.env apps/web/.env.local
+          touch packages/database/.env
+          cat << 'ENVFILE' > .env.e2e
+          DATABASE_URL=postgresql://postgres:postgres@localhost:5432/ci_test?schema=public
+          JWT_SECRET=ci_test_secret
+          PORT=4000
+          API_URL=http://127.0.0.1:4000
+          INTERNAL_API_URL=http://127.0.0.1:4000
+          NEXT_PUBLIC_API_URL=http://localhost:4000
+          E2E=true
+          E2E_FREE_EMAIL=free@demo.com
+          E2E_FREE_PASSWORD=123456
+          E2E_PRO_EMAIL=pro@demo.com
+          E2E_PRO_PASSWORD=123456
+          ENVFILE
+          cp .env.e2e .env
+          cp .env.e2e apps/api/.env
+          cp .env.e2e apps/web/.env
+          cp .env.e2e packages/database/.env
         run: pnpm exec playwright install --with-deps chromium
 
       - name: Push Prisma Schema & Seed
