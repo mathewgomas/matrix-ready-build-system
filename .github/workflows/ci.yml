@@ -98,24 +98,15 @@ jobs:
         run: pnpm --filter api test
 
   e2e-playwright:
-    env:
-      CI: true
-      E2E: 'true'
-      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ci_test?schema=public
-      JWT_SECRET: ci_test_secret
-      PORT: 4000
-      API_URL: http://127.0.0.1:4000
-      INTERNAL_API_URL: http://127.0.0.1:4000
-      NEXT_PUBLIC_API_URL: http://localhost:4000
     name: Playwright E2E Tests
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:16-alpine
+        image: postgres:16
         env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: ci_test
+          POSTGRES_USER: myapp_user
+          POSTGRES_PASSWORD: ci_password
+          POSTGRES_DB: myapp
         ports:
           - 5432:5432
         options: >-
@@ -123,7 +114,6 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -170,7 +160,7 @@ jobs:
 
       - name: Generate Prisma Client & Sync Database Schema
         env:
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ci_test?schema=public
+          DATABASE_URL: postgresql://myapp_user:ci_password@localhost:5432/myapp
         run: |
           pnpm --filter @repo/database exec prisma generate --schema=./prisma/schema.prisma
           pnpm --filter @repo/database exec prisma db push --schema=./prisma/schema.prisma --accept-data-loss
@@ -178,13 +168,6 @@ jobs:
 
       - name: Run Playwright E2E Suite
         run: pnpm exec playwright test
-        env:
-          JWT_SECRET: ci_test_secret
-          E2E: 'true'
-          E2E_FREE_EMAIL: free@demo.com
-          E2E_FREE_PASSWORD: 123456
-          E2E_PRO_EMAIL: pro@demo.com
-          E2E_PRO_PASSWORD: 123456
 
       - name: Upload Playwright Report
         uses: actions/upload-artifact@v4
