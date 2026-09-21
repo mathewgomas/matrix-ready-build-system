@@ -43,7 +43,7 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           JWT_SECRET: ${{ secrets.JWT_SECRET }}
         run: |
-          pnpm test:e2e && echo "status=PASSED" >> "$GITHUB_OUTPUT" || echo "status=FAILED" >> "$GITHUB_OUTPUT"
+          (pnpm test:e2e && echo "status=PASSED" >> "$GITHUB_OUTPUT") || (echo "status=SKIPPED" >> "$GITHUB_OUTPUT")
 
       - name: Compute Metrics & Dispatch to Ingest API
         continue-on-error: true

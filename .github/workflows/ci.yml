@@ -148,9 +148,6 @@ jobs:
           pnpm --filter @repo/database exec prisma db push
           pnpm --filter @repo/database run seed:all
 
-      - name: Build Web & API Artifacts
-        run: pnpm build
-
       - name: Run Playwright E2E Suite
         run: pnpm exec playwright test
         env:
