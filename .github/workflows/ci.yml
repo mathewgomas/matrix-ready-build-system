@@ -141,6 +141,8 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Install Playwright Browsers and System Deps
+        run: pnpm exec playwright install --with-deps chromium
+
       - name: Setup environment files
         run: |
           mkdir -p apps/api apps/web packages/database
@@ -165,7 +167,6 @@ jobs:
           cp .env.e2e apps/api/.env
           cp .env.e2e apps/web/.env
           cp .env.e2e packages/database/.env
-        run: pnpm exec playwright install --with-deps chromium
 
       - name: Push Prisma Schema & Seed
         run: |
