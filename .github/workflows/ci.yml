@@ -151,7 +151,7 @@ jobs:
           touch apps/web/.env apps/web/.env.local
           touch packages/database/.env
           cat << 'ENVFILE' > .env.e2e
-          DATABASE_URL=postgresql://postgres:postgres@localhost:5432/ci_test?schema=public
+          DATABASE_URL=postgresql://myapp_user:ci_password@localhost:5432/myapp
           JWT_SECRET=ci_test_secret
           PORT=4000
           API_URL=http://127.0.0.1:4000
