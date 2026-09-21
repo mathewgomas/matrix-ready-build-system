@@ -69,6 +69,7 @@ describe('ComplianceAutomationService', () => {
       findings: '{}',
       generatedAt: new Date(),
     } as any);
+    vi.spyOn(governanceRepository, 'recordMetric').mockResolvedValue({} as any);
 
     vi.spyOn(governanceRepository, 'pendingReviews').mockResolvedValue([
       {
