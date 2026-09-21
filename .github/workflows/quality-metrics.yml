@@ -27,12 +27,12 @@ jobs:
       - name: Run Linter
         id: lint
         run: |
-          pnpm lint && echo "status=SUCCESS" >> $GITHUB_OUTPUT || echo "status=FAILED" >> $GITHUB_OUTPUT
+          pnpm lint && echo "status=SUCCESS" >> "$GITHUB_OUTPUT" || echo "status=FAILED" >> "$GITHUB_OUTPUT"
 
       - name: Run Build
         id: build
         run: |
-          pnpm build && echo "status=SUCCESS" >> $GITHUB_OUTPUT || echo "status=FAILED" >> $GITHUB_OUTPUT
+          pnpm build && echo "status=SUCCESS" >> "$GITHUB_OUTPUT" || echo "status=FAILED" >> "$GITHUB_OUTPUT"
 
       - name: Install Playwright Browsers
         run: pnpm exec playwright install --with-deps
@@ -43,7 +43,7 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           JWT_SECRET: ${{ secrets.JWT_SECRET }}
         run: |
-          pnpm test:e2e && echo "status=PASSED" >> $GITHUB_OUTPUT || echo "status=FAILED" >> $GITHUB_OUTPUT
+          pnpm test:e2e && echo "status=PASSED" >> "$GITHUB_OUTPUT" || echo "status=FAILED" >> "$GITHUB_OUTPUT"
 
       - name: Compute Metrics & Dispatch to Ingest API
         continue-on-error: true
