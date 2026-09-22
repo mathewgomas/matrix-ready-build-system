@@ -19,19 +19,6 @@ model User {
   roles         UserRole[]
 }
 
-model Payment {
-  id        String   @id
-  userId    String
-  amount    Int
-  status    String
-  orderId   String
-  paymentId String
-  createdAt DateTime @default(now())
-  User      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId])
-}
-
 model QualityMetric {
   id          String   @id @default(cuid())
   week        String   @unique
@@ -93,6 +80,19 @@ model ExecutiveSnapshot {
   createdAt              DateTime @default(now())
 
   @@index([createdAt])
+}
+
+model Payment {
+  id        String   @id
+  userId    String
+  amount    Int
+  status    String
+  orderId   String
+  paymentId String
+  createdAt DateTime @default(now())
+  User      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model Release {
