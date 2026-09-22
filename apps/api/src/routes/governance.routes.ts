@@ -16,7 +16,6 @@ export const governanceRouter = Router();
 // POLICIES
 // ============================================================================
 
-// GET /api/governance/policies
 governanceRouter.get('/policies', async (_req: Request, res: Response) => {
   try {
     const policies = await governanceService.listPolicies();
@@ -26,7 +25,6 @@ governanceRouter.get('/policies', async (_req: Request, res: Response) => {
   }
 });
 
-// GET /api/governance/policies/:id
 governanceRouter.get('/policies/:id', async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
@@ -41,7 +39,6 @@ governanceRouter.get('/policies/:id', async (req: Request, res: Response) => {
   }
 });
 
-// POST /api/governance/policies
 governanceRouter.post('/policies', async (req: Request, res: Response) => {
   try {
     const policy = await governanceService.createPolicy(req.body);
@@ -51,7 +48,6 @@ governanceRouter.post('/policies', async (req: Request, res: Response) => {
   }
 });
 
-// PUT /api/governance/policies/:id
 governanceRouter.put('/policies/:id', async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
@@ -62,7 +58,6 @@ governanceRouter.put('/policies/:id', async (req: Request, res: Response) => {
   }
 });
 
-// DELETE /api/governance/policies/:id
 governanceRouter.delete('/policies/:id', async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
@@ -77,7 +72,6 @@ governanceRouter.delete('/policies/:id', async (req: Request, res: Response) => 
 // VIOLATIONS
 // ============================================================================
 
-// GET /api/governance/violations
 governanceRouter.get('/violations', async (req: Request, res: Response) => {
   try {
     const { policyId, severity, actorEmail } = req.query;
@@ -107,7 +101,6 @@ governanceRouter.get('/violations', async (req: Request, res: Response) => {
   }
 });
 
-// GET /api/governance/violations/counts
 governanceRouter.get('/violations/counts', async (_req: Request, res: Response) => {
   try {
     const counts = await violationService.violationCounts();
@@ -117,7 +110,6 @@ governanceRouter.get('/violations/counts', async (_req: Request, res: Response) 
   }
 });
 
-// GET /api/governance/violations/:id
 governanceRouter.get('/violations/:id', async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
@@ -132,7 +124,6 @@ governanceRouter.get('/violations/:id', async (req: Request, res: Response) => {
   }
 });
 
-// POST /api/governance/violations
 governanceRouter.post('/violations', async (req: Request, res: Response) => {
   try {
     const violation = await violationService.createViolation(req.body);
@@ -146,7 +137,6 @@ governanceRouter.post('/violations', async (req: Request, res: Response) => {
 // REVIEWS
 // ============================================================================
 
-// GET /api/governance/reviews
 governanceRouter.get('/reviews', async (_req: Request, res: Response) => {
   try {
     const reviews = await reviewService.listReviews();
@@ -156,7 +146,6 @@ governanceRouter.get('/reviews', async (_req: Request, res: Response) => {
   }
 });
 
-// GET /api/governance/reviews/pending
 governanceRouter.get('/reviews/pending', async (_req: Request, res: Response) => {
   try {
     const pending = await reviewService.pendingReviews();
@@ -166,7 +155,6 @@ governanceRouter.get('/reviews/pending', async (_req: Request, res: Response) =>
   }
 });
 
-// GET /api/governance/reviews/counts
 governanceRouter.get('/reviews/counts', async (_req: Request, res: Response) => {
   try {
     const counts = await reviewService.reviewCounts();
@@ -176,7 +164,6 @@ governanceRouter.get('/reviews/counts', async (_req: Request, res: Response) => 
   }
 });
 
-// GET /api/governance/reviews/:id
 governanceRouter.get('/reviews/:id', async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
@@ -191,7 +178,6 @@ governanceRouter.get('/reviews/:id', async (req: Request, res: Response) => {
   }
 });
 
-// POST /api/governance/reviews
 governanceRouter.post('/reviews', async (req: Request, res: Response) => {
   try {
     const review = await reviewService.createReview(req.body);
@@ -201,7 +187,6 @@ governanceRouter.post('/reviews', async (req: Request, res: Response) => {
   }
 });
 
-// POST /api/governance/reviews/:id/approve
 governanceRouter.post('/reviews/:id/approve', async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
@@ -213,7 +198,6 @@ governanceRouter.post('/reviews/:id/approve', async (req: Request, res: Response
   }
 });
 
-// POST /api/governance/reviews/:id/reject
 governanceRouter.post('/reviews/:id/reject', async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
@@ -229,7 +213,6 @@ governanceRouter.post('/reviews/:id/reject', async (req: Request, res: Response)
 // AUDITS
 // ============================================================================
 
-// GET /api/governance/audits
 governanceRouter.get('/audits', async (req: Request, res: Response) => {
   try {
     const { framework } = req.query;
@@ -245,7 +228,6 @@ governanceRouter.get('/audits', async (req: Request, res: Response) => {
   }
 });
 
-// POST /api/governance/audits
 governanceRouter.post('/audits', async (req: Request, res: Response) => {
   try {
     const audit = await auditService.createAudit(req.body);
@@ -255,7 +237,6 @@ governanceRouter.post('/audits', async (req: Request, res: Response) => {
   }
 });
 
-// POST /api/governance/audits/generate
 governanceRouter.post('/audits/generate', async (req: Request, res: Response) => {
   try {
     const framework = (req.body?.framework || 'SOC2') as ComplianceFramework;
@@ -266,7 +247,6 @@ governanceRouter.post('/audits/generate', async (req: Request, res: Response) =>
   }
 });
 
-// GET /api/governance/audits/:id/export
 governanceRouter.get('/audits/:id/export', async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
@@ -309,7 +289,6 @@ governanceRouter.get('/audits/:id/export', async (req: Request, res: Response) =
 // AUDIT EVENTS
 // ============================================================================
 
-// GET /api/governance/audit-events
 governanceRouter.get('/audit-events', async (req: Request, res: Response) => {
   try {
     const { actor, action, orgId, page, limit } = req.query;
@@ -326,7 +305,6 @@ governanceRouter.get('/audit-events', async (req: Request, res: Response) => {
   }
 });
 
-// GET /api/governance/audit-events/:id
 governanceRouter.get('/audit-events/:id', async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
@@ -342,10 +320,9 @@ governanceRouter.get('/audit-events/:id', async (req: Request, res: Response) =>
 });
 
 // ============================================================================
-// METRICS
+// METRICS & AUTOMATION
 // ============================================================================
 
-// GET /api/governance/metrics/:key
 governanceRouter.get('/metrics/:key', async (req: Request, res: Response) => {
   try {
     const { key } = req.params;
@@ -356,7 +333,6 @@ governanceRouter.get('/metrics/:key', async (req: Request, res: Response) => {
   }
 });
 
-// GET /api/governance/metrics/:key/latest
 governanceRouter.get('/metrics/:key/latest', async (req: Request, res: Response) => {
   try {
     const { key } = req.params;
@@ -371,7 +347,6 @@ governanceRouter.get('/metrics/:key/latest', async (req: Request, res: Response)
   }
 });
 
-// POST /api/governance/metrics
 governanceRouter.post('/metrics', async (req: Request, res: Response) => {
   try {
     const metric = await metricService.recordMetric(req.body);
@@ -381,11 +356,6 @@ governanceRouter.post('/metrics', async (req: Request, res: Response) => {
   }
 });
 
-// ============================================================================
-// AUTOMATION & CRON
-// ============================================================================
-
-// GET /api/governance/automation/status
 governanceRouter.get('/automation/status', (_req: Request, res: Response) => {
   try {
     const status = complianceAutomationService.getStatus();
@@ -395,7 +365,6 @@ governanceRouter.get('/automation/status', (_req: Request, res: Response) => {
   }
 });
 
-// POST /api/governance/automation/run
 governanceRouter.post('/automation/run', async (_req: Request, res: Response) => {
   try {
     const result = await complianceAutomationService.runComplianceSweep();
