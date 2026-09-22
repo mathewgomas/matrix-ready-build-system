@@ -61,7 +61,20 @@ describe('ComplianceAutomationService', () => {
   });
 
   it('does not create duplicate SLA breach violations', async () => {
-    const createViolationSpy = vi.spyOn(governanceRepository, 'createViolation');
+    vi.spyOn(auditReportService, 'generateFrameworkReport').mockResolvedValue({
+      framework: 'SOC2',
+      generatedAt: new Date().toISOString(),
+      overallScore: 95,
+      policySummary: { total: 2, enabled: 2, disabled: 0 },
+      violationSummary: { critical: 0, high: 0, medium: 0, low: 0, total: 0 },
+      reviewQueue: { pendingFlagged: 0 },
+      findings: ['Compliant'],
+    });
+
+    const createViolationSpy = vi
+      .spyOn(governanceRepository, 'createViolation')
+      .mockResolvedValue({} as any);
+
     vi.spyOn(governanceRepository, 'createAudit').mockResolvedValue({
       id: 'mock-audit-id',
       framework: 'SOC2',
@@ -69,6 +82,7 @@ describe('ComplianceAutomationService', () => {
       findings: '{}',
       generatedAt: new Date(),
     } as any);
+
     vi.spyOn(governanceRepository, 'recordMetric').mockResolvedValue({} as any);
 
     vi.spyOn(governanceRepository, 'pendingReviews').mockResolvedValue([
@@ -98,7 +112,6 @@ describe('ComplianceAutomationService', () => {
     const result = await complianceAutomationService.runComplianceSweep();
 
     expect(result.staleReviewsFlagged).toBe(0);
-
     expect(createViolationSpy).not.toHaveBeenCalled();
   });
 
