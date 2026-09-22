@@ -1,7 +1,11 @@
-import { describe, it, expect, vi } from 'vitest';
+import { vi, describe, it, expect } from 'vitest';
 import request from 'supertest';
 import express from 'express';
 import { governanceRouter } from '../src/routes/governance.routes.js';
+import { RBACService } from '../src/services/rbac.service.js';
+
+// Mock RBAC so that hasPermission always allows requests in this unit suite
+vi.spyOn(RBACService, 'hasPermission').mockResolvedValue(true);
 
 // Mock the services
 vi.mock('../src/services/governance/index.js', () => ({
@@ -50,6 +54,13 @@ vi.mock('../src/services/governance/index.js', () => ({
 
 const app = express();
 app.use(express.json());
+
+// Inject mock user to satisfy requirePermission
+app.use((req, _res, next) => {
+  (req as any).user = { id: 'usr-admin-mock', role: 'ADMIN' };
+  next();
+});
+
 app.use('/api/governance', governanceRouter);
 
 describe('Governance API Routes', () => {

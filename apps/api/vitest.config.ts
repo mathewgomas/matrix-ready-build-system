@@ -1,8 +1,11 @@
-import { mergeConfig } from 'vitest/config';
+import { defineConfig, mergeConfig } from 'vitest/config';
 import baseConfig from '../../vitest.base';
 
-export default mergeConfig(baseConfig, {
-  test: {
-    setupFiles: ['../../test/setup.ts'],
-  },
-});
+export default mergeConfig(
+  baseConfig,
+  defineConfig({
+    test: {
+      exclude: ['**/node_modules/**', '**/dist/**', 'e2e/**'],
+    },
+  })
+);
