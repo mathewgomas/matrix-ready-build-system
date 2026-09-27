@@ -1,0 +1,85 @@
+name: Full Mirror Backup
+
+on:
+  push:
+    branches:
+      - '**'
+    tags:
+      - '**'
+
+  schedule:
+    - cron: '0 0 * * *'
+
+  workflow_dispatch:
+
+concurrency:
+  group: mirror-backup-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  mirror-backup:
+    name: Mirror Repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Clone source repository as mirror
+        run: |
+          git clone --mirror \
+            "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" \
+            repo-backup.git
+
+      - name: Validate backup configuration
+        env:
+          TARGET_REPO_URL: ${{ secrets.DESTINATION_REPO_URL }}
+        run: |
+          if [ -z "$TARGET_REPO_URL" ]; then
+            echo "ERROR: DESTINATION_REPO_URL secret is not configured"
+            exit 1
+          fi
+
+      - name: Create immutable snapshot tag
+        run: |
+          cd repo-backup.git
+
+          TIMESTAMP=$(date -u +"%Y%m%d-%H%M%S")
+          TAG="backup-${TIMESTAMP}"
+
+          DEFAULT_BRANCH=$(git symbolic-ref HEAD | sed 's@^refs/heads/@@')
+
+          git tag "$TAG" "refs/heads/${DEFAULT_BRANCH}"
+
+      - name: Configure backup remote
+        env:
+          TARGET_REPO_URL: ${{ secrets.DESTINATION_REPO_URL }}
+        run: |
+          cd repo-backup.git
+
+          git remote add target "$TARGET_REPO_URL"
+
+      - name: Push mirror to backup repository
+        run: |
+          set -euo pipefail
+
+          cd repo-backup.git
+
+          ATTEMPTS=5
+          DELAY=15
+
+          for attempt in $(seq 1 $ATTEMPTS); do
+            echo "Mirror attempt ${attempt}/${ATTEMPTS}"
+
+            if git push --mirror target; then
+              echo "Mirror completed successfully"
+              exit 0
+            fi
+
+            if [ "$attempt" -eq "$ATTEMPTS" ]; then
+              echo "Mirror failed after ${ATTEMPTS} attempts"
+              exit 1
+            fi
+
+            echo "Retrying in ${DELAY} seconds..."
+            sleep "$DELAY"
+            DELAY=$((DELAY * 2))
+          done
