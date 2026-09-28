@@ -95,6 +95,85 @@ model Payment {
   @@index([userId])
 }
 
+enum PolicyStatus {
+  DRAFT
+  IN_REVIEW
+  APPROVED
+  ACTIVE
+  REJECTED
+  ARCHIVED
+}
+
+model GovernancePolicy {
+  id          String                @id @default(cuid())
+  name        String
+  category    String
+  description String
+  severity    String                @default("HIGH")
+  action      String                @default("BLOCK")
+  isEnabled   Boolean               @default(true)
+  status      PolicyStatus          @default(ACTIVE)
+  version     Int                   @default(1)
+  createdBy   String?
+  updatedBy   String?
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+  violations  ComplianceViolation[]
+  revisions   PolicyRevision[]
+  approvals   PolicyApproval[]
+
+  @@index([status])
+  @@index([category])
+}
+
+model PolicyRevision {
+  id        String           @id @default(cuid())
+  policyId  String
+  version   Int
+  snapshot  Json
+  createdBy String?
+  createdAt DateTime         @default(now())
+  policy    GovernancePolicy @relation(fields: [policyId], references: [id], onDelete: Cascade)
+
+  @@unique([policyId, version])
+  @@index([policyId])
+}
+
+enum ApprovalStage {
+  SECURITY
+  COMPLIANCE
+  LEGAL
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model PolicyApproval {
+  id           String         @id @default(cuid())
+  policyId     String
+  version      Int
+  stage        ApprovalStage  @default(SECURITY)
+  status       ApprovalStatus @default(PENDING)
+  reviewerId   String?
+  assignedToId String?
+  dueDate      DateTime?
+  escalatedAt  DateTime?
+  comments     String?
+  reviewedAt   DateTime?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  policy       GovernancePolicy @relation(fields: [policyId], references: [id], onDelete: Cascade)
+
+  @@index([policyId, version])
+  @@index([reviewerId])
+  @@index([assignedToId])
+  @@index([stage, status])
+}
+
 model Release {
   id               String    @id @default(cuid())
   version          String    @unique
@@ -307,19 +386,6 @@ model FinOpsSnapshot {
   costPerInferenceAvg  Float
 
   @@index([date])
-}
-
-model GovernancePolicy {
-  id          String                @id @default(cuid())
-  name        String
-  category    String
-  description String
-  severity    String                @default("HIGH")
-  action      String                @default("BLOCK")
-  isEnabled   Boolean               @default(true)
-  createdAt   DateTime              @default(now())
-  updatedAt   DateTime              @updatedAt
-  violations  ComplianceViolation[]
 }
 
 model AuditEvent {

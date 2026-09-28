@@ -26,6 +26,22 @@ const PERMISSION_DEFINITIONS: PermissionMeta[] = [
     description: 'Create, update, and manage compliance policies',
   },
   {
+    key: PERMISSIONS.POLICIES_SUBMIT,
+    description: 'Submit draft policies for review',
+  },
+  {
+    key: PERMISSIONS.POLICIES_REVIEW,
+    description: 'Review assigned policy approval stages',
+  },
+  {
+    key: PERMISSIONS.POLICIES_APPROVE,
+    description: 'Approve or reject policies in review',
+  },
+  {
+    key: PERMISSIONS.POLICIES_PUBLISH,
+    description: 'Publish and activate approved policies',
+  },
+  {
     key: PERMISSIONS.ROLES_ASSIGN,
     description: 'Assign or revoke roles and capabilities across users',
   },
