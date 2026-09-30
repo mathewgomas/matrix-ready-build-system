@@ -4,6 +4,7 @@ import { PERMISSIONS, getEffectivePermissions, AppRole } from '@repo/schemas';
 import { SessionGovernanceService } from '../../services/governance/session-governance.service.js';
 import { requirePermission } from '../../middleware/rbac.middleware.js';
 import { AuditEvidenceExportService } from '../../services/governance/audit-evidence-export.service.js';
+import { GovernanceAnalyticsService } from '../../services/governance/governance-analytics.service.js';
 
 import { Prisma } from '@prisma/client';
 import {
@@ -700,6 +701,64 @@ governanceRouter.get(
       const orgId = req.user?.orgId || 'default';
 
       await AuditEvidenceExportService.streamEvidenceZip(res, actorEmail, orgId);
+    } catch (error) {
+      next(error);
+    }
+  }
+);
+
+// ============================================================================
+// GOVERNANCE ANALYTICS & EXECUTIVE REPORTING (Sprint 4C)
+// ============================================================================
+
+governanceRouter.get(
+  '/analytics/posture',
+  requirePermission(PERMISSIONS.AUDIT_READ),
+  async (_req: Request, res: Response, next: NextFunction) => {
+    try {
+      const posture = await GovernanceAnalyticsService.getCompliancePosture();
+      res.json({ success: true, data: posture });
+    } catch (error) {
+      next(error);
+    }
+  }
+);
+
+governanceRouter.get(
+  '/analytics/reviews',
+  requirePermission(PERMISSIONS.POLICIES_REVIEW),
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const windowDays = parseInt(String(req.query.window || '90'), 10) || 90;
+      const reviews = await GovernanceAnalyticsService.getReviewAnalytics(windowDays);
+      res.json({ success: true, data: reviews });
+    } catch (error) {
+      next(error);
+    }
+  }
+);
+
+governanceRouter.get(
+  '/analytics/reviewers',
+  requirePermission(PERMISSIONS.POLICIES_REVIEW),
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const windowDays = parseInt(String(req.query.window || '90'), 10) || 90;
+      const reviewers = await GovernanceAnalyticsService.getReviewerAnalytics(windowDays);
+      res.json({ success: true, data: reviewers });
+    } catch (error) {
+      next(error);
+    }
+  }
+);
+
+governanceRouter.get(
+  '/analytics/readiness',
+  requirePermission(PERMISSIONS.AUDIT_READ),
+  async (_req: Request, res: Response, next: NextFunction) => {
+    try {
+      const readiness = await GovernanceAnalyticsService.getAuditReadiness();
+      res.json({ success: true, data: readiness });
     } catch (error) {
       next(error);
     }

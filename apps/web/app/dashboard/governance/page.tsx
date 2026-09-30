@@ -1,5 +1,6 @@
 'use client';
 
+import { GovernanceExecutiveAnalytics } from '../../../components/governance/GovernanceExecutiveAnalytics';
 import React, { useState } from 'react';
 import type {
   GovernancePolicy,
@@ -213,6 +214,9 @@ export default function GovernanceDashboardPage() {
           </button>
         </div>
       </div>
+
+      {/* Sprint 4C Executive Posture & Decision Support */}
+      <GovernanceExecutiveAnalytics />
 
       {sweepNotice && (
         <div className="p-4 rounded-lg bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-sm flex items-center justify-between">

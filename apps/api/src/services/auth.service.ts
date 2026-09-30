@@ -51,7 +51,7 @@ export class AuthService {
     return crypto.createHash('sha256').update(token).digest('hex');
   }
 
-  static generateAccessToken(user: { id: string; email: string }) {
+  static generateAccessToken(user: { id: string; email: string; role?: string | null }) {
     const secret = process.env.JWT_SECRET;
     if (!secret) {
       throw new Error('JWT_SECRET is not configured');
@@ -60,7 +60,9 @@ export class AuthService {
     return jwt.sign(
       {
         id: user.id,
+        userId: user.id,
         email: user.email,
+        role: user.role || 'FREE',
       },
       secret,
       {

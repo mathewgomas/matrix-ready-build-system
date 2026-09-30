@@ -11,7 +11,7 @@ test.describe('AI Governance & Compliance Dashboard', () => {
     await expect(page.getByText(/Scheduler: Active/i)).toBeVisible();
 
     // 2. Verify metric KPI cards
-    await expect(page.getByText('Compliance Score')).toBeVisible();
+    await expect(page.getByTestId('kpi-compliance-score')).toBeVisible();
     await expect(page.getByText('PII Interceptions')).toBeVisible();
     await expect(page.getByText('Active Policies')).toBeVisible();
     await expect(page.getByText('Flagged for Review')).toBeVisible();

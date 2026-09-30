@@ -51,7 +51,15 @@ export const protect = async (req, res, next) => {
       });
     }
 
-    req.user = user;
+    // Attach user with normalized role & IDs for RBAC middleware
+    const resolvedRole = decoded.role || user.role || 'FREE';
+
+    req.user = {
+      ...user,
+      id: user.id,
+      userId: user.id,
+      role: resolvedRole,
+    };
     return next();
   } catch (error) {
     if (process.env.NODE_ENV === 'development') {

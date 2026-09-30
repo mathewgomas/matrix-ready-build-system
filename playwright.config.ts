@@ -1,6 +1,9 @@
 import dotenv from 'dotenv';
 import { defineConfig, devices } from '@playwright/test';
 
+// Guarantee E2E is set in the test runner environment immediately
+process.env.E2E = 'true';
+
 // Load .env.e2e if present, otherwise fallback to standard .env
 dotenv.config({ path: '.env.e2e' });
 dotenv.config();
@@ -26,16 +29,24 @@ export default defineConfig({
 
   webServer: [
     {
-      command: 'pnpm --filter api dev',
+      command: 'pnpm --filter api dev', // or 'npx tsx src/index.ts' if using cwd below
+      cwd: 'apps/api',
       url: 'http://127.0.0.1:4000/health',
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
+      env: {
+        E2E: 'true',
+      },
     },
     {
       command: 'pnpm --filter web dev',
+      cwd: 'apps/web',
       url: 'http://127.0.0.1:3001',
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
+      env: {
+        E2E: 'true',
+      },
     },
   ],
 

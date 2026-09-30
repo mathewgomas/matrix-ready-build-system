@@ -63,7 +63,14 @@ authRouter.post('/login', loginRateLimiter, async (req: Request, res: Response) 
       return;
     }
 
-    const accessToken = AuthService.generateAccessToken(user);
+    // Role will be embedded in JWT claims via AuthService
+    const userRole = (user as { role?: string }).role || 'FREE';
+    const accessToken = AuthService.generateAccessToken({
+      id: user.id,
+      email: user.email,
+      role: userRole,
+    });
+
     const refreshToken = await AuthService.issueRefreshToken(user.id, {
       userAgent: req.get('user-agent'),
       ipAddress: req.ip,
@@ -86,6 +93,7 @@ authRouter.post('/login', loginRateLimiter, async (req: Request, res: Response) 
         id: user.id,
         email: user.email,
         name: user.name,
+        role: userRole,
       },
     });
   } catch (err) {
