@@ -82,6 +82,7 @@
     "auth:free": "pnpm run wait:api && playwright test --project=setup-free",
     "auth:pro": "pnpm run wait:api && playwright test --project=setup-pro",
     "test:e2e:governance-analytics": "pnpm run wait:api && playwright test tests/shared/governance-analytics.spec.ts",
+    "pretest:e2e:roles": "bash scripts/start-api-e2e.sh && bash scripts/wait-for-api.sh",
     "auth:refresh": "pnpm auth:free && pnpm auth:pro",
     "test:e2e:roles": "pnpm auth:refresh && playwright test --project=free --project=pro",
     "test:all": "pnpm -r run test && playwright test",

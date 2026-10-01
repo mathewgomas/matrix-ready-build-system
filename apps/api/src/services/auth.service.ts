@@ -51,6 +51,36 @@ export class AuthService {
     return crypto.createHash('sha256').update(token).digest('hex');
   }
 
+  private static readonly ROLE_RANK = ['ADMIN', 'PRO', 'FREE'];
+
+  static async resolveRole(userId: string): Promise<string> {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        plan: true,
+        roles: {
+          select: {
+            role: {
+              select: {
+                name: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!user) {
+      return 'FREE';
+    }
+
+    const candidates = [
+      ...user.roles.map((ur) => ur.role.name.toUpperCase()),
+      String(user.plan ?? 'FREE').toUpperCase(),
+    ];
+
+    return this.ROLE_RANK.find((r) => candidates.includes(r)) ?? 'FREE';
+  }
   static generateAccessToken(user: { id: string; email: string; role?: string | null }) {
     const secret = process.env.JWT_SECRET;
     if (!secret) {
@@ -153,7 +183,12 @@ export class AuthService {
     });
 
     // Advance token lineage within the same family
-    const newAccessToken = this.generateAccessToken(record.user);
+    const role = await this.resolveRole(record.userId);
+
+    const newAccessToken = this.generateAccessToken({
+      ...record.user,
+      role,
+    });
     const newRefreshToken = await this.issueRefreshToken(record.userId, {
       familyId: record.familyId,
       parentTokenId: record.id,
@@ -168,6 +203,7 @@ export class AuthService {
         id: record.user.id,
         email: record.user.email,
         name: record.user.name,
+        role,
       },
     };
   }

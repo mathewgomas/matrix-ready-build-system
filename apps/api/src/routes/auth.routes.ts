@@ -64,7 +64,7 @@ authRouter.post('/login', loginRateLimiter, async (req: Request, res: Response) 
     }
 
     // Role will be embedded in JWT claims via AuthService
-    const userRole = (user as { role?: string }).role || 'FREE';
+    const userRole = await AuthService.resolveRole(user.id);
     const accessToken = AuthService.generateAccessToken({
       id: user.id,
       email: user.email,

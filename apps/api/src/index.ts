@@ -39,12 +39,6 @@ app.use(cookieParser());
 app.use(httpMetricsMiddleware);
 
 // Rate Limiter
-
-console.log('[rate-limit]', {
-  E2E: process.env.E2E,
-  NODE_ENV: process.env.NODE_ENV,
-  general: limitFor(300),
-});
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: limitFor(300),

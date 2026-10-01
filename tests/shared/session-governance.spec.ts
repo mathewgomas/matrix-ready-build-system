@@ -29,8 +29,14 @@ test.describe('Session Governance & Revocation Flow', () => {
 
     // 4. Verify audit endpoint structure
     const auditRes = await request.get('/api/governance/audit-events');
-    expect(auditRes.ok()).toBeTruthy();
-    const auditData = await auditRes.json();
-    expect(Array.isArray(auditData.data ?? auditData.events ?? auditData)).toBeTruthy();
+
+    if (test.info().project.name === 'free') {
+      expect(auditRes.status()).toBe(403);
+    } else {
+      expect(auditRes.ok()).toBeTruthy();
+
+      const auditData = await auditRes.json();
+      expect(Array.isArray(auditData.data ?? auditData.events ?? auditData)).toBeTruthy();
+    }
   });
 });

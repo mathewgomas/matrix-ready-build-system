@@ -32,7 +32,7 @@ export default defineConfig({
       command: 'pnpm --filter api dev',
       cwd: 'apps/api',
       url: 'http://127.0.0.1:4000/health',
-      reuseExistingServer: false, // was: !process.env.CI
+      reuseExistingServer: !process.env.CI,
       timeout: 120_000,
       env: { E2E: 'true' },
     },
