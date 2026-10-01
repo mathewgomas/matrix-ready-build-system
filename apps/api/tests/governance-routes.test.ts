@@ -3,6 +3,18 @@ import request from 'supertest';
 import express from 'express';
 import { governanceRouter } from '../src/routes/governance.routes.js';
 
+vi.mock('../src/middleware/authMiddleware.js', () => ({
+  protect: (req: any, _res: any, next: any) => {
+    req.user = {
+      id: 'test-admin',
+      userId: 'test-admin',
+      email: 'admin@test.local',
+      role: 'ADMIN',
+    };
+    next();
+  },
+}));
+
 vi.mock('../src/services/governance/index.js', () => ({
   governanceService: {
     listPolicies: vi.fn().mockResolvedValue([{ id: 'pol-1', name: 'PII Protection' }]),
@@ -45,10 +57,29 @@ vi.mock('../src/services/governance/index.js', () => ({
     latestMetric: vi.fn().mockResolvedValue({ key: 'score', value: 98 }),
     recordMetric: vi.fn().mockResolvedValue({ id: 'm-1' }),
   },
+  auditReportService: {
+    generateFrameworkReport: vi.fn(),
+    exportToFormat: vi.fn(),
+  },
+  complianceAutomationService: {
+    getStatus: vi.fn(),
+    runComplianceSweep: vi.fn(),
+  },
 }));
 
 const app = express();
 app.use(express.json());
+
+app.use((req, _res, next) => {
+  req.user = {
+    id: 'test-admin',
+    userId: 'test-admin',
+    email: 'admin@test.local',
+    role: 'ADMIN',
+  };
+  next();
+});
+
 app.use('/api/governance', governanceRouter);
 
 describe('Governance API Routes', () => {

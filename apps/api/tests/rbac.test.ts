@@ -1,14 +1,14 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { Request, Response, NextFunction } from 'express';
-import { Permissions, ALL_PERMISSIONS, isValidPermission } from '../permissions.js';
+import { Permissions, ALL_PERMISSIONS, isValidPermission } from '../src/auth/permissions.js';
 import {
   Roles,
   ALL_ROLES,
   isValidRole,
   roleHasPermission,
   getPermissionsForRole,
-} from '../roles.js';
-import { requireRole, requirePermission } from '../../middleware/authorize.js';
+} from '../src/auth/roles.js';
+import { requireRole, requirePermission } from '../src/middleware/authorize.js';
 
 // ─── 1. PERMISSION CATALOG TESTS ─────────────────────────────────────────────
 
