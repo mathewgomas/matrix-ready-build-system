@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.9.1](https://github.com/mathewgomas/matrix-ready-build-system/compare/v1.9.0...v1.9.1) (2026-10-02)
+
+
+### Bug Fixes
+
+* **api:** auto-clear port 4000 and enable listen when E2E=true ([65522d4](https://github.com/mathewgomas/matrix-ready-build-system/commit/65522d471159a122205dabdb5561789680af2714))
+* **ci:** avoid pushing hidden pull request refs in full mirror backup ([71be28c](https://github.com/mathewgomas/matrix-ready-build-system/commit/71be28ce60e5cdd18d04c614557dc7fa7a1ae8c1))
+
 ## [1.3.0](https://github.com/mathewgomas/matrix-ready-build-system/compare/v1.2.0...v1.3.0) (2026-09-04)
 
 ### Features
