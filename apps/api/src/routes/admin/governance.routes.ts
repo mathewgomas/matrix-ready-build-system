@@ -1,12 +1,11 @@
 import { Router, Request, Response, NextFunction } from 'express';
-import { prisma } from '@repo/database';
+import { prisma, type Prisma } from '@repo/database';
 import { PERMISSIONS, getEffectivePermissions, AppRole } from '@repo/schemas';
 import { SessionGovernanceService } from '../../services/governance/session-governance.service.js';
 import { requirePermission } from '../../middleware/rbac.middleware.js';
 import { AuditEvidenceExportService } from '../../services/governance/audit-evidence-export.service.js';
 import { GovernanceAnalyticsService } from '../../services/governance/governance-analytics.service.js';
 
-import { Prisma } from '@prisma/client';
 import {
   PolicyWorkflowService,
   PolicyWorkflowError,

@@ -24,6 +24,7 @@ import { httpMetricsMiddleware } from './metrics.js';
 import { complianceAutomationService } from './services/governance/compliance-automation.service.js';
 import { governanceRouter as adminGovernanceRouter } from './routes/admin/governance.routes.js';
 import { protect } from './middleware/authMiddleware.js';
+import { RequestHandler } from 'express';
 
 export const app = express();
 app.set('trust proxy', 1);
@@ -46,7 +47,7 @@ const apiLimiter = rateLimit({
   legacyHeaders: false,
   message: { success: false, error: 'Too many requests. Please try again later.' },
 });
-app.use('/api', apiLimiter);
+app.use('/api', apiLimiter as unknown as RequestHandler);
 
 // Health & Telemetry
 app.get('/health', (_req, res) => {
