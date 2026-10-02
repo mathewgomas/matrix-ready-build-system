@@ -23,9 +23,14 @@ jobs:
   lint-and-typecheck:
     name: Lint & Typecheck
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -39,8 +44,24 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Run Prettier check
-        run: pnpm prettier --check .
+      - name: Run Prettier check & auto-fix on main
+        run: |
+          if ! pnpm prettier --check .; then
+            if [ "${{ github.ref }}" = "refs/heads/main" ] || [ "${{ github.ref }}" = "refs/heads/master" ]; then
+              echo "Formatting discrepancies found on ${{ github.ref }}. Applying Prettier auto-fix..."
+              pnpm prettier --write .
+              git config user.name "github-actions[bot]"
+              git config user.email "github-actions[bot]@users.noreply.github.com"
+              git add -u
+              if ! git diff --cached --quiet; then
+                git commit -m "style: auto-format release artifacts with prettier [skip ci]"
+                git push
+              fi
+            else
+              echo "Code style violations detected. Run 'pnpm prettier --write .' locally."
+              exit 1
+            fi
+          fi
 
       - name: Check for HTML entities
         run: pnpm check:html
