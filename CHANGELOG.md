@@ -1,5 +1,70 @@
 # Changelog
 
+## [1.4.0](https://github.com/mathewgomas/matrix-ready-build-system/compare/v1.3.0...v1.4.0) (2026-10-02)
+
+
+### Features
+
+* add governance analytics and RBAC foundation ([37f4961](https://github.com/mathewgomas/matrix-ready-build-system/commit/37f496170b6ee965ff199e982224c436d3ad53b8))
+* **api:** add security metrics aggregation endpoints ([bf7e314](https://github.com/mathewgomas/matrix-ready-build-system/commit/bf7e314058f9f09687bd7470c274f78e47dfe8b5))
+* **auth:** add refresh token family rotation, reuse defense, and active sessions UI ([bd7d3a0](https://github.com/mathewgomas/matrix-ready-build-system/commit/bd7d3a0e6e66e701327b25b45ffc2ad847e31d76))
+* **auth:** add refresh token family rotation, reuse defense, and session management ([bde22e9](https://github.com/mathewgomas/matrix-ready-build-system/commit/bde22e9ec32e9ecfe48a76340f06d06fd3ff58f8))
+* **auth:** add refresh token family support and csrf hardening ([da4e4bb](https://github.com/mathewgomas/matrix-ready-build-system/commit/da4e4bb8c67d787705bd4a912d88612236886940))
+* **auth:** implement static RBAC catalog, middleware, and route enforcement (Sprint 2A) ([f23a8d7](https://github.com/mathewgomas/matrix-ready-build-system/commit/f23a8d71a853fc35dd4c2767ccfa3909a9491f84))
+* governance analytics dashboard and RBAC foundation ([dbb606c](https://github.com/mathewgomas/matrix-ready-build-system/commit/dbb606cad92f987d66423185825195be4d3648a3))
+* **governance:** add audit event pagination and filtering ([71fd56e](https://github.com/mathewgomas/matrix-ready-build-system/commit/71fd56eba3e2e0a8c4d843fbf9516d5acd9c93ee))
+* **governance:** add governance repositories and services ([ab39b81](https://github.com/mathewgomas/matrix-ready-build-system/commit/ab39b81e0d394ff1508f64dc688ef0db7dd30bc7))
+* **governance:** add policy workflow, review SLA escalation, and evidence zip export ([10bdde8](https://github.com/mathewgomas/matrix-ready-build-system/commit/10bdde826f50dd0e467bfe11b64033da259f9c53))
+* **governance:** add RBAC enforcement and E2E coverage ([633a059](https://github.com/mathewgomas/matrix-ready-build-system/commit/633a0598cdde00fd9fb2c29279d89e3bdd6f22e1))
+* **governance:** add session governance service, routes, and audit viewer ([3c657f3](https://github.com/mathewgomas/matrix-ready-build-system/commit/3c657f3091f75bf48f32f4e490c4d456eb295a68))
+* **governance:** complete dashboard telemetry and compliance automation ([cf52c8c](https://github.com/mathewgomas/matrix-ready-build-system/commit/cf52c8ca29eb5ff76a2ceb43b8a96818dbd4a2c9))
+* **governance:** complete governance API layer ([46af50d](https://github.com/mathewgomas/matrix-ready-build-system/commit/46af50d49b9d442b816645c86589d7b7a2effba1))
+* **governance:** complete sprint 1 session governance, audit tracking, and e2e test hardening ([03d625f](https://github.com/mathewgomas/matrix-ready-build-system/commit/03d625f3a1da67349d81342f01487f15b8572836))
+* **governance:** complete UI integration, hook refactor, audit explorer, and relax test rate limits (Step 12) ([f8f770b](https://github.com/mathewgomas/matrix-ready-build-system/commit/f8f770bb9138fc9ece340325e542c5312ece5eab))
+* **governance:** integrate audit generation, automated sweep trigger, and dev containers ([fffba27](https://github.com/mathewgomas/matrix-ready-build-system/commit/fffba27009def6e469c07bf50596e4cde269cac5))
+* **observability:** add Tempo, Prometheus, and Grafana telemetry stack ([#39](https://github.com/mathewgomas/matrix-ready-build-system/issues/39)) ([d42cb3f](https://github.com/mathewgomas/matrix-ready-build-system/commit/d42cb3f81ba43f0f1a47167549644799e16737ff))
+* **observability:** integrate HTTP/DB metrics and provision executive & finops dashboards ([9f520dd](https://github.com/mathewgomas/matrix-ready-build-system/commit/9f520dd885d603ca2e989741ee2bb36a27a4b8ce))
+* **qualityops:** add telemetry aggregation rollup tables ([1612cf8](https://github.com/mathewgomas/matrix-ready-build-system/commit/1612cf8f177c67593254527fd84fbe78a8ffb759))
+* **rbac:** add database-backed repository and service integration ([0eaa4cd](https://github.com/mathewgomas/matrix-ready-build-system/commit/0eaa4cd66defe0f4d5eee714d544ff1f6dcd4881))
+* **rbac:** add permission-based governance authorization ([e2e927b](https://github.com/mathewgomas/matrix-ready-build-system/commit/e2e927bd1337bdbba4f4a82a2c87aabe70f3c835))
+* **telemetry:** implement sprint 1 opentelemetry foundation with service and db spans ([#36](https://github.com/mathewgomas/matrix-ready-build-system/issues/36)) ([ee1011d](https://github.com/mathewgomas/matrix-ready-build-system/commit/ee1011d9c954e0ee8dbaa2aa5d6dcf7cfa3a755c))
+* **testing:** add dedicated admin project, role claim preflight validation, and admin smoke suite ([001ab34](https://github.com/mathewgomas/matrix-ready-build-system/commit/001ab343820ee11694ffede9c2e314b72d9d3b2c))
+* update auth service, governance page, and build scripts ([adca0d6](https://github.com/mathewgomas/matrix-ready-build-system/commit/adca0d6ba6fc488e2455bb2ea93e59bade5b7639))
+* **web:** integrate governance dashboard hook, audit explorer, and filters (Step 12) ([e9932e9](https://github.com/mathewgomas/matrix-ready-build-system/commit/e9932e90c3ac3d3ea0c6c990d28a723ef9194a14))
+
+
+### Bug Fixes
+
+* **api:** auto-clear port 4000 and enable listen when E2E=true ([65522d4](https://github.com/mathewgomas/matrix-ready-build-system/commit/65522d471159a122205dabdb5561789680af2714))
+* **api:** resolve express-rate-limit type overload and prisma type import ([18d040e](https://github.com/mathewgomas/matrix-ready-build-system/commit/18d040ed3677d1c2b06d66db7b5d77438b916363))
+* **api:** resolve foreign key violation in compliance automation sweep by linking to active policy ([d41a773](https://github.com/mathewgomas/matrix-ready-build-system/commit/d41a773af6d846749c58f20c16655159bc9b74b8))
+* **auth, dev:** resolve logout token clearance and dev container configuration ([#46](https://github.com/mathewgomas/matrix-ready-build-system/issues/46)) ([e12128e](https://github.com/mathewgomas/matrix-ready-build-system/commit/e12128ecb64d1526b67b999348d929f062fceb2e))
+* **ci:** add prisma generate and schema flags to e2e step in ci suite ([d204b81](https://github.com/mathewgomas/matrix-ready-build-system/commit/d204b81428845f759dfc65adb84deef5f8b568a5))
+* **ci:** align e2e-playwright postgres service and database credentials with playwright workflow ([3536e39](https://github.com/mathewgomas/matrix-ready-build-system/commit/3536e39c598100ffda84282a4cd45c06c7107525))
+* **ci:** avoid pushing hidden pull request refs in full mirror backup ([71be28c](https://github.com/mathewgomas/matrix-ready-build-system/commit/71be28ce60e5cdd18d04c614557dc7fa7a1ae8c1))
+* **ci:** elevate e2e job env, mock createAudit in tests, and create metrics dir ([b3a413a](https://github.com/mathewgomas/matrix-ready-build-system/commit/b3a413aa3744f95d554bfec99e3fbbb380273ebc))
+* **ci:** generate disk environment files for e2e webserver startup ([c9dd639](https://github.com/mathewgomas/matrix-ready-build-system/commit/c9dd639bf76396d3b5cd9c4885189604e02e3ea4))
+* **ci:** increase webServer timeout to 120s, remove pre-e2e build, and handle skipped e2e metrics ([f45bfdf](https://github.com/mathewgomas/matrix-ready-build-system/commit/f45bfdf22ee3fbb74ccd76273dc0acfc3ee766d3))
+* **ci:** remove markdown formatting from env URLs in workflow ([41d5626](https://github.com/mathewgomas/matrix-ready-build-system/commit/41d5626705d697d56add31516b6a8b729077248e))
+* **ci:** scope database url per job to eliminate e2e test collision ([6e59358](https://github.com/mathewgomas/matrix-ready-build-system/commit/6e59358a31a5bd01517a37744d631dee65234632))
+* **ci:** separate install playwright browsers and environment setup steps ([721518c](https://github.com/mathewgomas/matrix-ready-build-system/commit/721518cda8fdbdda7b376172a0ac41f18376de8c))
+* **ci:** synchronize e2e-playwright environment and database configuration with playwright workflow ([a7ebd88](https://github.com/mathewgomas/matrix-ready-build-system/commit/a7ebd88e4bf025865226a50cbf16d67554cde34f))
+* **database:** migrate local development to dev_db ([1712174](https://github.com/mathewgomas/matrix-ready-build-system/commit/1712174a71d70b199594e5a618600beab1c81944))
+* **e2e:** align seeded credentials with CI ([77e9b50](https://github.com/mathewgomas/matrix-ready-build-system/commit/77e9b50bdbf2b77e45ca5634392871bae9480c38))
+* **e2e:** route auth setup requests to API service port 4000 ([6aa5d9a](https://github.com/mathewgomas/matrix-ready-build-system/commit/6aa5d9a426c1425dce14d6ad9df39059d53b442d))
+* **governance:** restore public dashboard route contracts and align RBAC boundaries ([9f3db47](https://github.com/mathewgomas/matrix-ready-build-system/commit/9f3db4725681da7a78b0ba5ba16b0125c0796fb7))
+* **health-monitor:** prevent duplicate Fastify startup ([453313c](https://github.com/mathewgomas/matrix-ready-build-system/commit/453313c165ba73e5e10f1f6e7f4cac61b8650289))
+* **profile:** improve profile loading and session handling ([837ba73](https://github.com/mathewgomas/matrix-ready-build-system/commit/837ba739a4a2da2c1b7f761d8b5f20b4f4d5a8a7))
+* **profile:** use correct user endpoint and improve session handling ([f5aacd0](https://github.com/mathewgomas/matrix-ready-build-system/commit/f5aacd0554b7e57f899a107acf7812c8132098d6))
+* remediate dependency vulnerabilities and align Prisma versions ([0134214](https://github.com/mathewgomas/matrix-ready-build-system/commit/0134214edc7d3b75e90412fe74b63a18abb77304))
+* **seed:** remove duplicate main entrypoint and harmonize workflow setups ([881e1a5](https://github.com/mathewgomas/matrix-ready-build-system/commit/881e1a59cd543f199bc14376068d2ac89eeda7b2))
+* **seed:** remove rogue concurrent seed invocation and expand transaction timeouts ([0e2f436](https://github.com/mathewgomas/matrix-ready-build-system/commit/0e2f4365e2a42c3b7c5b4d5203cd7d696f9b975c))
+* **seed:** restore governance metrics seed with driver adapter ([28ca155](https://github.com/mathewgomas/matrix-ready-build-system/commit/28ca155bd054b5230ff33cfa9f8d7b19e7091dd7))
+* **seed:** use unique demo users for request log generation ([1182f86](https://github.com/mathewgomas/matrix-ready-build-system/commit/1182f86be31ae9daa4f2997de97fd4d7fd3f7269))
+* stabilize E2E auth, RBAC, and governance test flows ([2fd972a](https://github.com/mathewgomas/matrix-ready-build-system/commit/2fd972a15e810d8bb56682f66a7acae2edfcc4f1))
+* **web:** harmonize chaos controller button attributes for hydration parity ([4cb3720](https://github.com/mathewgomas/matrix-ready-build-system/commit/4cb3720384199047330c9025db6a5e0d474856f5))
+* **web:** remove broken global error page ([ba0b7d5](https://github.com/mathewgomas/matrix-ready-build-system/commit/ba0b7d5d467667bbf0506ed25f6b29b3726d7683))
+
 ## [1.3.0](https://github.com/mathewgomas/matrix-ready-build-system/compare/v1.2.0...v1.3.0) (2026-09-04)
 
 ### Features
