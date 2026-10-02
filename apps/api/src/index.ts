@@ -81,7 +81,7 @@ app.use('/api/admin/security', securityRouter);
 app.use('/api/admin/governance', protect, adminGovernanceRouter);
 
 // Start Server only when executed directly (not when imported in tests)
-if (process.env.NODE_ENV !== 'test') {
+if (process.env.NODE_ENV !== 'test' || process.env.E2E === 'true') {
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`[API] Server running on http://localhost:${PORT}`);
     // Start 6-hour recurring compliance audit & SLA breach sweep

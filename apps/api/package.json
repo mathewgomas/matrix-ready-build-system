@@ -5,7 +5,9 @@
   "main": "./dist/index.js",
   "type": "module",
   "scripts": {
+    "predev": "fuser -k 4000/tcp 2>/dev/null || true",
     "dev": "tsx src/index.ts",
+    "dev:e2e": "fuser -k 4000/tcp 2>/dev/null || true; NODE_ENV=test E2E=true tsx src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
     "lint": "eslint .",
