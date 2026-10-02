@@ -7,14 +7,18 @@ await prisma.user.upsert({
   where: {
     email: 'admin@qualityops.io',
   },
-  update: {},
+  update: {
+    role: 'ADMIN',
+    password,
+  },
   create: {
     email: 'admin@qualityops.io',
     password,
     name: 'E2E Admin',
+    role: 'ADMIN',
   },
 });
 
-console.log('✅ User seeded');
+console.log('✅ Admin user seeded with role ADMIN');
 
 await prisma.$disconnect();
