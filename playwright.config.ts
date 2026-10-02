@@ -58,6 +58,10 @@ export default defineConfig({
       testMatch: /pro\.setup\.ts/,
     },
     {
+      name: 'setup-admin',
+      testMatch: /admin\.setup\.ts/,
+    },
+    {
       name: 'free',
       testMatch: ['tests/shared/**/*.spec.ts', 'tests/free/**/*.spec.ts'],
       dependencies: ['setup-free'],
@@ -73,6 +77,15 @@ export default defineConfig({
       use: {
         ...devices['Desktop Chrome'],
         storageState: 'playwright/.auth/pro.json',
+      },
+    },
+    {
+      name: 'admin',
+      testMatch: ['tests/shared/**/*.spec.ts', 'tests/admin/**/*.spec.ts'],
+      dependencies: ['setup-admin'],
+      use: {
+        ...devices['Desktop Chrome'],
+        storageState: 'playwright/.auth/admin.json',
       },
     },
   ],

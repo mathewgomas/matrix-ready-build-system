@@ -34,7 +34,23 @@ async function main() {
     },
   });
 
-  console.log(`✓ Users seeded: ${freeUser.email} (FREE), ${proUser.email} (PRO)`);
+  const adminUser = await prisma.user.upsert({
+    where: { email: 'admin@qualityops.io' },
+    update: {
+      password: demoPasswordHash,
+      plan: 'ADMIN',
+    },
+    create: {
+      email: 'admin@qualityops.io',
+      name: 'E2E Admin User',
+      password: demoPasswordHash,
+      plan: 'ADMIN',
+    },
+  });
+
+  console.log(
+    `✓ Users seeded: ${freeUser.email} (FREE), ${proUser.email} (PRO), ${adminUser.email} (ADMIN)`
+  );
 
   // 2. Clean old AI Telemetry to avoid duplicates on re-seed
   await prisma.evaluationResult.deleteMany({});
@@ -47,8 +63,6 @@ async function main() {
     { name: 'gemini-1.5-pro', promptCostPerK: 0.0035, compCostPerK: 0.0105, avgLatency: 390 },
     { name: 'llama-3-70b', promptCostPerK: 0.0008, compCostPerK: 0.0008, avgLatency: 280 },
   ];
-
-  const statuses = ['SUCCESS', 'SUCCESS', 'SUCCESS', 'SUCCESS', 'SUCCESS', 'ERROR', 'TIMEOUT'];
 
   for (let i = 0; i < 40; i++) {
     const modelDef = models[i % models.length]!;
@@ -91,7 +105,7 @@ async function main() {
             : status === 'TIMEOUT'
               ? 'Inference request timed out after 30000ms'
               : null,
-        createdAt: new Date(Date.now() - (40 - i) * 15 * 60 * 1000), // Spaced out over the last 10 hours
+        createdAt: new Date(Date.now() - (40 - i) * 15 * 60 * 1000),
         evaluations: {
           create: {
             hallucinationScore,
@@ -136,7 +150,7 @@ async function seedBilling() {
     },
   });
 
-  const projStaging = await prisma.project.create({
+  await prisma.project.create({
     data: {
       orgId: org.id,
       name: 'Staging Evaluation Pipeline',
@@ -146,7 +160,6 @@ async function seedBilling() {
     },
   });
 
-  // Daily Usage across last 14 days
   for (let d = 14; d >= 0; d--) {
     const usageDate = new Date(Date.now() - d * 24 * 60 * 60 * 1000);
     const tokensIn = Math.floor(Math.random() * 400000) + 150000;
@@ -166,7 +179,6 @@ async function seedBilling() {
     });
   }
 
-  // Seed Historical Invoices
   await prisma.invoice.createMany({
     data: [
       {
@@ -202,16 +214,12 @@ async function seedBilling() {
   console.log('✓ Seeded Billing Organizations, Projects, Daily Usage & Invoices');
 }
 
-seedBilling().catch((e) => console.error(e));
-
-// Seed Reliability & Incident Management
 async function seedReliability() {
   await prisma.incidentEvent.deleteMany({});
   await prisma.incident.deleteMany({});
   await prisma.serviceLevelObjective.deleteMany({});
   await prisma.alertRule.deleteMany({});
 
-  // 1. Seed Service Level Objectives
   await prisma.serviceLevelObjective.createMany({
     data: [
       {
@@ -248,7 +256,6 @@ async function seedReliability() {
     ],
   });
 
-  // 2. Seed Incidents
   const activeInc = await prisma.incident.create({
     data: {
       incidentNumber: 'INC-1042',
@@ -302,7 +309,6 @@ async function seedReliability() {
     },
   });
 
-  // 3. Seed Alert Rules
   await prisma.alertRule.createMany({
     data: [
       {
@@ -333,9 +339,6 @@ async function seedReliability() {
   );
 }
 
-seedReliability().catch((e) => console.error(e));
-
-// Seed FinOps & Model Pricing Rates
 async function seedFinOps() {
   await prisma.modelPricingRate.deleteMany({});
   await prisma.finOpsSnapshot.deleteMany({});
@@ -382,9 +385,6 @@ async function seedFinOps() {
   console.log('✓ Seeded Model Pricing Rates & FinOps Baseline Snapshots');
 }
 
-seedFinOps().catch((e) => console.error(e));
-
-// Seed AI Governance, Policies, Audits & Prompt Reviews
 async function seedGovernance() {
   await prisma.complianceViolation.deleteMany({});
   await prisma.auditEvent.deleteMany({});
@@ -393,15 +393,12 @@ async function seedGovernance() {
   await prisma.governancePolicy.deleteMany({});
 
   const org = await prisma.organization.findFirst();
-
   if (!org) {
     console.log('No organization found, skipping audit events');
     return;
   }
-
   const orgId = org.id;
 
-  // 1. Governance Policies
   const polPii = await prisma.governancePolicy.create({
     data: {
       name: 'Automated PII Masking & Redaction',
@@ -438,7 +435,6 @@ async function seedGovernance() {
     },
   });
 
-  // 2. Data Classifications
   await prisma.dataClassification.createMany({
     data: [
       {
@@ -458,7 +454,6 @@ async function seedGovernance() {
     ],
   });
 
-  // 3. Prompt Reviews
   await prisma.promptReview.createMany({
     data: [
       {
@@ -482,7 +477,6 @@ async function seedGovernance() {
     ],
   });
 
-  // 4. Compliance Violations
   await prisma.complianceViolation.create({
     data: {
       policyId: polPii.id,
@@ -505,36 +499,30 @@ async function seedGovernance() {
     },
   });
 
-  // 5. Audit Events
-  if (org) {
-    await prisma.auditEvent.createMany({
-      data: [
-        {
-          orgId,
-          actorEmail: 'mathe@demo.com',
-          action: 'POLICY_OVERRIDE',
-          resource: 'claude-3-5-sonnet',
-          metadata: '{"reason": "Emergency incident triage", "incident": "INC-1042"}',
-          ipAddress: '192.168.1.10',
-        },
-        {
-          orgId,
-          actorEmail: 'pro@demo.com',
-          action: 'PII_REDACTED',
-          resource: 'prompt-stream-gateway',
-          metadata: '{"redactedFields": ["email", "credit_card"]}',
-          ipAddress: '10.0.4.15',
-        },
-      ],
-    });
-  }
+  await prisma.auditEvent.createMany({
+    data: [
+      {
+        orgId,
+        actorEmail: 'mathe@demo.com',
+        action: 'POLICY_OVERRIDE',
+        resource: 'claude-3-5-sonnet',
+        metadata: '{"reason": "Emergency incident triage", "incident": "INC-1042"}',
+        ipAddress: '192.168.1.10',
+      },
+      {
+        orgId,
+        actorEmail: 'pro@demo.com',
+        action: 'PII_REDACTED',
+        resource: 'prompt-stream-gateway',
+        metadata: '{"redactedFields": ["email", "credit_card"]}',
+        ipAddress: '10.0.4.15',
+      },
+    ],
+  });
 
   console.log('✓ Seeded Governance Policies, Classifications, Prompt Reviews, and Audit Events');
 }
 
-seedGovernance().catch((e) => console.error(e));
-
-// Seed Experimentation Platform (A/B Model Routing)
 async function seedExperiments() {
   await prisma.experimentSample.deleteMany({});
   await prisma.experimentVariant.deleteMany({});
@@ -581,7 +569,6 @@ async function seedExperiments() {
   });
 
   const samples = [];
-  // Generate 75 realistic telemetry samples per variant
   for (let i = 0; i < 75; i++) {
     samples.push({
       experimentId: experiment.id,
@@ -617,6 +604,7 @@ async function runSeeds() {
   await main();
   await seedBilling();
   await seedReliability();
+  await seedFinOps();
   await seedGovernance();
   await seedExperiments();
 }
