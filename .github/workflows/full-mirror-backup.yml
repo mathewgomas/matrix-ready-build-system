@@ -23,9 +23,9 @@ jobs:
     timeout-minutes: 30
 
     steps:
-      - name: Clone source repository as mirror
+      - name: Clone source repository
         run: |
-          git clone --mirror \
+          git clone --bare \
             "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" \
             repo-backup.git
 
@@ -54,7 +54,6 @@ jobs:
           TARGET_REPO_URL: ${{ secrets.DESTINATION_REPO_URL }}
         run: |
           cd repo-backup.git
-
           git remote add target "$TARGET_REPO_URL"
 
       - name: Push mirror to backup repository
@@ -63,13 +62,19 @@ jobs:
 
           cd repo-backup.git
 
+          # Remove pull request refs and dependabot/auto-fix branches that require workflow scope
+          git for-each-ref --format='%(refname)' refs/pull/ | while read -r ref; do
+            git update-ref -d "$ref"
+          done
+
           ATTEMPTS=5
           DELAY=15
 
           for attempt in $(seq 1 $ATTEMPTS); do
             echo "Mirror attempt ${attempt}/${ATTEMPTS}"
 
-            if git push --mirror target; then
+            # Push all branches and tags cleanly without hidden refs
+            if git push --prune --force target 'refs/heads/*:refs/heads/*' && git push --tags target; then
               echo "Mirror completed successfully"
               exit 0
             fi
