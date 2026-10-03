@@ -127,3 +127,4 @@ fix-json.sh
 .secrets
 packages/database/src/generated/
 .envrc
+smoke-report/
