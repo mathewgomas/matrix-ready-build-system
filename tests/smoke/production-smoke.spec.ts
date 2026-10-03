@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 const TARGET_API_URL = process.env.SMOKE_API_URL || process.env.API_URL || 'http://127.0.0.1:4000';
-// Next.js dev server defaults to 3001 in dev
+
 const TARGET_WEB_URL =
   process.env.SMOKE_WEB_URL || process.env.NEXT_PUBLIC_APP_URL || 'http://127.0.0.1:3001';
 

@@ -24,7 +24,6 @@ export default defineConfig({
     headless: true,
     actionTimeout: 15 * 1000,
     navigationTimeout: 45 * 1000,
-    waitUntil: 'domcontentloaded',
   },
 
   webServer: [
@@ -60,6 +59,10 @@ export default defineConfig({
     {
       name: 'setup-admin',
       testMatch: /admin\.setup\.ts/,
+    },
+    {
+      name: 'smoke',
+      testMatch: ['tests/smoke/**/*.spec.ts'],
     },
     {
       name: 'free',
