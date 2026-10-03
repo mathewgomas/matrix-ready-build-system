@@ -95,7 +95,8 @@
     "check:all": "bash scripts/check-html-artifacts.sh && pnpm format:check && pnpm lint && pnpm typecheck && pnpm -r run test",
     "release:pr": "./scripts/release-pr.sh",
     "prepare": "husky",
-    "test:smoke": "playwright test --config=playwright.smoke.config.ts"
+    "test:smoke": "playwright test --config=playwright.smoke.config.ts",
+    "predev": "fuser -k 4000/tcp 3000/tcp 3001/tcp 2>/dev/null || true"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [

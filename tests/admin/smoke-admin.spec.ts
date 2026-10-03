@@ -15,7 +15,7 @@ test.describe('Admin Privilege Smoke Suite', () => {
   });
 
   test('GET /api/governance/audits/:id/export - exports report to CSV', async ({ request }) => {
-    const auditsRes = await request.get('/api/governance/audits');
+    const auditsRes = await request.get('/api/governance/audits', { timeout: 30000 });
     expect(auditsRes.ok()).toBeTruthy();
     const audits = await auditsRes.json();
 

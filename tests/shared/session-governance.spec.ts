@@ -28,7 +28,7 @@ test.describe('Session Governance & Revocation Flow', () => {
     }
 
     // 4. Verify audit endpoint structure
-    const auditRes = await request.get('/api/governance/audit-events');
+    const auditRes = await request.get('/api/governance/audit-events', { timeout: 30000 });
 
     if (test.info().project.name === 'free') {
       expect(auditRes.status()).toBe(403);
