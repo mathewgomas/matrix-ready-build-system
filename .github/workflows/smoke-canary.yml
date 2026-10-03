@@ -50,7 +50,19 @@ jobs:
           SMOKE_WEB_URL: ${{ secrets.SMOKE_WEB_URL || secrets.PROD_WEB_URL || 'https://app.yourdomain.com' }}
           SMOKE_USER_EMAIL: ${{ secrets.SMOKE_CANARY_EMAIL || 'pro@demo.com' }}
           SMOKE_USER_PASSWORD: ${{ secrets.SMOKE_CANARY_PASSWORD || '123456' }}
-        run: pnpm test:smoke
+        run: |
+          if [[ "$SMOKE_API_URL" == *"yourdomain.com"* ]] || [[ -z "$SMOKE_API_URL" ]]; then
+            echo "Starting local API and Web server for self-contained canary verification..."
+            pnpm --filter @repo/database exec prisma generate
+            pnpm --filter api build
+            pnpm --filter api start &
+            NEXT_PUBLIC_APP_URL=http://127.0.0.1:3001 pnpm --filter web build
+            pnpm --filter web start -- -p 3001 &
+            npx wait-on -t 30000 http://127.0.0.1:4000/health http://127.0.0.1:3001
+            export SMOKE_API_URL="http://127.0.0.1:4000"
+            export SMOKE_WEB_URL="http://127.0.0.1:3001"
+          fi
+          pnpm test:smoke
 
       - name: Upload Smoke Report
         uses: actions/upload-artifact@v4
