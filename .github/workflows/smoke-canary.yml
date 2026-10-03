@@ -1,0 +1,61 @@
+name: Production Smoke Canary
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_env:
+        description: 'Target environment to test'
+        required: true
+        default: 'production'
+        type: choice
+        options:
+          - production
+          - preview
+  deployment_status:
+  schedule:
+    # Run every 30 minutes to detect live degradation
+    - cron: '*/30 * * * *'
+
+concurrency:
+  group: smoke-canary-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke-canary:
+    name: Canary Smoke Check
+    # Only run on dispatch, schedule, or successful deployment events
+    if: github.event_name != 'deployment_status' || github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run Production Smoke Suite
+        env:
+          SMOKE_API_URL: ${{ secrets.SMOKE_API_URL || secrets.PROD_API_URL || 'https://api.yourdomain.com' }}
+          SMOKE_WEB_URL: ${{ secrets.SMOKE_WEB_URL || secrets.PROD_WEB_URL || 'https://app.yourdomain.com' }}
+          SMOKE_USER_EMAIL: ${{ secrets.SMOKE_CANARY_EMAIL || 'pro@demo.com' }}
+          SMOKE_USER_PASSWORD: ${{ secrets.SMOKE_CANARY_PASSWORD || '123456' }}
+        run: pnpm test:smoke
+
+      - name: Upload Smoke Report
+        uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: smoke-canary-report
+          path: smoke-report/
+          retention-days: 7

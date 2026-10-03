@@ -94,7 +94,8 @@
     "typecheck": "pnpm run typecheck:web && pnpm run typecheck:api",
     "check:all": "bash scripts/check-html-artifacts.sh && pnpm format:check && pnpm lint && pnpm typecheck && pnpm -r run test",
     "release:pr": "./scripts/release-pr.sh",
-    "prepare": "husky"
+    "prepare": "husky",
+    "test:smoke": "playwright test --config=playwright.smoke.config.ts"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [
