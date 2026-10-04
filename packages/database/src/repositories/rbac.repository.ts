@@ -78,7 +78,7 @@ export class RbacRepository {
   /**
    * Removes a role from a user by role name.
    */
-  async removeRole(userId: string, roleName: AppRole | string) {
+  async removeRole(userId: string, roleName: AppRole | string): Promise<any> {
     const role = await prisma.role.findUnique({
       where: { name: roleName },
     });

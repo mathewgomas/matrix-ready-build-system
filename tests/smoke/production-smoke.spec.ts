@@ -35,7 +35,7 @@ test.describe('Production Canary Smoke Suite', () => {
   });
 
   test('4. Dashboard responds 200 OK or redirect', async ({ request }) => {
-    const res = await request.get(`${TARGET_WEB_URL}/dashboard`);
+    const res = await request.get(`${TARGET_WEB_URL}/dashboard`, { maxRedirects: 0 });
     expect([200, 307, 308]).toContain(res.status());
   });
 
