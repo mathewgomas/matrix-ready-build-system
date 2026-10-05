@@ -24,7 +24,7 @@ jobs:
   smoke-canary:
     name: Canary Smoke Check
     # Only run on dispatch, schedule, or successful deployment events
-    if: github.event_name != 'deployment_status' || github.event.deployment_status.state == 'success'
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || (github.event_name == 'deployment_status' && github.event.deployment_status.state == 'success') || github.event_name == 'workflow_dispatch'
     runs-on: [self-hosted, linux]
     timeout-minutes: 15
 
