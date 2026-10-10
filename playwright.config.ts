@@ -17,9 +17,9 @@ export default defineConfig({
     },
     {
       command: 'pnpm --filter web dev',
-      url: 'http://localhost:3000',
-      reuseExistingServer: !process.env.CI,
-      timeout: 120 * 1000,
+      url: 'http://localhost:3000/login',
+      timeout: 300 * 1000,
+      reuseExistingServer: true,
     },
   ],
 
