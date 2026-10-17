@@ -48,6 +48,7 @@
     "test:api": "pnpm --filter api test",
     "test:web": "pnpm --filter web test",
     "test:health": "pnpm --filter health-monitor test",
+    "test:health:e2e": "bash scripts/setup-health-monitor.sh && pnpm --filter health-monitor test",
     "test:e2e": "playwright test",
     "auth:free": "playwright test --project=setup-free",
     "auth:pro": "playwright test --project=setup-pro",

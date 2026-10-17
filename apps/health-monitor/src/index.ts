@@ -9,6 +9,8 @@ import { register, requestCounter, healthScoreGauge } from './metrics.js';
 
 import { testDatabaseConnection, pool, saveHealthMetric } from './database.js';
 
+import { initializeDatabase } from './init-db.js';
+
 const app = Fastify({
   logger: true,
 });
@@ -126,7 +128,18 @@ app.get('/history/latest', async () => {
     LIMIT 1
   `);
 
-  return result.rows[0] ?? null;
+  const row = result.rows[0];
+
+  if (!row) {
+    return null;
+  }
+
+  return {
+    ...row,
+    cpu_usage: Number(row.cpu_usage),
+    memory_usage: Number(row.memory_usage),
+    health_score: Number(row.health_score),
+  };
 });
 
 app.get('/history/recent', async () => {
@@ -147,6 +160,8 @@ app.get('/history/recent', async () => {
 const start = async () => {
   try {
     await testDatabaseConnection();
+
+    await initializeDatabase();
 
     await saveCurrentSnapshot();
 
