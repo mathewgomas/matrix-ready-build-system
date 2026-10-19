@@ -1,9 +1,11 @@
 import { apiClient, type User } from '@repo/api-client';
 
+export const dynamic = 'force-dynamic';
+
 async function getUsers(): Promise<User[]> {
   try {
     const res = await fetch(`${apiClient.getBaseUrl()}/users`, {
-      next: { revalidate: 60 }, // Cache and revalidate every 60 seconds
+      cache: 'no-store',
     });
 
     if (!res.ok) {

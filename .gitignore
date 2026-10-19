@@ -45,7 +45,23 @@ artifacts/
 # ==========================================
 *.db
 *.db-journal
-/src/generated/prisma
+
+# Generated Prisma client
+packages/database/src/generated/
+
+# Prisma agent skills
+packages/database/.agents/
+
+# AI agent tooling
+packages/database/.claude/
+packages/database/.windsurf/
+packages/database/skills-lock.json
+
+# Ignore all session JSON files inside playwright/.auth
+playwright/.auth/*.json
+
+#Ensure .recovery is appended
+.recovery/
 
 # ==========================================
 # Testing, Logs & Reports
@@ -66,7 +82,6 @@ Thumbs.db
 *.png
 scripts/*.bak
 fix-json.sh
-add this
 
 # BEGIN AUTO-GENERATED RULES
 .venv/
@@ -106,4 +121,10 @@ artifacts/
 playwright/
 fix-json.sh
 # END AUTO-GENERATED RULES
-!.env.test
+
+.venv
+*/.venv
+.secrets
+packages/database/src/generated/
+.envrc
+smoke-report/

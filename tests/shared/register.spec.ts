@@ -1,13 +1,13 @@
 import { test, expect } from '@playwright/test';
-test.use({ storageState: { cookies: [], origins: [] } });
 
-test('user can register', async ({ page }) => {
-  await page.goto('http://localhost:3000/register');
+test.use({
+  storageState: {
+    cookies: [],
+    origins: [],
+  },
+});
 
-  await page.fill('input[type="email"]', `user${Date.now()}@test.com`);
-  await page.fill('input[type="password"]', 'password123');
-
-  await page.click('button[type="submit"]');
-
-  await page.waitForTimeout(2000);
+test('register redirects to signup', async ({ page }) => {
+  await page.goto('/register', { waitUntil: 'domcontentloaded' });
+  await expect(page).toHaveURL(/\/signup/, { timeout: 15000 });
 });

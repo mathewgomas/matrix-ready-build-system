@@ -1,5 +1,5 @@
 import bcrypt from 'bcryptjs';
-import prisma from '../apps/api/src/lib/prisma.js';
+import prisma from '../../../apps/api/src/lib/prisma.js';
 
 async function main() {
   const hashedPassword = await bcrypt.hash('123456', 10);

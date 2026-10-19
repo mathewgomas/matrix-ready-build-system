@@ -1,14 +1,8 @@
 #!/usr/bin/env bash
-set -e
+set -euo pipefail
 
-find scripts \
-  -path 'scripts/.venv' -prune \
-  -o -name "*.sh" -type f -print0 |
-xargs -0 bash -n
+find . -type d \( -name ".venv" -o -name "node_modules" -o -name ".git" -o -name ".husky" \) -prune -o \
+  -type f -name "*.sh" -print0 | \
+  xargs -0 -r shellcheck -S warning
 
-find scripts \
-  -path 'scripts/.venv' -prune \
-  -o -name "*.sh" -type f -print0 |
-xargs -0 shellcheck
-
-echo "✅ Shell checks passed"
+echo "✅ ShellCheck passed"

@@ -23,6 +23,20 @@ export async function testDatabaseConnection(): Promise<void> {
   }
 }
 
+export async function initDb(): Promise<void> {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS health_metrics (
+      id SERIAL PRIMARY KEY,
+      cpu_usage DOUBLE PRECISION NOT NULL,
+      memory_usage DOUBLE PRECISION NOT NULL,
+      health_score DOUBLE PRECISION NOT NULL,
+      recorded_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_health_metrics_recorded_at 
+      ON health_metrics (recorded_at DESC);
+  `);
+}
+
 export async function saveHealthMetric(
   cpuUsage: number,
   memoryUsage: number,

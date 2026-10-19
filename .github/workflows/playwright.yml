@@ -1,24 +1,80 @@
 name: Playwright Tests
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, fix-react-hook-warnings]
   pull_request:
     branches: [main, master]
 jobs:
   test:
+    env:
+      CI: true
+      E2E: 'true'
     timeout-minutes: 60
     runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: myapp_user
+          POSTGRES_PASSWORD: ci_password
+          POSTGRES_DB: myapp
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
     steps:
       - uses: actions/checkout@v4
+
+      - name: Enable Corepack
+        run: corepack enable
+
       - uses: actions/setup-node@v4
         with:
-          node-version: lts/*
+          node-version: 22
+          cache: pnpm
+
       - name: Install dependencies
-        run: npm install -g pnpm && pnpm install
+        run: pnpm install --frozen-lockfile
+
+      - name: Setup environment files
+        run: |
+          mkdir -p apps/api apps/web packages/database
+          touch .env .env.local .env.e2e
+          touch apps/api/.env apps/api/.env.local
+          touch apps/web/.env apps/web/.env.local
+          touch packages/database/.env
+          cat << 'ENVFILE' > .env.e2e
+          DATABASE_URL=postgresql://myapp_user:ci_password@localhost:5432/myapp
+          JWT_SECRET=ci_test_secret
+          E2E_FREE_EMAIL=free@demo.com
+          E2E_FREE_PASSWORD=123456
+          E2E_PRO_EMAIL=pro@demo.com
+          E2E_PRO_PASSWORD=123456
+          ENVFILE
+          cp .env.e2e .env
+          cp .env.e2e apps/api/.env
+          cp .env.e2e apps/web/.env
+          cp .env.e2e packages/database/.env
+
+      - name: Generate Prisma Client & Sync Database Schema
+        env:
+          DATABASE_URL: postgresql://myapp_user:ci_password@localhost:5432/myapp
+        run: |
+          pnpm --filter @repo/database exec prisma generate --schema=./prisma/schema.prisma
+          pnpm --filter @repo/database exec prisma db push --schema=./prisma/schema.prisma --accept-data-loss
+          pnpm --filter @repo/database exec tsx prisma/seed.ts
+
       - name: Install Playwright Browsers
-        run: pnpm exec playwright install --with-deps
+        run: pnpm exec playwright install --with-deps chromium
+
       - name: Run Playwright tests
         run: pnpm exec playwright test
+
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:

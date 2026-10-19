@@ -1,4 +1,5 @@
 #!/bin/bash
+mkdir -p "$(dirname "${BASH_SOURCE[0]}")/../journals/metrics" journals/metrics
 
 set -euo pipefail
 

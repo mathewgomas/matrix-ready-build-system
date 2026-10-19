@@ -1,0 +1,38 @@
+groups:
+  - name: saas-platform-alerts
+    rules:
+      # Critical: API Downtime
+      - alert: ApiDown
+        expr: up{job="api"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'API instance is unreachable'
+
+      # Critical: Active Token Replay Attempt
+      - alert: RefreshTokenReplayDetected
+        expr: rate(refresh_token_replay_detected_total[5m]) > 0
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Potential JWT replay/hijack attack detected'
+
+      # Warning: Error Rate Breach (> 2%)
+      - alert: HighHttpErrorRate
+        expr: (sum(rate(http_requests_total{status=~"5.."}[5m])) / sum(rate(http_requests_total[5m]))) * 100 > 2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'HTTP 5xx rate exceeded 2%'
+
+      # Warning: High Latency (P95 > 1s)
+      - alert: HighP95Latency
+        expr: histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[5m])) by (le)) > 1.0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'API P95 response latency is above 1000ms'

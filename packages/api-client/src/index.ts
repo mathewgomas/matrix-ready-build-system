@@ -1,13 +1,12 @@
 export interface User {
-  id: string;
+  id: string | number;
   name: string;
   email: string;
 }
 
 export const apiClient = {
-  version: '0.0.0',
-
-  getBaseUrl() {
-    return process.env.NEXT_PUBLIC_API_URL || process.env.API_URL || 'http://localhost:4000';
-  },
+  version: '1.0.0',
+  getBaseUrl: () => process.env.API_BASE_URL || 'http://localhost:3000/api',
 };
+
+export type ApiClient = typeof apiClient;

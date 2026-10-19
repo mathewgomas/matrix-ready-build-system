@@ -1,22 +1,60 @@
-import { test as setup, expect } from '@playwright/test';
-import { login } from './helpers/login'; // Adjust path if needed
+import { test as setup } from '@playwright/test';
+import * as fs from 'fs';
+import * as path from 'path';
 
-setup('authenticate as free user', async ({ page }) => {
+const authFile = 'playwright/.auth/free.json';
+
+setup('authenticate as free user', async ({ request }) => {
   const email = process.env.E2E_FREE_EMAIL || 'free@demo.com';
   const password = process.env.E2E_FREE_PASSWORD || '123456';
 
-  await login(page, email, password);
+  const res = await request.post(
+    `${process.env.API_URL || process.env.INTERNAL_API_URL || 'http://127.0.0.1:4000'}/api/auth/login`,
+    {
+      data: { email, password },
+    }
+  );
 
-  // Debugging output
-  await page.screenshot({ path: 'playwright-login-debug.png', fullPage: true });
-  console.log('--- PAGE INNER TEXT ---');
-  console.log(await page.locator('body').innerText());
-  console.log('-----------------------');
+  if (!res.ok()) {
+    throw new Error(`Free login failed: ${res.status()} ${await res.text()}`);
+  }
 
-  // Hard assertion to ensure login succeeded before persisting auth state
-  await expect(page).not.toHaveURL(/\/login/);
+  const data = await res.json();
+  const dir = path.dirname(authFile);
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
 
-  await page.context().storageState({
-    path: 'playwright/.auth/free.json',
-  });
+  const storageState = {
+    cookies: [
+      {
+        name: 'auth_token',
+        value: data.token,
+        domain: 'localhost',
+        path: '/',
+        expires: -1,
+        httpOnly: false,
+        secure: false,
+        sameSite: 'Lax' as const,
+      },
+    ],
+    origins: [
+      {
+        origin: 'http://localhost:3001',
+        localStorage: [
+          { name: 'auth_token', value: data.token },
+          { name: 'user', value: JSON.stringify(data.user) },
+        ],
+      },
+      {
+        origin: 'http://127.0.0.1:3001',
+        localStorage: [
+          { name: 'auth_token', value: data.token },
+          { name: 'user', value: JSON.stringify(data.user) },
+        ],
+      },
+    ],
+  };
+
+  fs.writeFileSync(authFile, JSON.stringify(storageState, null, 2));
 });

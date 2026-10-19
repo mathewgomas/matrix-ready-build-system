@@ -2,20 +2,33 @@
   "name": "@repo/database",
   "version": "0.0.0",
   "private": true,
-  "main": "./src/index.ts",
-  "types": "./src/index.ts",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
   "scripts": {
-    "generate": "cd ../.. && prisma generate",
-    "migrate": "cd ../.. && prisma migrate dev",
-    "studio": "cd ../.. && prisma studio",
-    "postinstall": "cd ../.. && prisma generate"
+    "postinstall": "prisma generate --schema=./prisma/schema.prisma",
+    "generate": "prisma generate --schema=./prisma/schema.prisma",
+    "build": "prisma generate --schema=./prisma/schema.prisma && tsc -p tsconfig.json",
+    "seed:all": "tsx prisma/seed.ts && node prisma/seed-metrics.js",
+    "seed:rbac": "tsx prisma/seed-permissions.ts"
   },
   "dependencies": {
-    "@prisma/client": "7.9.1",
-    "@prisma/adapter-pg": "7.9.1",
-    "pg": "^8.22.0"
+    "@opentelemetry/api": "^1.9.1",
+    "@prisma/adapter-pg": "^7.10.0",
+    "@prisma/client": "^7.9.1",
+    "@repo/schemas": "workspace:*",
+    "pg": "^8.23.0"
   },
   "devDependencies": {
-    "prisma": "7.9.1"
+    "@types/node": "^26.6.2",
+    "@types/pg": "^8.23.1",
+    "prisma": "^7.9.1",
+    "typescript": "^5.0.0"
   }
 }

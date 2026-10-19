@@ -1,46 +1,36 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Dashboard', () => {
-  test('shows the dashboard header and user plan controls', async ({ page }) => {
+  test.beforeEach(async ({ page }) => {
     await page.goto('/dashboard');
+    await expect(page.locator('h1')).toBeVisible({ timeout: 15000 });
+  });
 
-    console.log('URL:', page.url());
-
-    await page.waitForTimeout(3000);
-
-    console.log(await page.content());
-
-    await expect(page.locator('h1')).toHaveText('Model Integration Dashboard');
+  test('shows the dashboard header and user plan controls', async ({ page }) => {
+    await expect(page.locator('h1')).toHaveText('QualityOps Dashboard');
   });
 
   test('renders business metric cards with values', async ({ page }) => {
-    await page.goto('/dashboard');
-
-    for (const label of ['Users', 'Orders', 'Revenue']) {
-      await expect(page.getByText(label)).toBeVisible();
+    for (const label of ['Platform Health', 'API Latency', 'HTTP 5xx Rate']) {
+      await expect(page.getByRole('heading', { name: label })).toBeVisible();
     }
   });
 
   test('renders AI metric cards with values', async ({ page }) => {
-    await page.goto('/dashboard');
-
-    for (const label of ['Requests', 'Tokens', 'Avg Latency', 'Success %']) {
+    for (const label of [
+      'Memory RSS',
+      'System Hardware Footprint',
+      'Latency Percentile Distribution',
+    ]) {
       await expect(page.getByText(label)).toBeVisible();
     }
   });
 
   test("metric cards do not get stuck on 'Unavailable'", async ({ page }) => {
-    await page.goto('/dashboard');
-    // Give the initial fetch a moment to resolve
-    await page.waitForTimeout(1000);
     await expect(page.locator('text=Unavailable').first()).not.toBeVisible();
   });
 
-  test('date range selector changes options', async ({ page }) => {
-    await page.goto('/dashboard');
-    const select = page.locator('select');
-    await expect(select).toBeVisible();
-    await select.selectOption('7');
-    await expect(select).toHaveValue('7');
+  test('chaos controller is visible', async ({ page }) => {
+    await expect(page.getByText('Chaos & Traffic Controller')).toBeVisible();
   });
 });

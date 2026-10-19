@@ -94,17 +94,23 @@ export default function HomePage() {
         <div className="grid md:grid-cols-3 gap-6">
           <div className="bg-white p-6 rounded-xl shadow">
             ⭐⭐⭐⭐⭐
-            <p className="mt-2 text-gray-600">&quot;Amazing insights into our AI usage.&quot;</p>
+            <p className="mt-2 text-gray-600">
+              {'“'}Amazing insights into our AI usage.{'”'}
+            </p>
           </div>
 
           <div className="bg-white p-6 rounded-xl shadow">
             ⭐⭐⭐⭐⭐
-            <p className="mt-2 text-gray-600">&quot;Helped us scale faster.&quot;</p>
+            <p className="mt-2 text-gray-600">
+              {'“'}Helped us scale faster.{'”'}
+            </p>
           </div>
 
           <div className="bg-white p-6 rounded-xl shadow">
             ⭐⭐⭐⭐⭐
-            <p className="mt-2 text-gray-600">&quot;Best dashboard for analytics.&quot;</p>
+            <p className="mt-2 text-gray-600">
+              {'“'}Best dashboard for analytics.{'”'}
+            </p>
           </div>
         </div>
       </section>

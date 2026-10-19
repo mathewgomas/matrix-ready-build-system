@@ -1,11 +1,127 @@
-name: CI
-'on':
+name: CI Suite
+
+on:
+  workflow_dispatch:
   push:
-    branches:
-      - main
+    branches: [main, master]
   pull_request:
+    branches: [main, master]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_ENV: test
+  CI: 'true'
+  NEXT_PUBLIC_API_URL: http://localhost:4000
+  INTERNAL_API_URL: http://127.0.0.1:4000
+  API_URL: http://127.0.0.1:4000
+  PORT: '4000'
+
 jobs:
-  build:
+  lint-and-typecheck:
+    name: Lint & Typecheck
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run Prettier check & auto-fix on main
+        run: |
+          if ! pnpm prettier --check .; then
+            if [ "${{ github.ref }}" = "refs/heads/main" ] || [ "${{ github.ref }}" = "refs/heads/master" ]; then
+              echo "Formatting discrepancies found on ${{ github.ref }}. Applying Prettier auto-fix..."
+              pnpm prettier --write .
+              git config user.name "github-actions[bot]"
+              git config user.email "github-actions[bot]@users.noreply.github.com"
+              git add -u
+              if ! git diff --cached --quiet; then
+                git commit -m "style: auto-format release artifacts with prettier [skip ci]"
+                git push
+              fi
+            else
+              echo "Code style violations detected. Run 'pnpm prettier --write .' locally."
+              exit 1
+            fi
+          fi
+
+      - name: Check for HTML entities
+        run: pnpm check:html
+
+      - name: Validate JSON
+        run: pnpm check:json
+
+      - name: Run Workspace Lint
+        run: pnpm lint
+
+      - name: Run Typecheck
+        run: pnpm typecheck
+
+  unit-tests:
+    name: Unit & Integration Tests
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ci_test?schema=public
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ci_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check for HTML entities
+        run: pnpm check:html
+
+      - name: Push Prisma Schema
+        run: pnpm --filter @repo/database exec prisma db push
+
+      - name: Run API Tests
+        run: pnpm --filter api test
+
+  e2e-playwright:
+    name: Playwright E2E Tests
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -21,71 +137,67 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
-    env:
-      DATABASE_URL: postgresql://myapp_user:ci_password@localhost:5432/myapp
-      JWT_SECRET: ci_test_secret
-      FRONTEND_URL: http://localhost:3000
-      NEXT_PUBLIC_API_URL: http://localhost:4000
-      NODE_ENV: test
     steps:
-      - name: Checkout Repository
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Enable Corepack
-        run: corepack enable
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: pnpm
+          cache: 'pnpm'
 
-      - name: Cache Turbo
-        uses: actions/cache@v4
-        with:
-          path: .turbo
-          key: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'turbo.json') }}
-          restore-keys: |
-            turbo-${{ runner.os }}-
-
-      - name: Install Dependencies
+      - name: Install dependencies
         run: pnpm install --frozen-lockfile
-      - name: Test Environment Setup
-        run: ./scripts/test-setup-env.sh
 
-      - name: Generate Prisma Client
-        run: pnpm --filter api exec prisma generate
-
-      - name: Validate JSON
-        run: pnpm validate:json
-
-      - name: Apply database migrations
-        run: pnpm --filter api exec prisma migrate deploy
-
-      - name: Seed database
-        run: node prisma/seed.js
-
-      - name: Build
-        run: pnpm build
-
-      - name: Run unit tests
-        run: pnpm --filter api test
-
-      - name: Install Playwright browsers
+      - name: Install Playwright Browsers and System Deps
         run: pnpm exec playwright install --with-deps chromium
 
-      - name: Run E2E tests
+      - name: Setup environment files
+        run: |
+          mkdir -p apps/api apps/web packages/database
+          touch .env .env.local .env.e2e
+          touch apps/api/.env apps/api/.env.local
+          touch apps/web/.env apps/web/.env.local
+          touch packages/database/.env
+          cat << 'ENVFILE' > .env.e2e
+          DATABASE_URL=postgresql://myapp_user:ci_password@localhost:5432/myapp
+          JWT_SECRET=ci_test_secret
+          PORT=4000
+          API_URL=http://127.0.0.1:4000
+          INTERNAL_API_URL=http://127.0.0.1:4000
+          NEXT_PUBLIC_API_URL=http://localhost:4000
+          E2E=true
+          E2E_FREE_EMAIL=free@demo.com
+          E2E_FREE_PASSWORD=123456
+          E2E_PRO_EMAIL=pro@demo.com
+          E2E_PRO_PASSWORD=123456
+          ENVFILE
+          cp .env.e2e .env
+          cp .env.e2e apps/api/.env
+          cp .env.e2e apps/web/.env
+          cp .env.e2e packages/database/.env
+
+      - name: Generate Prisma Client & Sync Database Schema
         env:
-          JWT_SECRET: ci_test_secret
           DATABASE_URL: postgresql://myapp_user:ci_password@localhost:5432/myapp
-          NODE_ENV: test
-          NEXT_PUBLIC_API_URL: http://localhost:4000
+        run: |
+          pnpm --filter @repo/database exec prisma generate --schema=./prisma/schema.prisma
+          pnpm --filter @repo/database exec prisma db push --schema=./prisma/schema.prisma --accept-data-loss
+          pnpm --filter @repo/database exec tsx prisma/seed.ts
+
+      - name: Run Playwright E2E Suite
+        env:
+          DATABASE_URL: postgresql://myapp_user:ci_password@localhost:5432/myapp
         run: pnpm exec playwright test
 
-      - name: Upload Playwright report
-        if: always()
+      - name: Upload Playwright Report
         uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: playwright-report
           path: playwright-report/
-          retention-days: 7
+          retention-days: 14

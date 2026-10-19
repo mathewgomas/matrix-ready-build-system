@@ -1,15 +1,22 @@
 'use client';
 
 import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '../context/AuthContext';
 
 export default function AuthGuard({ children }) {
+  const router = useRouter();
+  const { token } = useAuth();
+
   useEffect(() => {
-    const token = localStorage.getItem('token');
-
     if (!token) {
-      window.location.href = '/login';
+      router.replace('/login');
     }
-  }, []);
+  }, [token, router]);
 
-  return children;
+  if (!token) {
+    return null;
+  }
+
+  return <>{children}</>;
 }

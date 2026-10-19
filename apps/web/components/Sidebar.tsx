@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, BarChart, CreditCard, Settings } from 'lucide-react';
+import { LayoutDashboard, BarChart, CreditCard, Settings, Coins } from 'lucide-react';
 
 export default function Sidebar() {
   const path = usePathname();
@@ -11,6 +11,7 @@ export default function Sidebar() {
     { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
     { name: 'Analytics', href: '/analytics', icon: BarChart },
     { name: 'Billing', href: '/billing', icon: CreditCard },
+    { name: 'FinOps', href: '/dashboard/finops', icon: Coins },
     { name: 'Settings', href: '/settings', icon: Settings },
   ];
 

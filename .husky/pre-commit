@@ -1,14 +1,30 @@
 #!/usr/bin/env sh
+set -e
 
+# 1. Automated workspace snapshot
+pnpm ops:backup
+
+# 2. Stage formatting & auto-fixes
+bash scripts/fix-html-entities-staged.sh
+bash scripts/check-html-entities.sh
+bash scripts/validate-package-json.sh
+
+pnpm lint-staged
+
+# 3. Validation & quality checks
 pnpm check:shell
+bash scripts/check-html-artifacts.sh
 bash scripts/validate-env.sh
 bash scripts/test-metrics.sh
+bash scripts/check-workspace.sh
+
+pnpm shellcheck
+pnpm lint
+pnpm typecheck
 
 ./scripts/update_gitignore.sh
-
 ./scripts/check_gitignore_rules.sh
 
 git add .gitignore
 
-pnpm lint-staged
-
+pnpm quality

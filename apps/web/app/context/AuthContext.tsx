@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { useRouter } from 'next/navigation';
 
 type AuthContextType = {
   token: string | null;
@@ -20,21 +21,36 @@ type AuthProviderProps = {
 
 export function AuthProvider({ children }: AuthProviderProps) {
   const [token, setToken] = useState<string | null>(() => {
-    if (typeof window === 'undefined') return null;
-    return localStorage.getItem('token');
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('auth_token');
+    }
+    return null;
   });
+
+  const router = useRouter();
 
   useEffect(() => {
     if (token) {
-      localStorage.setItem('token', token);
+      localStorage.setItem('auth_token', token);
     } else {
-      localStorage.removeItem('token');
+      localStorage.removeItem('auth_token');
+      document.cookie = 'auth_token=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
     }
   }, [token]);
 
   const logout = () => {
+    // Clear local storage
+    localStorage.removeItem('auth_token');
+    localStorage.removeItem('user');
+
+    // Clear auth cookie
+    document.cookie = 'auth_token=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+
+    // Clear React auth state
     setToken(null);
-    window.location.href = '/login';
+
+    // Navigate to login
+    router.replace('/login');
   };
 
   return (

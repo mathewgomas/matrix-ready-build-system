@@ -1,0 +1,5 @@
+NAMES                        IMAGE                    STATUS                 PORTS
+tempo                        grafana/tempo:latest     Up 6 hours             0.0.0.0:3200->3200/tcp, 0.0.0.0:4317-4318->4317-4318/tcp
+grafana                      grafana/grafana:latest   Up 5 hours (healthy)   0.0.0.0:3002->3000/tcp
+prometheus                   prom/prometheus:latest   Up 6 hours (healthy)   0.0.0.0:9090->9090/tcp
+vite-react-app-vite-prod-1   vite-react-prod:latest   Up 6 hours             0.0.0.0:8080->80/tcp

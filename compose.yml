@@ -1,14 +1,35 @@
 services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: matrix_zqsq
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
   app:
     build:
       context: .
       dockerfile: Dockerfile.dev
-
     working_dir: /workspace
-
     env_file:
       - .env
-
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/matrix_zqsq
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://tempo:4318
+      - OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+    depends_on:
+      - postgres
     ports:
       - '3000:3000'
       - '4000:4000'
+    volumes:
+      - .:/workspace
+    command: sh -c 'corepack pnpm install --frozen-lockfile && corepack pnpm dev'
+
+volumes:
+  postgres-data:

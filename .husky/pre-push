@@ -1,8 +1,14 @@
 #!/usr/bin/env sh
+set -e
 
-pnpm exec prettier --write .
-git add .
+echo "Running pre-push validation..."
 
+# Full validation
 pnpm quality
-
 pnpm validate
+pnpm check:html
+# Production builds
+pnpm --filter api build
+pnpm --filter web build
+
+echo "✅ Pre-push checks passed."

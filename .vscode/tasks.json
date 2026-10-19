@@ -1,0 +1,33 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Check HTML Entities",
+      "type": "shell",
+      "command": "pnpm check:html",
+      "problemMatcher": []
+    },
+    {
+      "label": "Validate JSON",
+      "type": "shell",
+      "command": "bash scripts/validate-json.sh",
+      "problemMatcher": []
+    },
+    {
+      "label": "Quality Gate",
+      "type": "shell",
+      "command": "pnpm check:html && bash scripts/validate-json.sh && pnpm lint && pnpm typecheck",
+      "problemMatcher": []
+    },
+    {
+      "label": "Build Project",
+      "type": "shell",
+      "command": "pnpm build",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    }
+  ]
+}
