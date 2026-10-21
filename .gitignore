@@ -128,3 +128,8 @@ fix-json.sh
 packages/database/src/generated/
 .envrc
 smoke-report/
+
+# Generated build artifacts
+packages/*/src/**/*.js
+packages/*/src/**/*.d.ts
+packages/*/dist/
