@@ -2,17 +2,28 @@ name: Environment Validation
 
 on:
   push:
+    branches: [main, 'wip/**']
   pull_request:
 
 jobs:
   validate:
     runs-on: ubuntu-latest
+    env:
+      CI: true
+      DATABASE_URL: 'postgresql://ci_user:ci_pass@localhost:5432/ci_db?sslmode=disable'
+      JWT_SECRET: 'ci-validation-dummy-jwt-secret-key-32chars'
 
     steps:
       - uses: actions/checkout@v4
 
-      - name: Fix environment files
-        run: bash scripts/fix-env.sh
+      - name: Initialize Environment File
+        run: |
+          if [ -f .env.example ]; then
+            cp .env.example .env
+          else
+            echo "DATABASE_URL=$DATABASE_URL" >> .env
+            echo "JWT_SECRET=$JWT_SECRET" >> .env
+          fi
 
-      - name: Validate environment
+      - name: Validate Environment Configuration
         run: bash scripts/validate-env.sh
