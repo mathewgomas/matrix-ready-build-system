@@ -8,22 +8,19 @@ on:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    env:
-      CI: true
-      DATABASE_URL: 'postgresql://ci_user:ci_pass@localhost:5432/ci_db?sslmode=disable'
-      JWT_SECRET: 'ci-validation-dummy-jwt-secret-key-32chars'
-
     steps:
       - uses: actions/checkout@v4
 
-      - name: Initialize Environment File
+      - name: Generate CI Local Environment
         run: |
-          if [ -f .env.example ]; then
-            cp .env.example .env
-          else
-            echo "DATABASE_URL=$DATABASE_URL" >> .env
-            echo "JWT_SECRET=$JWT_SECRET" >> .env
-          fi
+          cat << 'EOF' > .env
+          DATABASE_URL="postgresql://ci_user:ci_pass@127.0.0.1:5432/ci_db?sslmode=disable"
+          NODE_ENV=test
+          JWT_SECRET=c0aNhT8aShQjl78FFUMk7H3ZHg+/WH6pPR0j9x3omkE=
+          PORT=4000
+          EOF
+          mkdir -p apps/api
+          cp .env apps/api/.env
 
-      - name: Validate Environment Configuration
-        run: bash scripts/validate-env.sh
+      - name: Run Environment Validation
+        run: CI=true bash scripts/validate-env.sh
