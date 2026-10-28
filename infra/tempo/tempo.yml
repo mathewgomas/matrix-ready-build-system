@@ -31,7 +31,6 @@ metrics_generator:
         - gen_ai.request.model
 
 overrides:
-  enable_legacy_overrides: true
   metrics_generator_processors:
     - service-graphs
     - span-metrics

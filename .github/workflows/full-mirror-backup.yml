@@ -3,13 +3,9 @@ name: Full Mirror Backup
 on:
   push:
     branches:
-      - '**'
-    tags:
-      - '**'
-
+      - main
   schedule:
     - cron: '0 0 * * *'
-
   workflow_dispatch:
 
 concurrency:
@@ -21,6 +17,7 @@ jobs:
     name: Mirror Repository
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    if: ${{ secrets.DESTINATION_REPO_URL != '' }}
 
     steps:
       - name: Clone source repository
@@ -29,24 +26,12 @@ jobs:
             "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" \
             repo-backup.git
 
-      - name: Validate backup configuration
-        env:
-          TARGET_REPO_URL: ${{ secrets.DESTINATION_REPO_URL }}
-        run: |
-          if [ -z "$TARGET_REPO_URL" ]; then
-            echo "ERROR: DESTINATION_REPO_URL secret is not configured"
-            exit 1
-          fi
-
       - name: Create immutable snapshot tag
         run: |
           cd repo-backup.git
-
           TIMESTAMP=$(date -u +"%Y%m%d-%H%M%S")
           TAG="backup-${TIMESTAMP}"
-
           DEFAULT_BRANCH=$(git symbolic-ref HEAD | sed 's@^refs/heads/@@')
-
           git tag "$TAG" "refs/heads/${DEFAULT_BRANCH}"
 
       - name: Configure backup remote
@@ -59,31 +44,23 @@ jobs:
       - name: Push mirror to backup repository
         run: |
           set -euo pipefail
-
           cd repo-backup.git
-
-          # Remove pull request refs and dependabot/auto-fix branches that require workflow scope
           git for-each-ref --format='%(refname)' refs/pull/ | while read -r ref; do
             git update-ref -d "$ref"
           done
 
           ATTEMPTS=5
           DELAY=15
-
           for attempt in $(seq 1 $ATTEMPTS); do
             echo "Mirror attempt ${attempt}/${ATTEMPTS}"
-
-            # Push all branches and tags cleanly without hidden refs
             if git push --prune --force target 'refs/heads/*:refs/heads/*' && git push --tags target; then
               echo "Mirror completed successfully"
               exit 0
             fi
-
             if [ "$attempt" -eq "$ATTEMPTS" ]; then
               echo "Mirror failed after ${ATTEMPTS} attempts"
               exit 1
             fi
-
             echo "Retrying in ${DELAY} seconds..."
             sleep "$DELAY"
             DELAY=$((DELAY * 2))

@@ -7,13 +7,16 @@ services:
     working_dir: /workspace
     ports:
       - '3000:3000'
+      - '3001:3001'
       - '4000:4000'
     env_file:
       - .env
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
     volumes:
       - .:/workspace
       - pnpm-store:/home/node/.local/share/pnpm/store
-    command: sh -c 'corepack pnpm dev'
+    command: sh -c 'pnpm dev'
 
   tempo:
     image: grafana/tempo:2.4.1
@@ -30,8 +33,6 @@ services:
     command:
       - '--config.file=/etc/prometheus/prometheus.yml'
       - '--storage.tsdb.path=/prometheus'
-    extra_hosts:
-      - 'host.docker.internal:host-gateway'
     volumes:
       - ./infra/prometheus:/etc/prometheus
     ports:

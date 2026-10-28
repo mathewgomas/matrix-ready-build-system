@@ -44,5 +44,7 @@
     "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
 
-  "notebook.defaultFormatter": "esbenp.prettier-vscode"
+  "notebook.defaultFormatter": "esbenp.prettier-vscode",
+  "python.terminal.useEnvFile": true,
+  "remote.autoForwardPortsFallback": 0
 }

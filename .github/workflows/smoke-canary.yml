@@ -26,7 +26,7 @@ jobs:
     # Only run on dispatch, schedule, or successful deployment events
     if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || (github.event_name == 'deployment_status' && github.event.deployment_status.state == 'success') || github.event_name == 'workflow_dispatch'
     runs-on: [self-hosted, linux]
-    timeout-minutes: 20
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
@@ -42,7 +42,7 @@ jobs:
           cache: 'pnpm'
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile --prefer-offline
+        run: pnpm install --frozen-lockfile
 
       - name: Run Production Smoke Suite
         env:

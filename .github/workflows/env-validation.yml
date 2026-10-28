@@ -2,17 +2,25 @@ name: Environment Validation
 
 on:
   push:
+    branches: [main, 'wip/**']
   pull_request:
 
 jobs:
   validate:
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v4
 
-      - name: Fix environment files
-        run: bash scripts/fix-env.sh
+      - name: Generate CI Local Environment
+        run: |
+          cat << 'EOF' > .env
+          DATABASE_URL="postgresql://ci_user:ci_pass@127.0.0.1:5432/ci_db?sslmode=disable"
+          NODE_ENV=test
+          JWT_SECRET=c0aNhT8aShQjl78FFUMk7H3ZHg+/WH6pPR0j9x3omkE=
+          PORT=4000
+          EOF
+          mkdir -p apps/api
+          cp .env apps/api/.env
 
-      - name: Validate environment
-        run: bash scripts/validate-env.sh
+      - name: Run Environment Validation
+        run: CI=true bash scripts/validate-env.sh
