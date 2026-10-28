@@ -30,7 +30,7 @@
     "dev": "concurrently -k -p \"[{name}]\" -c \"blue.bold,green.bold\" -n \"API,WEB\" \"pnpm dev:api\" \"pnpm dev:web\"",
     "setup:db": "bash scripts/setup-db.sh",
     "bootstrap": "bash scripts/setup-db.sh && pnpm install && bash scripts/setup-prisma.sh && pnpm build",
-    "postinstall": "echo postinstall complete",
+    "postinstall": "PRISMA_DIR=$(find node_modules/.pnpm -type d -name \".prisma\" | head -n 1) && rm -rf node_modules/.prisma && ln -s \"$(pwd)/$PRISMA_DIR\" node_modules/.prisma || true",
     "ci:prepare": "rm -rf apps/web/.next .turbo",
     "fix-db": "bash scripts/fix-db-and-start.sh",
     "health": "curl -fsS http://localhost:4000/health",
