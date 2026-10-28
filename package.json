@@ -97,7 +97,12 @@
     "release:pr": "./scripts/release-pr.sh",
     "prepare": "husky",
     "test:smoke": "playwright test --config=playwright.smoke.config.ts",
-    "predev": "fuser -k 4000/tcp 3000/tcp 3001/tcp 2>/dev/null || true"
+    "predev": "fuser -k 4000/tcp 3000/tcp 3001/tcp 2>/dev/null || true",
+    "stack:up": "./dev.sh start",
+    "stack:down": "./dev.sh stop",
+    "stack:logs": "./dev.sh logs app",
+    "stack:restart": "./dev.sh restart",
+    "stack:status": "./dev.sh status"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [

@@ -133,3 +133,5 @@ smoke-report/
 packages/*/src/**/*.js
 packages/*/src/**/*.d.ts
 packages/*/dist/
+.vercel
+.env*
