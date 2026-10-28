@@ -1,14 +1,15 @@
-#!/usr/bin/env sh
+#!/usr/bin/env bash
 set -e
 
 echo "Running pre-push validation..."
 
-# Full validation
-pnpm quality
-pnpm validate
-pnpm check:html
-# Production builds
-pnpm --filter api build
-pnpm --filter web build
+if [ "$FULL_E2E" = "1" ]; then
+  echo "🚀 FULL_E2E flag detected: Running complete verification including Playwright suites..."
+  pnpm verify:ci
+else
+  echo "⚡ Running fast local quality gates (lint, test, build)..."
+  echo "💡 Tip: Run 'FULL_E2E=1 git push' if you want local Playwright E2E execution."
+  pnpm verify:fast
+fi
 
-echo "✅ Pre-push checks passed."
+echo "✅ Pre-push validation passed."
