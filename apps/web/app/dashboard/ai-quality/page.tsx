@@ -223,7 +223,7 @@ export default function AiQualityPage() {
                   </td>
                 </tr>
               ) : (
-                traces.map((trace) => (
+                traces.map((trace: (typeof traces)[number]) => (
                   <tr key={trace.id} className="hover:bg-slate-800/30 transition">
                     <td className="py-3 px-4 font-medium text-slate-200">{trace.model}</td>
                     <td className="py-3 px-4">

@@ -135,3 +135,4 @@ packages/*/src/**/*.d.ts
 packages/*/dist/
 .vercel
 .env*
+.corepack/

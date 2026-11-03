@@ -9,8 +9,15 @@ export LOCAL_GID
 
 COMPOSE_FILE="compose.dev.yml"
 
+cleanup_host_ports() {
+  echo "Checking and freeing host ports 3000, 3001, 4000..."
+  fuser -k 3000/tcp 3001/tcp 4000/tcp 2>/dev/null || true
+  sleep 1
+}
+
 case "$1" in
   start|up)
+    cleanup_host_ports
     echo "Starting full development stack..."
     docker compose -f "$COMPOSE_FILE" up -d
     echo "Stack is running in background."
@@ -22,7 +29,9 @@ case "$1" in
   restart)
     echo "Restarting stack..."
     docker compose -f "$COMPOSE_FILE" down
+    cleanup_host_ports
     docker compose -f "$COMPOSE_FILE" up -d
+    echo "Stack restarted successfully."
     ;;
   logs)
     docker compose -f "$COMPOSE_FILE" logs -f "${2:-app}"

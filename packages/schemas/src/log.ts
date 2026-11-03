@@ -6,7 +6,7 @@ export const ingestLogSchema = z.object({
   projectId: z.string().uuid('Valid project UUID is required'),
   level: logLevelEnum.default('INFO'),
   message: z.string().min(1, 'Log message cannot be empty'),
-  context: z.record(z.unknown()).optional(),
+  context: z.record(z.string(), z.unknown()).optional(),
   timestamp: z
     .string()
     .datetime({ offset: true })

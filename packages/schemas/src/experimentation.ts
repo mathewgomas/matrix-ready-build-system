@@ -8,7 +8,7 @@ export const experimentVariantSchema = z.object({
   name: z.string(),
   model: z.string(),
   trafficWeight: z.number().min(0).max(100),
-  config: z.record(z.unknown()).nullable().optional(),
+  config: z.record(z.string(), z.unknown()).nullable().optional(),
   sampleCount: z.number().optional(),
   avgLatencyMs: z.number().optional(),
   avgTokenCost: z.number().optional(),

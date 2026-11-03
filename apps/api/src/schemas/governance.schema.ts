@@ -6,7 +6,7 @@ export const createPolicySchema = z.object({
     description: z.string().optional(),
     framework: z.string(), // e.g., 'SOC2', 'GDPR', 'HIPAA'
     severity: z.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']),
-    rules: z.record(z.any()),
+    rules: z.record(z.string(), z.any()),
     isEnabled: z.boolean().default(true),
   }),
 });
@@ -16,7 +16,7 @@ export const reportViolationSchema = z.object({
     policyId: z.string().uuid(),
     resourceId: z.string(),
     resourceType: z.string(),
-    details: z.record(z.any()).optional(),
+    details: z.record(z.string(), z.any()).optional(),
   }),
 });
 

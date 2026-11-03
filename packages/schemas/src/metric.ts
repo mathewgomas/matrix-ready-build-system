@@ -6,9 +6,9 @@ export const ingestMetricSchema = z.object({
   projectId: z.string().uuid('Valid project UUID is required'),
   name: z.string().min(1, 'Metric name is required').max(100),
   type: metricTypeEnum.default('GAUGE'),
-  value: z.number({ required_error: 'Numeric metric value is required' }),
+  value: z.number({ message: 'Numeric metric value is required' }),
   unit: z.string().max(20).optional(),
-  tags: z.record(z.string()).optional(),
+  tags: z.record(z.string(), z.string()).optional(),
   timestamp: z
     .string()
     .datetime({ offset: true })

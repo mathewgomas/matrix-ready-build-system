@@ -204,7 +204,7 @@ export default function BillingMonitorPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/60">
-                {projects.map((p) => (
+                {projects.map((p: (typeof projects)[number]) => (
                   <tr key={p.id} className="hover:bg-slate-800/30 transition">
                     <td className="py-3 px-4 font-medium text-slate-200">{p.name}</td>
                     <td className="py-3 px-4 font-mono">{(p.tokensUsed / 1000000).toFixed(2)}M</td>
@@ -232,7 +232,7 @@ export default function BillingMonitorPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/60">
-                {invoices.map((inv) => (
+                {invoices.map((inv: (typeof invoices)[number]) => (
                   <tr key={inv.id} className="hover:bg-slate-800/30 transition">
                     <td className="py-3 px-4 font-mono text-white">{inv.invoiceNumber}</td>
                     <td className="py-3 px-4 text-slate-400">{inv.period}</td>
