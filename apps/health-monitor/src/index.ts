@@ -10,6 +10,8 @@ await app.register(cors, {
 });
 
 // 1. GET /score - calculates or retrieves current health score
+app.get('/health', async (_req, reply) => reply.status(200).send({ status: 'healthy' }));
+
 app.get('/score', async (_request, reply) => {
   try {
     let healthScore = 100;

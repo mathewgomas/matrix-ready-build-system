@@ -11,12 +11,25 @@ services:
       - '4000:4000'
     env_file:
       - .env
+    environment:
+      - DATABASE_URL=postgresql://myapp_user:password123@host.docker.internal:5432/myapp?schema=public&sslmode=disable
+      - CI=true
     extra_hosts:
       - 'host.docker.internal:host-gateway'
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
     volumes:
       - .:/workspace
-      - pnpm-store:/home/node/.local/share/pnpm/store
-    command: sh -c 'pnpm dev'
+    entrypoint: []
+    command: >
+      sh -c "
+        echo 'Starting dev services...' &&
+        (cd apps/api && ./node_modules/.bin/tsx watch src/index.ts) &
+        (cd apps/web && ./node_modules/.bin/next dev -p 3000) &
+        (cd apps/health-monitor && ./node_modules/.bin/tsx watch src/index.ts) &
+        wait
+      "
 
   tempo:
     image: grafana/tempo:2.4.1
@@ -24,9 +37,9 @@ services:
     volumes:
       - ./infra/tempo/tempo.yml:/etc/tempo.yml
     ports:
-      - '3200:3200' # Tempo UI/API
-      - '4317:4317' # OTLP gRPC
-      - '4318:4318' # OTLP HTTP
+      - '3200:3200'
+      - '4317:4317'
+      - '4318:4318'
 
   prometheus:
     image: prom/prometheus:v2.51.0
@@ -52,5 +65,8 @@ services:
       - tempo
       - prometheus
 
-volumes:
-  pnpm-store:
+networks:
+  default:
+    driver: bridge
+    driver_opts:
+      com.docker.network.driver.mtu: 1350
