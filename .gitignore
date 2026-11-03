@@ -136,3 +136,4 @@ packages/*/dist/
 .vercel
 .env*
 .corepack/
+app.code-workspace
