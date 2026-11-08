@@ -48,8 +48,5 @@
   "python.terminal.useEnvFile": true,
   "remote.autoForwardPortsFallback": 0,
   "files.autoSave": "afterDelay",
-  "editor.autoIndentOnPaste": true,
-  "chat.mcp.discovery.enabled": {
-    "copilot": true
-  }
+  "editor.autoIndentOnPaste": true
 }

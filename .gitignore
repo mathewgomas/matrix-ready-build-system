@@ -137,3 +137,4 @@ packages/*/dist/
 .env*
 .corepack/
 app.code-workspace
+backups/
