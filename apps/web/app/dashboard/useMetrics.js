@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 
-const BASE = 'http://localhost:4000/api/metrics';
+const API_ORIGIN = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
+const BASE = `${API_ORIGIN}/api/metrics`;
 
 export function useMetrics() {
   const [data, setData] = useState(null);
