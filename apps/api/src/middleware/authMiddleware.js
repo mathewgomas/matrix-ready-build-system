@@ -55,10 +55,14 @@ export const protect = async (req, res, next) => {
     const resolvedRole = decoded.role || user.role || 'FREE';
 
     req.user = {
-      ...user,
       id: user.id,
       userId: user.id,
+      email: user.email,
+      name: user.name ?? null,
+      plan: user.plan ?? 'FREE',
       role: resolvedRole,
+      usage: user.usage ?? 0,
+      ...(user.createdAt !== undefined ? { createdAt: user.createdAt } : {}),
     };
     return next();
   } catch (error) {
@@ -111,8 +115,18 @@ export const verifyRefreshTokenMiddleware = async (req, res, next) => {
       });
     }
 
-    // Attach user and token record for downstream handlers
-    req.user = storedToken.user;
+    // Attach sanitized user and token record for downstream handlers
+    const refreshUser = storedToken.user;
+    req.user = {
+      id: refreshUser.id,
+      userId: refreshUser.id,
+      email: refreshUser.email,
+      name: refreshUser.name ?? null,
+      plan: refreshUser.plan ?? 'FREE',
+      role: refreshUser.role ?? refreshUser.plan ?? 'FREE',
+      usage: refreshUser.usage ?? 0,
+      ...(refreshUser.createdAt !== undefined ? { createdAt: refreshUser.createdAt } : {}),
+    };
     req.refreshTokenRecord = storedToken;
     return next();
   } catch (error) {

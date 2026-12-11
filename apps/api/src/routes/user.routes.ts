@@ -17,6 +17,31 @@ const safeUserSelect = {
   createdAt: true,
 } as const;
 
+type AuthenticatedProfileUser = {
+  id?: string;
+  userId?: string;
+  email: string;
+  name?: string | null;
+  plan?: string;
+  role?: string;
+  usage?: number;
+  createdAt?: Date | string;
+};
+
+function toUserProfileResponse(user: AuthenticatedProfileUser) {
+  const resolvedId = user.id ?? user.userId ?? '';
+  return {
+    id: resolvedId,
+    userId: resolvedId,
+    email: user.email,
+    name: user.name ?? null,
+    plan: user.plan ?? 'FREE',
+    role: user.role ?? user.plan ?? 'FREE',
+    usage: user.usage ?? 0,
+    ...(user.createdAt !== undefined ? { createdAt: user.createdAt } : {}),
+  };
+}
+
 export const createUserSchema = z.object({
   email: z.string().trim().toLowerCase().email('Invalid email address format'),
   password: z.string().min(8, 'Password must be at least 8 characters long'),
@@ -37,7 +62,7 @@ router.get(
   (req: Request, res: Response) => {
     res.json({
       success: true,
-      data: req.user,
+      data: toUserProfileResponse(req.user as AuthenticatedProfileUser),
     });
   }
 );
@@ -50,7 +75,7 @@ router.get(
   (req: Request, res: Response) => {
     res.json({
       success: true,
-      data: req.user,
+      data: toUserProfileResponse(req.user as AuthenticatedProfileUser),
     });
   }
 );
