@@ -1,0 +1,9 @@
+## Security Hardening & Migration Baseline (2026-12)
+
+1. **Database Migration Chain Retirement:** Retired superseded early schema migrations and established a clean 5-migration baseline verified against fresh PostgreSQL initialization (`docs/security/BASELINE_MIGRATION_AUDIT.md`).
+2. **Profile DTO Projection:** Stripped password hashes at both `authMiddleware` (`req.user`) and `/api/users/me` + `/api/users/profile` DTO boundaries (`apps/api/tests/routes/user-profile.test.ts`).
+3. **Refresh-Token CSRF Ordering:** Moved `verifySignedCsrfToken` validation ahead of `AuthService.rotateRefreshToken` in `POST /api/auth/refresh` so unauthenticated cross-site requests cannot consume single-use tokens or trigger false family revocations (`apps/api/tests/routes/auth-refresh-csrf.test.ts`).
+4. **Explicit CORS Allowlist:** Replaced `cors({ origin: true, credentials: true })` reflection with an explicit allowlist (`apps/api/src/config/cors.ts`) and a `403` JSON error handler (`apps/api/tests/middleware/cors.test.ts`).
+5. **JWT Algorithm Pinning & Entropy Gate:** Pinned `HS256` on `jwt.sign` and `jwt.verify` and enforced a 32-byte minimum `JWT_SECRET` (`apps/api/tests/services/auth-jwt.test.ts`).
+6. **Refresh Cookie `SameSite` Policy:** Retained `sameSite: 'lax'` on `refresh_token` because `apps/web/next.config.*` proxies `/api/*` same-origin to the upstream API service.
+7. **Dependency & Dependabot Triage Governance:** Upgraded `next` (`16.5.1`), removed unused `react-router-dom`, pinned transitive patches (`cross-spawn`, `vite`, `postcss-selector-parser`) via `pnpm.overrides` (reducing `pnpm audit` from 24 to 5 advisories with 0 critical), and added automated P0–P4 triage reporting (`scripts/security/dependabot-triage.sh`). Remaining High advisory (`effect@3.20.0` ReDoS in `Schema.TemplateLiteral`, GHSA-7589-6fvf-x4pw) is build/CLI-scoped under `prisma@7.10.0 > @prisma/config` and tracked upstream.
