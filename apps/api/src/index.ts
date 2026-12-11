@@ -6,6 +6,7 @@ import { getPrometheusMetrics } from './services/metrics.service.js';
 import cookieParser from 'cookie-parser';
 import express from 'express';
 import cors from 'cors';
+import { corsOptions, corsErrorHandler } from './config/cors.js';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import authRouter from './routes/auth.routes.js';
@@ -34,7 +35,7 @@ const PORT = Number(process.env.PORT) || 4000;
 app.use(helmet());
 app.use(tracingMiddleware);
 app.use(finopsMiddleware);
-app.use(cors({ origin: true, credentials: true }));
+app.use(cors(corsOptions));
 app.use(express.json({ limit: '500kb' }));
 app.use(cookieParser());
 app.use(httpMetricsMiddleware);
@@ -79,6 +80,8 @@ app.use('/api/experiments', experimentsRouter);
 app.use('/api/admin/security', securityRouter);
 
 app.use('/api/admin/governance', protect, adminGovernanceRouter);
+
+app.use(corsErrorHandler);
 
 // Start Server only when executed directly (not when imported in tests)
 if (process.env.NODE_ENV !== 'test' || process.env.E2E === 'true') {
