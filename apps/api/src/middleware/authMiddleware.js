@@ -6,8 +6,8 @@ const JWT_SECRET =
   process.env.JWT_SECRET ||
   (process.env.NODE_ENV !== 'production' ? 'dev-jwt-secret-key-fallback-32-chars-long' : undefined);
 
-if (!JWT_SECRET) {
-  throw new Error('FATAL: JWT_SECRET must be defined in production.');
+if (!JWT_SECRET || Buffer.byteLength(JWT_SECRET, 'utf8') < 32) {
+  throw new Error('FATAL: JWT_SECRET must be defined and at least 32 bytes long.');
 }
 
 // 1. Standard Access Token Protect (for normal API calls)
@@ -30,7 +30,7 @@ export const protect = async (req, res, next) => {
       });
     }
 
-    const decoded = jwt.verify(token, JWT_SECRET);
+    const decoded = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] });
 
     const targetId = decoded.userId || decoded.id || decoded.sub;
     if (!targetId) {

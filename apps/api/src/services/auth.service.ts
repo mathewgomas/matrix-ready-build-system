@@ -83,8 +83,8 @@ export class AuthService {
   }
   static generateAccessToken(user: { id: string; email: string; role?: string | null }) {
     const secret = process.env.JWT_SECRET;
-    if (!secret) {
-      throw new Error('JWT_SECRET is not configured');
+    if (!secret || Buffer.byteLength(secret, 'utf8') < 32) {
+      throw new Error('JWT_SECRET must be configured and at least 32 bytes long');
     }
 
     return jwt.sign(
@@ -96,6 +96,7 @@ export class AuthService {
       },
       secret,
       {
+        algorithm: 'HS256',
         expiresIn: '15m',
       }
     );
