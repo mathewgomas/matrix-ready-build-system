@@ -1,5 +1,33 @@
 # Changelog
 
+## [1.10.0](https://github.com/mathewgomas/matrix-ready-build-system/compare/v1.9.1...v1.10.0) (2026-12-11)
+
+
+### Features
+
+* add production smoke canary suite ([72ead78](https://github.com/mathewgomas/matrix-ready-build-system/commit/72ead78b9e51c4dcf1ae95fce4491475cd08b8a4))
+* **governance:** enforce pnpm production audit gate and ignore smoke artifacts ([5d6a040](https://github.com/mathewgomas/matrix-ready-build-system/commit/5d6a040a48aea7e851ccfd1ed5982689a1cd8c51))
+* **health-monitor:** automate e2e postgres setup and test lifecycle ([eef97a8](https://github.com/mathewgomas/matrix-ready-build-system/commit/eef97a836b8bdce6153865dde80cf9cd1b1010a1))
+* **smoke:** scaffold sub-60s production canary smoke suite and workflow ([54bf856](https://github.com/mathewgomas/matrix-ready-build-system/commit/54bf85661aca8d231541ff04dd7120bb44abb3c0))
+
+
+### Bug Fixes
+
+* **auth:** remove password hashes from profile responses ([07f860c](https://github.com/mathewgomas/matrix-ready-build-system/commit/07f860c7bc3968c55d6881c8dbf33c90a8a7e405))
+* **auth:** validate CSRF before refresh rotation ([4c3c4d6](https://github.com/mathewgomas/matrix-ready-build-system/commit/4c3c4d6cd43936bf7aa7d77dc207996299eff92e))
+* **canary:** resolve workspace module exports, turbo caching, and dashboard redirect handling ([50e08c2](https://github.com/mathewgomas/matrix-ready-build-system/commit/50e08c209e1afec67b172066d20b2a1d6f6d3738))
+* **cors:** replace origin reflection with allowlist ([ac22d41](https://github.com/mathewgomas/matrix-ready-build-system/commit/ac22d413abee69e3fa741c20e939f8f000600449))
+* **database:** remove migrations superseded by prisma baseline ([c7ac851](https://github.com/mathewgomas/matrix-ready-build-system/commit/c7ac851b5bee920bbe00fe5361e3ee155d943858))
+* **infra:** resolve compose host gateway, bypass corepack, and add dev orchestration scripts ([507460a](https://github.com/mathewgomas/matrix-ready-build-system/commit/507460a3224711d7c9008e5303e54ae2fa99c4d4))
+* **jwt:** enforce HS256 and minimum secret length ([a47ad63](https://github.com/mathewgomas/matrix-ready-build-system/commit/a47ad63f931e672b5d1e4e580df5b2554de7c915))
+* **prisma:** automate runtime symlink resolution in postinstall hook ([f4816bc](https://github.com/mathewgomas/matrix-ready-build-system/commit/f4816bc233b5aec71f26346e86b2f67744bfd791))
+* **security:** resolve Next.js RCEs, align zod to v3.24, and apply dependency overrides ([9719f26](https://github.com/mathewgomas/matrix-ready-build-system/commit/9719f266a62ac3b85a3c825eb2fc6fdf00b52060))
+* **smoke:** align endpoints and ignore smoke-report artifacts ([c1a861c](https://github.com/mathewgomas/matrix-ready-build-system/commit/c1a861cf8f51de11f7c89ae8af3f9961aa808989))
+* **test:** extend proxy timeout for governance audit and session export tests ([3773683](https://github.com/mathewgomas/matrix-ready-build-system/commit/377368319ddb139fe372bf1e3fc3cc31789bab96))
+* **web:** enforce NODE_ENV=production in build script and remove tracked build artifacts ([0368291](https://github.com/mathewgomas/matrix-ready-build-system/commit/0368291f4eb3b015012fc5fbbd9aa16499f3b38d))
+* **web:** resolve api-client module exports and add global-error client boundary ([a021007](https://github.com/mathewgomas/matrix-ready-build-system/commit/a021007d318c68604a6b42cdba3a0a0acc050837))
+* **web:** route rewrites and metrics hook through env API URLs ([c9bb6b9](https://github.com/mathewgomas/matrix-ready-build-system/commit/c9bb6b9e3313f34cd2aa9a3d7f3fbdc6ddda6585))
+
 ## [1.9.1](https://github.com/mathewgomas/matrix-ready-build-system/compare/v1.9.0...v1.9.1) (2026-10-02)
 
 ### Bug Fixes
