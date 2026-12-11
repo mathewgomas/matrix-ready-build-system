@@ -126,6 +126,25 @@ authRouter.post(
     }
 
     try {
+      if (isCookieAuth) {
+        const tokenHash = AuthService.hashToken(refreshToken);
+        const existingRecord = await prisma.refreshToken.findUnique({
+          where: { tokenHash },
+          select: { userId: true },
+        });
+
+        const csrfCookie = req.cookies?.[getCsrfCookieName()];
+        const csrfHeader = req.get('x-csrf-token');
+
+        if (
+          !existingRecord ||
+          !verifySignedCsrfToken(csrfHeader, csrfCookie, existingRecord.userId)
+        ) {
+          res.status(403).json({ error: 'Forbidden: Invalid or missing CSRF token' });
+          return;
+        }
+      }
+
       const rotated = await AuthService.rotateRefreshToken(refreshToken, {
         userAgent: req.get('user-agent'),
         ipAddress: req.ip,
@@ -136,16 +155,6 @@ authRouter.post(
         res.clearCookie(getCsrfCookieName(), { path: '/' });
         res.status(401).json({ error: 'Invalid, expired, or replayed refresh token' });
         return;
-      }
-
-      if (isCookieAuth) {
-        const csrfCookie = req.cookies?.[getCsrfCookieName()];
-        const csrfHeader = req.get('x-csrf-token');
-
-        if (!verifySignedCsrfToken(csrfHeader, csrfCookie, rotated.user.id)) {
-          res.status(403).json({ error: 'Forbidden: Invalid or missing CSRF token' });
-          return;
-        }
       }
 
       res.cookie('refresh_token', rotated.refreshToken, {
